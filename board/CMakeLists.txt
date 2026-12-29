@@ -17,11 +17,12 @@ endif()
 
 set(template "${lab}/firmware/template")
 set(elf "${CMAKE_CURRENT_BINARY_DIR}/blink.elf")
+# Match the CPU observer's 4 KiB ELF layout across ARM binutils 2.44 and 2.45.
 add_custom_command(OUTPUT "${elf}"
   COMMAND "${lab_ARM_GCC}" -mcpu=cortex-a9 -marm -mfloat-abi=soft -O2
           -ffreestanding -fno-builtin -nostdlib -Wall -Wextra -Werror
           "${template}/start.S" "${template}/example_blink.c"
-          -T "${template}/link.ld" -Wl,--build-id=none -lgcc -o "${elf}"
+          -T "${template}/link.ld" -Wl,--build-id=none,-z,max-page-size=4096 -lgcc -o "${elf}"
   DEPENDS "${template}/start.S" "${template}/example_blink.c"
           "${template}/vzlab_bare.h" "${template}/link.ld" VERBATIM)
 add_library(lab-clock-deps INTERFACE)
@@ -68,3 +69,28 @@ add_custom_command(OUTPUT "${echo_dir}/echo.elf"
   DEPENDS "${echo_src}/echo.c" "${template}/start.S" "${template}/vzlab_bare.h" "${template}/link.ld" VERBATIM)
 target_sources(albatross-board PRIVATE "${echo_dir}/echo.elf")
 add_dependencies(albatross-board level0-rtl)
+
+# Optional host timing probes. Keep all instrumented objects out of the reference build.
+if(BUILD_TESTING)
+  set(profile_platform "${CMAKE_CURRENT_BINARY_DIR}/profile_platform.cpp")
+  add_custom_command(OUTPUT "${profile_platform}"
+    COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/clock/profile_platform.py"
+            "${lab}/src/arm/platform.cpp" "${profile_platform}"
+    DEPENDS clock/profile_platform.py "${lab}/src/arm/platform.cpp" VERBATIM)
+  # The upstream target builds without -Werror. GCC 14 diagnoses the
+  # SystemC sc_fifo<T>::read() temporary when it inlines the AXI bridge.
+  # Keep the warning visible and retain -O3 on this generated TU only.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION MATCHES "^14[.]")
+    set_source_files_properties("${profile_platform}" PROPERTIES COMPILE_OPTIONS "-Wno-error=maybe-uninitialized")
+  endif()
+  add_executable(clock-entry-profile EXCLUDE_FROM_ALL clock/entry.cpp "${profile_platform}")
+  target_include_directories(clock-entry-profile PRIVATE clock)
+  target_link_libraries(clock-entry-profile PRIVATE lab-clock-deps)
+  add_library(clock-direct-profile MODULE EXCLUDE_FROM_ALL clock/direct.cpp)
+  target_include_directories(clock-direct-profile PRIVATE "${lab}/src")
+  target_compile_options(clock-direct-profile PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  target_link_libraries(clock-direct-profile PRIVATE ${CMAKE_DL_LIBS})
+  foreach(target clock-entry-profile clock-direct-profile)
+    target_compile_definitions(${target} PRIVATE ALB_COSTS)
+  endforeach()
+endif()

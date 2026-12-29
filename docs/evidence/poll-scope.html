@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBATROSS · Inside a board hold</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#edf5ff;--dim:#a1b5c8;--line:#263c50;--mint:#68e0c6;--gold:#ffbf78;--blue:#85baff;--panel:#102332;--mono:ui-monospace,monospace}
+body{margin:0;background:#081621;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(960px,100%);margin:auto;padding:28px 20px}
+header,nav,.row,.keys,.metrics,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header,.over{font:600 11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}header b{color:var(--mint);letter-spacing:.2em}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,36px);line-height:1.2;letter-spacing:-.03em}h2{font-size:17px}
+p,footer,small{font-size:13px;color:var(--dim)}
+nav{margin:20px 0;gap:6px}
+button,select{cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid #33526b;border-radius:6px;padding:8px 12px;font:600 13px system-ui}
+button:hover,select:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible{outline:2px solid white}
+button[aria-pressed=true]{color:#072722;background:var(--mint);border-color:var(--mint)}
+#play{margin-left:auto}#replay,#play{font:13px var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+#caption{margin-top:8px;font-size:15px;color:var(--dim)}
+#trace{width:100%;height:174px;display:block;margin:10px 0}
+.keys{font:12px var(--mono);justify-content:center;gap:18px}
+.mint{color:var(--mint)}.gold{color:var(--gold)}.blue{color:var(--blue)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0}
+.metrics b{display:block;font:600 clamp(14px,2.4vw,19px) var(--mono)}
+.metrics small{font-size:12px}
+#nanos{width:100%;accent-color:var(--mint);margin:0}
+#event{font:14px/1.6 var(--mono);color:var(--mint);margin-top:8px;min-height:24px}
+#tick,#pace{font:13px var(--mono)}
+.bar{height:9px;border-radius:3px;background:var(--blue)}
+.time{margin:14px 0;display:grid;grid-template-columns:120px 1fr 94px;align-items:center;gap:10px;font:13px var(--mono)}
+.time span{text-align:right}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}
+table{width:100%;text-align:right;font:13px var(--mono);margin:12px 0;border-collapse:collapse}
+th,td{padding:7px 3px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+footer{padding:16px 0 0}
+@media(max-width:600px){
+ main{padding:16px 10px}.card{padding:14px 12px}.metrics{grid-template-columns:1fr 1fr}
+ #play{margin-left:0}nav{gap:5px}button{padding:8px 10px}#event{min-height:48px}
+ .keys{gap:9px;font-size:11px}.time{grid-template-columns:94px 1fr 76px;font-size:11px;gap:6px}
+ th,td{font-size:11px}header{font-size:10px}
+}
+</style>
+<main>
+<header><b>ALBATROSS &nbsp; / &nbsp; 04</b><span>GP0 · 100 MHz · Tempelhof</span></header>
+<nav aria-label="Recorded world frame">
+<button data-i="0">5 ms</button><button data-i="1">10 ms</button><button data-i="2">15 ms</button><button data-i="3">20 ms</button>
+<button id="play">Play</button>
+<select aria-label="Requested replay speed" id="replay"><option value=".0025">Replay 0.0025×</option><option value=".005" selected>Replay 0.005×</option><option value=".01">Replay 0.01×</option></select>
+</nav>
+<h1 id="heading"></h1>
+<p id="caption"></p>
+<section class="card">
+<div class="row"><h2 id="read"></h2><span class="over" id="address"></span></div>
+<svg id="trace" role="img" aria-label="Read request, accepted address and response on the recorded clock edges"></svg>
+<div class="keys"><span class="blue">● Issue</span><span class="mint">● Address</span><span class="gold">● Reply</span><span>┆ World hold</span></div>
+<input id="nanos" type="range" aria-label="Board time in nanoseconds" step="1">
+<div class="row"><output id="event"></output><button id="home">At hold</button></div>
+<p>Scrub one nanosecond at a time. Dots mark observed events. The vertical grid marks rising edges. No signal levels are interpolated.</p>
+</section>
+<section class="card">
+<div class="row"><h2>JSBSim · recorded Cub</h2><span id="tick" class="mint"></span></div>
+<div class="metrics" id="air"></div>
+<p id="position"></p>
+<p>The frame stays fixed while you inspect its bus activity. The pilot inputs were recorded. No aircraft data went to the board.</p>
+</section>
+<section class="card">
+<div class="row"><h2 id="paceTitle">Host time for this step</h2><select id="trial" aria-label="Timing trial"><option value="trial-1">Trial 1</option><option value="trial-2">Trial 2</option><option value="trial-3">Trial 3</option><option value="loaded">Under load</option></select></div>
+<div id="bars"></div>
+<div id="pace" class="mint"></div>
+<p id="note"></p>
+<details><summary>Where the host waited</summary>
+<table><thead><tr><th>Seconds</th><th>SystemC</th><th>Shared</th><th>Direct</th></tr></thead><tbody id="costs"></tbody></table>
+<p>Separate instrumented boots, full 20 ms. Times include measurement overhead. Peer wait measures time in the SystemC readiness loop. Dispatch includes unassigned work between callbacks. A zero does not establish zero cost outside that instrument.</p>
+</details>
+</section>
+<footer>ALBATROSS · Polling diagnostic<span>4 recorded frames · 666,656 transactions</span></footer>
+</main>
+<script>
+'use strict';
+const data={"windows":[{"ns":5000000,"phase":"reply","frame":{"tick":1,"latitude":52.47299999999859,"longitude":13.40199735120967,"agl":300.0000001212527,"airspeed":35.98986328339462,"throttle":0.65},"issued":166656,"done":166656,"wait":2833155,"insns":2166845,"edges":[[4999970,166654,166654,1,1,1],[4999980,166654,166654,1,1,1],[4999990,166655,166654,1,1,1],[5000000,166655,166655,1,1,1],[5000010,166655,166655,1,1,1],[5000020,166656,166655,1,1,1],[5000030,166656,166656,1,1,1]],"start":4999983,"accepted":4999990,"end":5000000,"address":"43c00028","data":"0"},{"ns":10000000,"phase":"transfer","frame":{"tick":2,"latitude":52.47300000000143,"longitude":13.401994703856616,"agl":300.00060316424407,"airspeed":35.98851830083013,"throttle":0.65},"issued":333323,"done":333322,"wait":5666484,"insns":4333516,"edges":[[9999970,333321,333320,1,1,1],[9999980,333321,333321,1,1,1],[9999990,333321,333321,1,1,1],[10000000,333322,333321,1,1,1],[10000010,333322,333322,1,1,1],[10000020,333322,333322,1,1,1],[10000030,333323,333322,1,1,1]],"start":9999993,"accepted":10000000,"end":10000010,"address":"43c00028","data":"0"},{"ns":15000000,"phase":"sync","frame":{"tick":3,"latitude":52.473000000003594,"longitude":13.401992055717262,"agl":300.00140116471607,"airspeed":35.98484086412183,"throttle":0.65},"issued":499989,"done":499989,"wait":8499816,"insns":6500184,"edges":[[14999970,499987,499987,1,1,1],[14999980,499988,499987,1,1,1],[14999990,499988,499988,1,1,1],[15000000,499988,499988,1,1,1],[15000010,499989,499988,1,1,1],[15000020,499989,499989,1,1,1],[15000030,499989,499989,1,1,1]],"start":14999973,"accepted":14999980,"end":14999990,"address":"43c00028","data":"0"},{"ns":20000000,"phase":"sync","frame":{"tick":4,"latitude":52.47300000000659,"longitude":13.401989408298355,"agl":300.00249097879714,"airspeed":35.98133557411753,"throttle":0.65},"issued":666656,"done":666656,"wait":11333155,"insns":8666845,"edges":[[19999970,666654,666654,1,1,1],[19999980,666654,666654,1,1,1],[19999990,666655,666654,1,1,1],[20000000,666655,666655,1,1,1]],"start":19999983,"accepted":19999990,"end":20000000,"address":"43c00028","data":"0"}],"profiles":{"systemc":{"host_ns":50994801722,"releases_ns":[13596233521,26715915487,39174152701,50983839177],"p99_ns":13119681966,"insns":8666845,"speed":0.0003921968381999154,"insns_per_s":169955.46030843726,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"e74279f169e0dafff33bfd8b322b2d1b26c786577e03876e0cf699e1de00111c","qemu.log":"1966aae22f48ecad3baa3e12652012b09c90dac1d5318f31eaec334e9ba97fb8","elapsed.json":"886f4abdf52a4ba63f1271021ce2f718cc2f0f490e693b52c37c258fc8130932"},"total_ns":50929046243,"bins":{"dispatch":{"calls":666657,"ns":1389503588},"service":{"calls":666656,"ns":4090967766},"align":{"calls":666688,"ns":1787628427},"fence":{"calls":666688,"ns":386078081},"settle":{"calls":1329747,"ns":108198529},"model":{"calls":5333315,"ns":1144064980},"trace":{"calls":1333367,"ns":3140828916},"send":{"calls":666659,"ns":5991810979},"receive":{"calls":1996436,"ns":1194455667},"poll":{"calls":663058,"ns":31684214164},"world":{"calls":4,"ns":11295146}}},"shared":{"host_ns":18809677042,"releases_ns":[4711136255,9309655462,14076098479,18798615951],"p99_ns":4766443017,"insns":8666845,"speed":0.0010632824771707743,"insns_per_s":460765.2210427569,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"010716fb92c2651eda1c9cd36383529e25d0baf17ed3f8032081483d8ed9fe14","qemu.log":"32835ab1bf394a3ddaeacad6c2f5bbb5f781ce7e112198032646b85f1ee3d8d4","elapsed.json":"dc1476e6e0ab119f2cadae7de776d97b2cf558165ef31b28c52f8d1a82ee0c4e"},"total_ns":18693537347,"bins":{"dispatch":{"calls":666657,"ns":278376313},"service":{"calls":666656,"ns":2231256406},"align":{"calls":666688,"ns":890170080},"fence":{"calls":666688,"ns":244882463},"settle":{"calls":895022,"ns":34618744},"model":{"calls":5333315,"ns":610459643},"trace":{"calls":1333367,"ns":1569462860},"send":{"calls":666659,"ns":8578832146},"receive":{"calls":1561711,"ns":472779868},"poll":{"calls":228333,"ns":3774809790},"world":{"calls":4,"ns":7889034}}},"direct":{"host_ns":1986428841,"releases_ns":[517772619,994117487,1479843924,1957177801],"p99_ns":485726437,"insns":8666845,"speed":0.010068319381595204,"insns_per_s":4363028.174539075,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"847229920c0df07af76982d3446cc57e78f863c92dc1ffe3bc2a75c86cd91617","qemu.log":"a007942f8881fa09231f9c94ff1bcfdb694775fe66c9e71b15421e9a23c7c930","elapsed.json":"a5b18ae9ad42769a392b40e1b25e2848d6eb9e164631ec5233de0d86dce2efe2"},"total_ns":1876447837,"bins":{"dispatch":{"calls":1,"ns":708686694},"service":{"calls":666656,"ns":185270380},"align":{"calls":666659,"ns":50271446},"fence":{"calls":0,"ns":0},"settle":{"calls":0,"ns":0},"model":{"calls":5999960,"ns":571228120},"trace":{"calls":666711,"ns":358772233},"send":{"calls":0,"ns":0},"receive":{"calls":0,"ns":0},"poll":{"calls":0,"ns":0},"world":{"calls":4,"ns":2218964}}}},"cases":{"trial-1":{"systemc":{"host_ns":51626207873,"releases_ns":[11712708953,23298454774,39176236534,51610617988],"p99_ns":15877781760,"insns":8666845,"speed":0.00038740013694594453,"insns_per_s":167876.84699446373,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"dd7155b1fecac6c89774cfe92d36081301c96e11d5e1728354f071b1a7bfa646","qemu.log":"49d2aa08b73802f392841d0c52ca9f3e96aeea836bb63074bbed6656f6fe1896","elapsed.json":"23524b2df27dde04765a6be13654a49d72d3a3ac502d9481e90222d95495829c"}},"shared":{"host_ns":19021657239,"releases_ns":[5136725179,9873866288,14537809961,19013093926],"p99_ns":4737141109,"insns":8666845,"speed":0.001051433098005473,"insns_per_s":455630.38441416214,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"734e47146575c8038d55401858d6a130a5293ea92a67ad5add176ff3e14945f1","qemu.log":"be112543144560efdfb5b44a6ff44102df9a9aa39d2474c92f8cca7e1f84a489","elapsed.json":"b7139a6d90c47b2a63dd90811e787a8c2bdea6264229eb8eee01a8c75e4d62ed"}},"direct":{"host_ns":1592124191,"releases_ns":[474629921,834664356,1212236064,1586791586],"p99_ns":377571708,"insns":8666845,"speed":0.012561834128930712,"insns_per_s":5443573.465557625,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"e21f6e828297422bd42a7fc5601f1c7be92e4ca2866b54e886a0e5d78de2e215","qemu.log":"a007942f8881fa09231f9c94ff1bcfdb694775fe66c9e71b15421e9a23c7c930","elapsed.json":"a8e045a8c3686d44f0f55c42fbdec21f2dc44c0a7a71f09148563919d9eb9c1b"}}},"trial-2":{"shared":{"host_ns":17753182911,"releases_ns":[4571543612,8950430881,13391061628,17741635545],"p99_ns":4440630747,"insns":8666845,"speed":0.0011265585501069701,"insns_per_s":488185.4168600922,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"85efe90818896b6e8a38a846e842b91e78b8980bb10b1640d0938f23cca4f498","qemu.log":"500c9baed63ef8f0ff950d14c4746bd018f54d6c343c0ecfd91ef6aa9ec0dffa","elapsed.json":"d5b15b036c959ff9406f6ffa19aa21efed64ca0e29c65e72ef521b6dadeaa449"}},"direct":{"host_ns":1577735889,"releases_ns":[431067131,808881493,1189334269,1572803380],"p99_ns":383469111,"insns":8666845,"speed":0.012676392886439562,"insns_per_s":5493216.615293715,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"13500da77e502b87ccaa2cdd411d59cf36d8f8819a50fdc83348df8284ea2ea4","qemu.log":"a007942f8881fa09231f9c94ff1bcfdb694775fe66c9e71b15421e9a23c7c930","elapsed.json":"4d2dc6e52047ac7f86ef8d567236c641821536312aeebb78b145dede58a38212"}},"systemc":{"host_ns":50680659974,"releases_ns":[13104742593,23645200443,37969351221,50667788097],"p99_ns":14324150778,"insns":8666845,"speed":0.0003946278523259232,"insns_per_s":171008.9214395833,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"6f8652eae9b15347e6309c6831a82ff2501acd492cb34fd9d4199a608fcfb103","qemu.log":"8f36a1f3e16c27b91bdf867fb3cd9840750f321ce72711f137ee2cb2e6220d54","elapsed.json":"27d5cf1b116787c687306e8409982f11c7d390de06007994af734d25c0c4bb4e"}}},"trial-3":{"direct":{"host_ns":1515747069,"releases_ns":[486553363,828203601,1175176107,1510379442],"p99_ns":346972506,"insns":8666845,"speed":0.013194813573477541,"insns_per_s":5717870.202261298,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"90a8de6a24a44b2a0763715abe83e26363b557efb2b2eb7ce758aa09ac118087","qemu.log":"a007942f8881fa09231f9c94ff1bcfdb694775fe66c9e71b15421e9a23c7c930","elapsed.json":"af34648278f0ea4d583f6533ce0c63f3b8d619ca70e0cede5d9ca277dc677a4a"}},"systemc":{"host_ns":48838627673,"releases_ns":[10794697330,22547955188,36973303972,48825854176],"p99_ns":14425348784,"insns":8666845,"speed":0.0004095119161396261,"insns_per_s":177458.8151417569,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"26595709e14b19085e1eba29931bb30cb244971430cdd22a88ee1feddf5a8592","qemu.log":"bb2cd2013512cbd7e37d34f9cad062048f52e0f37498cacee7c17a0fbf53ee6f","elapsed.json":"1718c0db4f2d2e4a84ef4756904af9fe33e967e0ba09d747ce27ac0e2aa6f66c"}},"shared":{"host_ns":18124963908,"releases_ns":[4503788161,8969812063,13547613360,18115803367],"p99_ns":4577801297,"insns":8666845,"speed":0.0011034504731439712,"insns_per_s":478171.710795773,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"d6515789ccad8e8cdcf78331127e471936c1233367e2ee20126c56bbc1b3f799","qemu.log":"23e930e243dcad66734d51f913ce4e4e8bbed5fd2ca3cf3b69f8456ada245cd1","elapsed.json":"f3f05e0c85da6559902ad7556fa0f02160aa2da0569c135f962102b5577eb3d4"}}},"loaded":{"direct":{"host_ns":2507967066,"releases_ns":[768665122,1509133534,2026945203,2502761065],"p99_ns":740468412,"insns":8666845,"speed":0.007974586377602776,"insns_per_s":3455725.2036897363,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"d9909a94a6505ff9d3bc63fce2642da1a91717265e68fec2ca63797dce1e5bfe","qemu.log":"a007942f8881fa09231f9c94ff1bcfdb694775fe66c9e71b15421e9a23c7c930","elapsed.json":"beadc647101fa0b1662b132a4661b371283fb325c3eccc3fac4a825af14b747f"}},"shared":{"host_ns":18450360936,"releases_ns":[5056841675,9526832871,13961388878,18441063054],"p99_ns":4479674176,"insns":8666845,"speed":0.0010839896340985055,"insns_per_s":469738.5070169231,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"b174329793e2f8978a83fcf9b1bab99727b9354a6b678b4dbe2104b2bbc4e4b8","qemu.log":"addf339858adc12d9ab7d94cd8c63859a983b44fa13041ad6ac85440badcc5e4","elapsed.json":"cad23ef2e8439b21565e40643caff07d0cd69171be0fb79786588c68f0b5b384"}},"systemc":{"host_ns":58088391051,"releases_ns":[14402497490,28578572831,43795397844,58075256110],"p99_ns":15216825013,"insns":8666845,"speed":0.00034430287426003166,"insns_per_s":149200.98221330918,"transactions":666656,"wait_ns":11333155,"logs":{"worker.log":"cbb6345769aa16ca0f5f627753cf7951f524d8fcb408684f3f4c669927e51b11","qemu.log":"0f2b3b0f06df67b7ff73d5361e9d5133f07d7cc6f2f3029a567dbb12a430f5c0","elapsed.json":"f703db350c87f5ad765860fb608dc59df7b9b5b3fd16d447e1bb66ff56fe83f2"}}}},"workers":2,"cpu":0};
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const paths=['systemc','shared','direct'],names=['SystemC','Shared CPU','Direct RTL'];
+const view=$('nanos'),svg=$('trace'),buttons=[...document.querySelectorAll('[data-i]')];
+let index=1,timer=null;
+function scope(){
+ const e=data.windows[index],at=+view.value,w=svg.clientWidth,a=24,b=w-24;
+ const x=t=>a+(t-view.min)*(b-a)/(view.max-view.min);
+ const line=(u,y,v,z,c,d='')=>'<line x1="'+u+'" x2="'+v+'" y1="'+y+'" y2="'+z+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+ const text=(u,y,s,c,anchor='middle')=>'<text x="'+u+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" font-family="monospace" font-size="12">'+s+'</text>';
+ let out='';
+ for(const [ns] of e.edges){
+  out+=line(x(ns),25,x(ns),144,'var(--line)');
+  out+=text(x(ns),163,ns===e.ns?'0 ns':(ns>e.ns?'+':'')+(ns-e.ns),'var(--dim)');
+ }
+ out+=line(x(e.ns),20,x(e.ns),148,'var(--ink)','4 4');
+ out+=text(x(e.ns),14,'HOLD','var(--ink)',e.ns===+view.max?'end':'middle');
+ out+=line(x(at),24,x(at),145,'var(--mint)');
+ let y=47;
+ for (const [t,label,color] of [[e.start,'Issue','blue'],[e.accepted,'AR','mint'],[e.end,'R','gold']]){
+  const c='var(--'+color+')',left=x(t)>w*.55;
+  out+=line(a,y,b,y,'var(--line)')+'<circle cx="'+x(t)+'" cy="'+y+'" r="5" fill="'+c+'"/>';
+  out+=text(x(t)+(left?-11:11),y-6,label+' · '+fmt(t)+' ns',c,left?'end':'start');y+=40;
+ }
+ svg.innerHTML=out;
+ const state=at<e.start?'Before request':at<e.accepted?'Awaiting address acceptance':at<e.end?'Accepted · reply pending':'Data returned · 0x'+e.data;
+ $('event').textContent=fmt(at)+' ns · '+state;
+}
+function pace(){
+ const e=data.windows[index], trial=$('trial').value, runs=data.cases[trial];
+ const durations=paths.map(k=>{const r=runs[k].releases_ns;return r[index]-(r[index-1]||0)});
+ $('bars').innerHTML=durations.map((t,i)=>'<div class="time">'+names[i]+'<div class="bar" style="background:var(--'+['blue','gold','mint'][i]+');width:'+100*t/Math.max(...durations)+'%"></div><span>'+(t/1e9).toFixed(3)+' s</span></div>').join('');
+ $('pace').textContent='Measured direct pace '+(5e6/durations[2]).toFixed(5)+'× · replay request '+$('replay').value+'×';
+ $('note').textContent=(index?'Between world acknowledgements. ':'First step includes launch. ')+(trial==='loaded'?data.workers+' load workers. ':'No added workers. ')+'Shared CPU pins QEMU and SystemC to logical CPU '+data.cpu+'.';
+}
+function select(i){
+ index=i;const e=data.windows[i], f=e.frame;
+ buttons.forEach((v,n)=>v.setAttribute('aria-pressed',String(i===n)));
+ $('heading').textContent=e.phase==='transfer'?'A read is still in flight':e.phase==='reply'?'The reply is held':i===3?'The final clock is settled':'Between two reads';
+ $('caption').textContent=fmt(e.insns)+' ARM instructions + '+fmt(e.wait)+' ns waiting = '+fmt(e.ns)+' ns. '+(e.end>e.ns?(e.ns-e.start)+' ns spent, '+(e.end-e.ns)+' ns left.':(e.end===e.ns?'The read completed on this edge.':'The last reply arrived '+(e.ns-e.end)+' ns ago.'));
+ $('read').textContent='Read #'+fmt(e.issued)+' · '+(e.end-e.start)+' ns';
+ $('address').textContent='GP0 0x'+e.address;
+ view.min=e.edges[0][0];view.max=e.edges.at(-1)[0];view.value=e.ns;
+ $('tick').textContent='Frame '+f.tick+' / 4 · '+e.ns/1e6+' ms';
+ $('air').innerHTML=[['Airspeed',f.airspeed.toFixed(3)+' m/s'],['Height AGL',f.agl.toFixed(4)+' m'],['Throttle',(100*f.throttle).toFixed(0)+'%'],['Completed reads',fmt(e.done-1)]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('');
+ $('position').textContent=f.latitude.toFixed(7)+'° N · '+f.longitude.toFixed(7)+'° E';
+ scope();pace();
+}
+const categories={poll:'Peer wait',receive:'Receive',send:'Send',model:'RTL model',trace:'Log rows',align:'Alignment',fence:'Fence',settle:'Settle',world:'World hold',service:'Other service',dispatch:'Dispatch'};
+$('costs').innerHTML=Object.entries(categories).map(([k,label])=>'<tr><td>'+label+'</td>'+paths.map(n=>'<td>'+(data.profiles[n].bins[k].ns/1e9).toFixed(4)+'</td>').join('')+'</tr>').join('');
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function play(){if(index===3)select(0);$('play').textContent='Pause';timer=setInterval(()=>{select(index+1);if(index===3)stop()},5/+$('replay').value)}
+$('play').onclick=()=>timer?stop():play();
+$('replay').onchange=()=>{if(timer){stop();play()}pace()};
+$('trial').onchange=pace;
+buttons.forEach((v,i)=>v.onclick=()=>{stop();select(i)});
+$('home').onclick=()=>{stop();select(index)};
+view.oninput=()=>{stop();scope()};
+window.addEventListener('resize',scope);
+select(index);
+</script>
+</html>

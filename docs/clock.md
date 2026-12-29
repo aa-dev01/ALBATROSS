@@ -10,6 +10,36 @@ The distinction matters for replay. A stable final answer can conceal two differ
 
 This is an isolated host experiment on the existing Virtual ZedBoard Lab diagnostic. It leaves the lab checkout, installed emulator, manual flight deck and Level 0 protocol intact. No flight software or aircraft register layout was added.
 
+## Compare saved captures
+
+From the repository root, run the [read-only comparison](../tools/clock_diff.py) with Python 3.10 or later. No display, board build or network is needed. The default pair is `early-irq` and `late-irq`. The first two commands below deliberately exit 1. The last is a control and exits 0.
+
+```bash
+python3 tools/clock_diff.py
+d=docs/evidence/clock
+python3 tools/clock_diff.py --json "$d/commit-first" "$d/warp-first"
+python3 tools/clock_diff.py "$d/reference-10ns" "$d/reference-10ns"
+```
+
+| What the original probes recorded | Early IRQ | Late IRQ |
+|---|---|---|
+| Last shared QEMU event, #10 | ACK 61 at 5,496 ns | ACK 61 at 5,496 ns |
+| Next QEMU event | IRQ receipt at 5,496 ns | SYNC 62 at 6,496 ns |
+| First interrupted PC | `0x1002f4` | `0x1002f0` |
+| Last shared bus event, #26 | IRQ asserted at 4,940 ns | IRQ asserted at 4,940 ns |
+| First changed bus event, read #23 at `0x43c00024` | `0x201` at 5,520 ns | `0x265` at 6,520 ns |
+| First guest report after boot | Tick 513 | Tick 613 |
+
+The read completed 1,000 ns later in the second run, exactly 100 periods of the 100 MHz counter. Both wire packets carry `pl_ns=5940`, while both **bus** logs place the rising edge at 4,940 ns. These observations locate a difference in delivery order. Sorting by the packet timestamp would obscure it. The explanation of the original offset and scheduling race is [below](#2-a-reply-can-overtake-its-interrupt).
+
+**Reading the output.** Each stream has its own common prefix and first unequal pair. Positions count recorded events from one, excluding host startup lines. An end marker means one capture ran out of rows. A gap does not by itself establish which recorder dropped or added an event. The tool preserves QEMU log order even at equal timestamps. It reports the last common ACK with a matching request, or a common clock SYNC strictly before both changed bus times when a transfer clock exists. The historical captures lack that clock. No global order is inferred across files.
+
+The CLI compares the QEMU event sequence, IRQ receipts and entries, bus segments, UART, clock schedule, GP0 transfers, saved IRQ extract, worker and any `world.alb`. Separate views matter. Compare `reference-10ns` with `aligned` to see different sync schedules with all 184 GP0 transfers matching. Optional QEMU sync and idle probes are compared only when present on both sides. Worker windows, pin counts and simulated stop totals count. Host `wall_ns`, socket names and startup banners do not. The terminal SystemC and direct RTL picosecond fields share one label.
+
+**Shutdown control.** Compare `commit-first` with `late-irq`. The QEMU probes, bus and UART agree. The disconnect clocks differ at 142,051 and 210,051 ns, so the command exits 1 and reports that observation separately. The stock runner stops the processes after noticing PASS. A different shutdown time alone cannot establish a changed guest decision. For paired runs the tool compares the normalized clock sampled by QEMU's `rp_exit` on both paths. SystemC disconnects a socket and the direct driver completes in process.
+
+Exit 0 means the observed records match, 1 means at least one difference, and 2 means unequal coverage without an observed difference, no comparable events, or an input error. Missing files on both sides stay marked unavailable. Two identical captures can share a defect. Use the [clock contract](../tests/clock_contract.py) for integrity checks and the [comparison tests](../tests/clock_diff.py) for deletion, corruption and host-time controls.
+
 ## The clocks
 
 | Measurement | Definition |

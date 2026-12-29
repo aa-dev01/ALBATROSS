@@ -1,0 +1,180 @@
+{
+  "median_icount_per_second": {
+    "isolated_loop": 276176603.64395386,
+    "coupled_loop": 11144616.43177356,
+    "coupled_blink": 179474.05181390702
+  },
+  "samples": [
+    {
+      "case": "isolated_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 57507508
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 195916484
+      },
+      "wall_ns": 501161120,
+      "guest_icount": 138408976,
+      "icount_per_second": 276176603.64395386
+    },
+    {
+      "case": "coupled_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 2515000
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 8858000
+      },
+      "wall_ns": 513204252,
+      "guest_icount": 6343000,
+      "icount_per_second": 12359601.416552566
+    },
+    {
+      "case": "coupled_blink",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x100168",
+        "icount": 36951
+      },
+      "after": {
+        "pc": "0x100168",
+        "icount": 127418
+      },
+      "wall_ns": 504067296,
+      "guest_icount": 90467,
+      "icount_per_second": 179474.05181390702
+    },
+    {
+      "case": "isolated_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 56660854
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 199654654
+      },
+      "wall_ns": 511320090,
+      "guest_icount": 142993800,
+      "icount_per_second": 279656134.7706874
+    },
+    {
+      "case": "coupled_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 1865000
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 7456000
+      },
+      "wall_ns": 501677203,
+      "guest_icount": 5591000,
+      "icount_per_second": 11144616.43177356
+    },
+    {
+      "case": "coupled_blink",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x100168",
+        "icount": 37497
+      },
+      "after": {
+        "pc": "0x100168",
+        "icount": 132748
+      },
+      "wall_ns": 515416842,
+      "guest_icount": 95251,
+      "icount_per_second": 184803.81748953403
+    },
+    {
+      "case": "isolated_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 56742638
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 189325554
+      },
+      "wall_ns": 501684958,
+      "guest_icount": 132582916,
+      "icount_per_second": 264275246.618018
+    },
+    {
+      "case": "coupled_loop",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x1001c8",
+        "icount": 1429000
+      },
+      "after": {
+        "pc": "0x1001c8",
+        "icount": 3872648
+      },
+      "wall_ns": 505956666,
+      "guest_icount": 2443648,
+      "icount_per_second": 4829757.495476895
+    },
+    {
+      "case": "coupled_blink",
+      "qemu": {
+        "micro": 4,
+        "minor": 2,
+        "major": 10
+      },
+      "before": {
+        "pc": "0x100168",
+        "icount": 6830
+      },
+      "after": {
+        "pc": "0x100168",
+        "icount": 52525
+      },
+      "wall_ns": 508335850,
+      "guest_icount": 45695,
+      "icount_per_second": 89891.35824278378
+    }
+  ]
+}

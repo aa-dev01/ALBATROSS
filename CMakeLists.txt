@@ -21,6 +21,10 @@ if(ALBATROSS_BOARD)
   if(BUILD_TESTING)
     add_test(NAME board.stalled-clock COMMAND Python3::Interpreter
       "${PROJECT_SOURCE_DIR}/tests/clock_equivalence.py" "${CMAKE_BINARY_DIR}")
+    add_test(NAME board.clock-diff COMMAND Python3::Interpreter
+      "${PROJECT_SOURCE_DIR}/tests/clock_diff.py")
+    add_test(NAME board.cpu-fixtures COMMAND Python3::Interpreter
+      "${PROJECT_SOURCE_DIR}/tools/cpu-observe.py" --build "${CMAKE_BINARY_DIR}" --verify-only)
     foreach(mode contract live)
       add_test(NAME board.clock-${mode} COMMAND Python3::Interpreter
         "${PROJECT_SOURCE_DIR}/tests/clock_contract.py" "${mode}" "${CMAKE_BINARY_DIR}")

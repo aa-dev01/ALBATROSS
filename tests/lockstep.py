@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import threading
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,24 @@ def live(tmp, direct):
     report = inspect_windows(path, stats, 10)
     check(report['held_writes'] == 32 and report['held_reads'] == 152, 'Partial handshake coverage')
     clock.compare(ROOT/'docs/evidence/clock/reference-10ns', path)
+    if not direct and len(os.sched_getaffinity(0)) > 1:
+        shared = tmp/'shared'
+        # Force the startup ordering that can occur on one logical CPU.
+        # The coordinator must service the first hold before cont returns.
+        first_window = threading.Event()
+        qmp = clock.FIXTURE['qmp']
+
+        def delayed_cont(stream, command):
+            answer = qmp(stream, command)
+            if command == 'cont':
+                check(first_window.wait(2), 'Coordinator blocked behind the QMP reply')
+            return answer
+
+        with patch.dict(clock.FIXTURE, qmp=delayed_cont):
+            invoke(shared, dtb, 10, period=10, step=lambda *_: first_window.set(),
+                   shared_cpu=min(os.sched_getaffinity(0)))
+        inspect_windows(shared, clock.audit(shared, 10, 25000, period=10), 10)
+        compare_case(path, shared)
     for file, old, new in [
         ('worker.log', 'aw=1 w=1 b=0', 'aw=2 w=1 b=0'),
         ('worker.log', 'WINDOW 53 530', 'WINDOW 52 520'),

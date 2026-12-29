@@ -2,6 +2,7 @@
 // No firmware substitutions, skipped edges or synthesized interrupt times.
 #include "arm/platform.hpp"
 #include "profile.hpp"
+#include "cost.hpp"
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -27,6 +28,7 @@ class Clock final : public Iremoteport_tlm_sync {
     Gp0Profile profile;
 
     void align(int64_t ns, bool can_sync) {
+        ALB_SCOPE(align);
         if (!can_sync || ns < 0 || uint64_t(ns) > UINT64_MAX / 1000)
             throw std::runtime_error("Invalid peer time or nested synchronization");
         request = uint64_t(ns);
@@ -40,6 +42,7 @@ class Clock final : public Iremoteport_tlm_sync {
     // The owner drains *all* same-time updates before letting the RP
     // thread send a response. A fixed number of wait(0) calls is unsafe.
     void fence() {
+        ALB_SCOPE(fence);
         paused = true;
         sc_pause();
         sc_core::wait(release);
@@ -83,6 +86,7 @@ class Clock final : public Iremoteport_tlm_sync {
         syncing = false;
     }
     void pre_memory_master_cmd(int64_t ns, bool ok) override {
+        ALB_PHASE(service);
         profile.enter();
         align(ns, ok);
         if (transfer) throw std::runtime_error("Overlapping GP0 requests");
@@ -101,7 +105,10 @@ class Clock final : public Iremoteport_tlm_sync {
         if (now <= request || now - request > 1000 || now > horizon)
             throw std::runtime_error("Invalid GP0 service time");
         wait_ns += now - request;
-        trace << "GP0 " << request << ' ' << sc_time_stamp().value() << '\n';
+        {
+            ALB_SCOPE(trace);
+            trace << "GP0 " << request << ' ' << sc_time_stamp().value() << '\n';
+        }
         completion = sc_time::from_value((now - request) * 1000);
         fence();
     }
@@ -109,6 +116,7 @@ class Clock final : public Iremoteport_tlm_sync {
         transfer = false;
         completion = SC_ZERO_TIME;
         profile.leave();
+        ALB_PHASE(dispatch);
     }
     uint64_t finish() {
         profile.report(std::cout);
@@ -134,6 +142,7 @@ struct Pins : sc_module {
         aw += axi.awvalid && axi.awready;
         w += axi.wvalid && axi.wready;
         b += axi.bvalid && axi.bready;
+        ALB_EDGE(sc_time_stamp().value() / 1000);
     }
     std::string counts() const {
         return " ar=" + std::to_string(ar) + " r=" + std::to_string(r) + " aw=" + std::to_string(aw) +
@@ -156,6 +165,7 @@ void confirm_peer(int fd, uint32_t id, uint64_t ns) {
 }
 
 void hold_window(int fd, uint32_t id, uint64_t ns, const Clock& clock, const Pins& pins, uint64_t done) {
+    ALB_SCOPE(world);
     confirm_peer(fd, id, ns);
     const std::string key = std::to_string(id) + " " + std::to_string(ns);
     const auto phase = clock.syncing ? "sync" : clock.paused ? "reply" : "transfer";
@@ -172,6 +182,7 @@ void hold_window(int fd, uint32_t id, uint64_t ns, const Clock& clock, const Pin
 }
 
 void settle() {
+    ALB_SCOPE(settle);
     while (sc_pending_activity_at_current_time())
         sc_start(SC_ZERO_TIME);
 }
@@ -186,6 +197,7 @@ void connect_peer(int fd, const char* path) {
 }
 
 void ready(vzlab::arm::Endpoint& rp) {
+    ALB_SCOPE(poll);
     pollfd peer{rp.socket, rp.poll_events(), 0};
     int result;
     do {
@@ -236,6 +248,7 @@ int sc_main(int argc, char** argv) try {
                    setsockopt(STDIN_FILENO, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout)))
         throw std::runtime_error("Cannot configure window sockets");
     const auto start = std::chrono::steady_clock::now();
+    ALB_START();
     for (;;) {
         const auto limit =
             period && next < horizon ? sc_time::from_value(next * 1000) - sc_time_stamp() : sc_time(1, SC_MS);
@@ -251,6 +264,7 @@ int sc_main(int argc, char** argv) try {
         else if (clock.paused) {
             if (clock.terminal) break;
             if (board.router.transactions == next_part) {
+                ALB_SCOPE(trace);
                 bus.close();
                 bus.open(std::string(argv[3]) + "." + std::to_string(next_part));
                 next_part += 12'000;
@@ -260,6 +274,7 @@ int sc_main(int argc, char** argv) try {
         if (sc_time_stamp().value() > (horizon + 1'000'000) * 1000)
             throw std::runtime_error("No terminal synchronization");
     }
+    ALB_FINISH(std::cout);
     auto elapsed =
         std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start);
     bus.flush();

@@ -2,6 +2,7 @@
 // QEMU holds the BQL during every callback. One boot, one model, one owner.
 #include "direct.h"
 #include "profile.hpp"
+#include "cost.hpp"
 #include "arm/model_abi.h"
 #include <chrono>
 #include <charconv>
@@ -63,6 +64,7 @@ struct Driver {
 
     void eval() {
         char error[256]{};
+        ALB_SCOPE(model);
         if (api->eval(model, now * 1000, &in, &out, error, sizeof error)) fail(error);
     }
 
@@ -89,6 +91,7 @@ struct Driver {
         if (out.irq || out.ticks) fail("Model did not reset");
         bus << "RESET ps=0 reset_n=0 source=QEMU_SLCR_wire0\nIRQ ps=0 level=0 rtl_ticks=0\n";
         begin = Timer::now();
+        ALB_START();
     }
 
     std::string pins() const {
@@ -98,6 +101,7 @@ struct Driver {
 
     void hold(const char* phase, uint64_t partial = 0) {
         if (!next || now < next) return;
+        ALB_SCOPE(world);
         if (now != next) fail("Missed boundary");
         const auto id = next / host.period;
         host.window(host.port, id, now);
@@ -125,6 +129,7 @@ struct Driver {
     // low without a master, only clock phase can change. Restore it before
     // release. Once released, evaluate both transitions even during WFI.
     void advance(uint64_t until) {
+        ALB_SCOPE(align);
         if (until < now || until > host.stop || (next && until > next)) fail("Clock overrun");
         if (!in.reset_n && !all_edges) {
             now = until;
@@ -139,6 +144,7 @@ struct Driver {
             now = (now / 5 + 1) * 5;
             in.clk ^= 1;
             eval();
+            if (in.clk) ALB_EDGE(now);
             wire();
         }
         now = until;
@@ -156,6 +162,7 @@ struct Driver {
     }
 
     uint64_t access(uint64_t start, uint64_t addr, unsigned size, bool write, uint64_t& data) {
+        ALB_SCOPE(service);
         profile.enter();
         advance(start);
         const unsigned lane = addr & 3;
@@ -204,20 +211,25 @@ struct Driver {
                     ++b;
                     in.bready = 0;
                 }
+                ALB_EDGE(now);
                 eval();
                 if (!in.rready && !in.bready) break;
             }
             wire();
         }
         wait += now - start;
-        Row{}.add("GP0 ").number(start).add(" ").number(now * 1000).write(clock);
-        Row{}.add("BUS ps=").number(now * 1000).add(" n=").number(++done)
-             .add(write ? " op=W addr=" : " op=R addr=").number(addr, 16)
-             .add(" data=").number(data & mask, 16).add(" size=").number(size)
-             .add(" status=1").write(bus);
+        {
+            ALB_SCOPE(trace);
+            Row{}.add("GP0 ").number(start).add(" ").number(now * 1000).write(clock);
+            Row{}.add("BUS ps=").number(now * 1000).add(" n=").number(++done)
+                 .add(write ? " op=W addr=" : " op=R addr=").number(addr, 16)
+                 .add(" data=").number(data & mask, 16).add(" size=").number(size)
+                 .add(" status=1").write(bus);
+        }
         wire();
         if (now < host.stop) hold("reply");
         if (done % 12000 == 0 && now < host.stop) {
+            ALB_SCOPE(trace);
             bus.close();
             bus.open(path + "." + to_string(done));
         }
@@ -235,6 +247,7 @@ struct Driver {
             (next && next != host.stop + host.period)) fail("Incomplete run");
         clock.close();
         bus.close();
+        ALB_FINISH(log);
         profile.report(log);
         log << "PINS" << pins() << '\n';
         auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(Timer::now() - begin);

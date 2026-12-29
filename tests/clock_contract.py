@@ -8,6 +8,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ['ALBATROSS_CLOCK_BUILD'] = sys.argv[2]
+from tools import clock_diff
 from tools.clock_study import (IRQ_STOP, QEMU, audit, check, compare, hardware, invoke,
                                propose_interval, reference_match, simulated)
 
@@ -83,6 +84,14 @@ def live(tmp):
             compare(first, folder)
         check(reference_match(first, folder, fine, stats) == (q != candidate + 1),
               'The adjacent interval should expose a different guest execution')
+    # A different request time and interrupted PC can hide behind the same returned value.
+    streams = clock_diff.compare(tmp / str(candidate), tmp / str(candidate + 1))['streams']
+    entry = streams['IRQ entries']
+    check(entry['status'] == 'changed' and 'interrupted_pc=1002fc' in entry['left'] and
+          'interrupted_pc=100300' in entry['right'], 'Missed the first interrupted instruction')
+    check(streams['GP0 transfers']['prefix'] == 22 and
+          streams['bus.log']['prefix'] > 26 and streams['uart.log']['prefix'] == 2,
+          'Request, completion and guest evidence should diverge separately')
     # The first MMIO request starts at 383 ns and ends at 400 ns.
     crossing = tmp / 'straddle'
     rejects(lambda: invoke(crossing, QEMU / 'qemu-clock', hardware(tmp, 10), 10, 390))

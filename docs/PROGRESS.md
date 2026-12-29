@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 29 December 2026
 
-**Round 3 delivered. Round 4 is next.** Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Historical paths under `runs/` are laptop artifacts. A new clone has only the curated evidence.
+**Round 4 complete.** See the [latest checkpoint](#round-4--inside-the-hold). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -120,6 +120,28 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Rebuilding the laptop targets preserved the native executable hash. All 17 native tests and both standalone tests passed. The portable scripts also check the historical clock files and the Level 0 scorer offline. No live Level 0 campaign was repeated for this packaging change.
 - [Repository audit](REPOSITORY.md) documents the publication set and open licensing decisions. The GitHub workflow is prepared locally. No hosted Actions run, Codex Cloud VM, actual cloud board capability or overnight quota behavior has been verified. Private publication and account setup are subsequent phases.
 
+## Round 4 · First divergence
+
+- On the cloud checkout based on `5191f50`, run `python3 tools/clock_diff.py` for the [original IRQ pair](clock.md#compare-saved-captures). The first ten QEMU events agree through ACK 61. The next event is an IRQ receipt or SYNC 62. The bus agrees through the rising edge, then read 23 differs by 100 ticks. The comparison uses file order and records missing evidence. It leaves the captures unchanged.
+- The pinned sibling at `141b98a` and both private emulator paths built without root. All eight launch profiles passed headless preflight and 22 selected lab tests passed. GCC 14.2 required a local `-O2` override on the lab's 3D bench `ui_vga.cpp` with warnings still fatal. On this host the tools are activated with `source .deps/zed-host/activate`. Local wrappers and build trees are outside Git. The earlier paired Level 0 validation completed 12,000 ordered returns twice with identical simulation traces, including two load workers on run two. Interactive graphics and audio remain unverified here.
+- The live 3,990/3,991 ns comparison reproduced different interrupted PCs (`0x1002fc`, `0x100300`) with the same first returned tick, 459. The CPU issued read 23 at 4,966 or 4,967 ns. Both completed at 4,980 ns. Matching read values alone miss this difference.
+
+## Round 4 · Cloud timing baseline
+
+- The [ELF investigation](cpu.md#why-the-cloud-elf-initially-failed) isolated a linker layout difference. Setting 4 KiB maximum page size for the two observer fixtures restored the original hashes, including `3078cfab` for `blink.elf`. Verify with `python3 tools/cpu-observe.py --build build/cloud-board --verify-only`. The [nine samples](evidence/cpu-cloud.json) show substantial variation in coupled execution. No changes to guest software, RTL, scheduling or flight criteria.
+- The first SystemC polling run hit the default 45 s host timeout about 15.6 ms into the 20 ms simulation. Keep `runs/clock-fixtures.0XXtb8YQ/systemc` as a partial capture. The retry used a fresh directory with `ALBATROSS_CLOCK_TIMEOUT=180` for host waits only.
+- [Reproduction and results](direct.md#cloud-reproduction) for `runs/cloud-clock.Q21MvftP` include 20 compute windows, the full 666,656 polling transactions and two workers for the loaded runs. All 12 pairs and four controls passed on capture and offline verification. The inspector matched all 12 pairs independently. Open the [scope](evidence/lockstep-cloud.html) at 10 ms for the outstanding read and the [comparison](evidence/direct-cloud.html) for host timing. The embedded data and controls were checked with Node. Visual layout was not tested here.
+- With the local tools active, `cmake --build build/cloud-board -j2` and `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed all 10 checks without skips. `./tools/cloud-test.sh` passed both portable CTests, the archive contracts, 12 comparison tests, scorer, replay and all five laptop hashes. The native display and audio suite and a fresh full Level 0 pair were outside this timing run.
+- Next, interleave repeated polling boots on both paths. Separate model evaluation and log writes from dispatch and synchronization, starting with the 56.817 µs average gap between SystemC callbacks. The current controls cannot assign that entire gap to transport. Preserve the existing schedule and compare every stream before interpreting speed.
+
+## Round 4 · Inside the hold
+
+- Open [the new scope](evidence/poll-scope.html) at 10 ms. Move right ten nanoseconds to see read 333,323 complete. Four recorded world frames, 25 edge samples and separate replay and timing readouts are available offline. Chromium checks exercised both 375 and 1,150 pixel layouts, all four frames, the slider, replay rate, trial selections and playback.
+- [Reproduction and timing](polling.md) cover 12 stepped polling boots and three separately instrumented controls at `runs/polling.ABhAjwBd`. Both offline verifiers passed. The inspector matched each of the 15 boots against the earlier unloaded stepped reference at `runs/cloud-clock.Q21MvftP/systemc/poll/stepped`. Sharing a logical CPU reduced median SystemC elapsed time from 50.681 to 18.125 s. The direct median was 1.578 s for 20 ms simulated. No real-time claim.
+- The 10 ns shared-CPU regression exposed a startup deadlock. In the retained partial `early-9qklzu7i/0` both sides had logged window 1 while the coordinator awaited QMP. The coordinator now services windows during the start reply and still requires that reply. The connect loop also tolerates the interval between socket creation and listen. An early disconnect remains a failed boot. The negative test checks the actual driver refusal. The timing campaign predates these startup changes. After the fix, both board.lockstep and board.direct passed five consecutive runs each with the strict timing and failure checks in place.
+- The profile targets are optional. A GCC 14 diagnostic in the external FIFO code is retained as a warning on the generated profile source only. The normal drivers keep fatal warnings. No upstream change, guest change, new level verdict or native display test.
+- The owner requested a GitHub backup after each finished round. Save source and curated evidence to the private ALBATROSS work branch, verify the remote hash and leave main, raw run directories and the sibling lab untouched.
+
 ## Next independent work
 
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
@@ -127,4 +149,4 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Keep the manual deck usable as the observer. A recorded event should eventually select a particular sensor sample and its observed AXI response. Maintain a strict separation between private truth and the board-facing process.
 - When the sketch arrives, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries before selecting buses. Then propose the Level 1 acceptance criteria.
 
-Generated output directories are ignored by Git. The repository has no configured remote. No publication or changes to the upstream lab are part of this release.
+Generated output directories are ignored by Git. Only the private ALBATROSS work branch is authorized for these backups.

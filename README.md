@@ -120,6 +120,8 @@ Both fresh processes completed **12,000 ordered returns each** and produced byte
 
 ## Inspect an interrupt
 
+Run `python3 tools/clock_diff.py` from the repository root to [compare two archived boots](docs/clock.md#compare-saved-captures). Both print PASS. After acknowledgement 61, one CPU receives an interrupt while the other sends another synchronization request. Read **#23** returns `0x201` versus `0x265`. Exit status 1 reports the observed difference. This check needs only Python.
+
 Open the [interactive clock study](docs/evidence/clock-replay.html) offline. Compare **Aligned** with **+1 ns** and inspect read **#23**. The first counter value agrees even though the interrupted ARM instruction has changed. Check **Polling** to see a later value diverge.
 
 The [paired clock experiment](docs/clock.md) repeated 520 IRQ boots at 13 synchronization intervals. Each interval reproduced its own trace under load. Only three reproduced the 1 ns reference. The continuous FPGA and active ARM still took 283 ms for a 5 ms instruction loop and 2.28 s for 5 ms of register polling at baseline. The experiment uses a private host emulator and the lab's existing diagnostic firmware. It runs separately from the deck and the Level 0 echo.
@@ -135,6 +137,8 @@ Open the [AXI scope](docs/evidence/lockstep.html) and select **5 ms windows**. A
 The [direct RTL driver](docs/direct.md) ran the stepped compute loop **15.53× faster** and register polling **10.86× faster** than the retained SystemC reference. All 12 cases matched, including the loaded repeats. One simulated second of the reset-only loop still took 3.20 s and p99 between world releases was 25.57 ms. The original board path remains the default.
 
 Open the [timing comparison](docs/evidence/direct.html) to inspect individual steps. The [reproduction guide](docs/direct.md#reproduce) includes both build paths and offline verification.
+
+The [rootless cloud run](docs/direct.md#cloud-reproduction) repeated the 12 comparisons with a shorter compute loop. Open [Inside the hold](docs/evidence/poll-scope.html) at **10 ms**. Move ten nanoseconds to the right to see read **333,323** return. Compare [three scheduling paths](docs/polling.md) at the same recorded frame.
 
 ## Build
 

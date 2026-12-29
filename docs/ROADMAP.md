@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Next engineering round — 4, Break the Clock.** First prove the [portable checkout](CLOUD.md) on the host that will run it. The lab is a separate build. A fresh cloud task can immediately investigate the archived evidence below. The aircraft sketch remains open and does not block this work.
+**Round 4, Break the Clock, is complete.** The [first divergence inspector](clock.md#compare-saved-captures) is available. First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build. The aircraft sketch remains open and does not block this work.
 
 ## What we are trying to build
 
@@ -32,16 +32,15 @@ The [direct driver](direct.md) completed one second of stepped reset-only comput
 
 ### First cloud task after checkout verification
 
-Use the [stored captures](evidence/clock), [clock study](evidence/clock-study.json), [lockstep summary](evidence/lockstep.json) and [direct comparison](evidence/direct.json). Read their producing code before interpreting them. Inspect the existing [clock viewer](evidence/clock-replay.html) and [contract test](../tests/clock_contract.py) first.
+**Delivered.** The inspector reads the [stored captures](evidence/clock) directly. For context see the [clock study](evidence/clock-study.json), [clock viewer](evidence/clock-replay.html), [lockstep summary](evidence/lockstep.json) and [direct comparison](evidence/direct.json).
 
-**Proposed first deliverable** — a command-line explanation of the earliest divergent event in two saved clock captures. Show the common prefix, the first changed observation in each comparable stream and the closest preceding synchronization point where the evidence supports it. Compare the original early-irq and late-irq captures, including the differing data on read 23 (0x201 versus 0x265). These historical files have fewer streams than the paired reference. Use identical copies as a control, then corrupt a transaction, remove an event and change a wall timestamp independently. Distinguish missing evidence from measured equivalence. Reuse the existing parsers. Keep the display optional. No guest edits and no new level verdict.
+Run `python3 tools/clock_diff.py` to find the first change in the original early-irq and late-irq captures. The [comparison guide](clock.md#compare-saved-captures) connects ACK 61 to read 23 (`0x201` versus `0x265`). The [offline tests](../tests/clock_diff.py) cover identical copies, corrupt transactions, missing events, partial evidence and changes in host time. The [live test](../tests/clock_contract.py) checks the separate 3,990 versus 3,991 ns case.
 
-### Then measure and improve
+### Measured results
 
-1. Establish whether the host can reproduce the pinned lab and private QEMU builds. Otherwise keep live runs on the laptop. Preserve the SystemC reference, paired clock, stepped direct path and earlier captures.
-2. Profile active model evaluation, dispatch, synchronization and I/O separately. Report ARM instructions per host second, simulated speed, p99 release intervals, load and counts. Establish repeatability before attributing speedups.
-3. Try one reversible host-side change at a time. Compare all relevant event streams against the reference, including IRQ entry PCs, AXI handshakes, waits, outstanding transfers, pin observations and world bytes. Show the first divergence. A widened timer on the reset fixture has no authority over active RTL.
-4. Give Abdullah a visible result. Pick a hold in the scope, show exactly which edges consumed the budget and let him scrub through the same instant in the recorded flight. Display measured pace separately from requested playback rate.
+The pinned lab and private QEMU builds ran without root. Both [CPU fixtures](cpu.md#cloud-reproduction) match their original ELF hashes. The [first cloud baseline](direct.md#cloud-reproduction) matched all 12 pairs. [Repeated polling](polling.md) identified a large wait for peer readiness. Sharing a logical CPU cut median SystemC wall time by 64% on this host. It remains optional.
+
+Open [the scope](evidence/poll-scope.html) and move from 10 ms to 10 ms + 10 ns. The recorded world advances while the FPGA owes one read. The viewer separates host pace from playback rate. Active polling is still far from real time. Preserve these references for further host experiments. No widened active timer or new flight-level verdict was introduced.
 
 Other useful work while waiting for the aircraft sketch includes documenting airframe mass, inertia and propeller evidence, validating the wing approximation and quantifying terrain registration. Keep these separate from an active timing comparison.
 

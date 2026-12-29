@@ -41,7 +41,7 @@ def identities(root, *, emulator=EMU, direct=None):
     return {f.name: digest(f) for f in files}
 
 
-def run_case(root, label, mode, workload, *, emulator=EMU, direct=None, all_edges=False, profile=False):
+def run_case(root, label, mode, workload, *, emulator=EMU, direct=None, **options):
     work, q, stop, period = workload
     if mode == 'continuous':
         period = 0
@@ -67,7 +67,7 @@ def run_case(root, label, mode, workload, *, emulator=EMU, direct=None, all_edge
         begin = time.monotonic_ns()
         clock.invoke(folder, emulator, clock.hardware(root, q), q, stop, work=work,
                      loop=root/'spin.elf', period=period, step=step, pins=True, direct=direct,
-                     all_edges=all_edges, profile=profile)
+                     **options)
         if world:
             check(world.receive('SAVE') == f'SAVED {count}', 'Incomplete recording')
             world.finish()

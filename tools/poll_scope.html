@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBATROSS · Inside a board hold</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#edf5ff;--dim:#a1b5c8;--line:#263c50;--mint:#68e0c6;--gold:#ffbf78;--blue:#85baff;--panel:#102332;--mono:ui-monospace,monospace}
+body{margin:0;background:#081621;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(960px,100%);margin:auto;padding:28px 20px}
+header,nav,.row,.keys,.metrics,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+header,.over{font:600 11px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}header b{color:var(--mint);letter-spacing:.2em}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,36px);line-height:1.2;letter-spacing:-.03em}h2{font-size:17px}
+p,footer,small{font-size:13px;color:var(--dim)}
+nav{margin:20px 0;gap:6px}
+button,select{cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid #33526b;border-radius:6px;padding:8px 12px;font:600 13px system-ui}
+button:hover,select:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible{outline:2px solid white}
+button[aria-pressed=true]{color:#072722;background:var(--mint);border-color:var(--mint)}
+#play{margin-left:auto}#replay,#play{font:13px var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+#caption{margin-top:8px;font-size:15px;color:var(--dim)}
+#trace{width:100%;height:174px;display:block;margin:10px 0}
+.keys{font:12px var(--mono);justify-content:center;gap:18px}
+.mint{color:var(--mint)}.gold{color:var(--gold)}.blue{color:var(--blue)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0}
+.metrics b{display:block;font:600 clamp(14px,2.4vw,19px) var(--mono)}
+.metrics small{font-size:12px}
+#nanos{width:100%;accent-color:var(--mint);margin:0}
+#event{font:14px/1.6 var(--mono);color:var(--mint);margin-top:8px;min-height:24px}
+#tick,#pace{font:13px var(--mono)}
+.bar{height:9px;border-radius:3px;background:var(--blue)}
+.time{margin:14px 0;display:grid;grid-template-columns:120px 1fr 94px;align-items:center;gap:10px;font:13px var(--mono)}
+.time span{text-align:right}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}
+table{width:100%;text-align:right;font:13px var(--mono);margin:12px 0;border-collapse:collapse}
+th,td{padding:7px 3px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+footer{padding:16px 0 0}
+@media(max-width:600px){
+ main{padding:16px 10px}.card{padding:14px 12px}.metrics{grid-template-columns:1fr 1fr}
+ #play{margin-left:0}nav{gap:5px}button{padding:8px 10px}#event{min-height:48px}
+ .keys{gap:9px;font-size:11px}.time{grid-template-columns:94px 1fr 76px;font-size:11px;gap:6px}
+ th,td{font-size:11px}header{font-size:10px}
+}
+</style>
+<main>
+<header><b>ALBATROSS &nbsp; / &nbsp; 04</b><span>GP0 · 100 MHz · Tempelhof</span></header>
+<nav aria-label="Recorded world frame">
+<button data-i="0">5 ms</button><button data-i="1">10 ms</button><button data-i="2">15 ms</button><button data-i="3">20 ms</button>
+<button id="play">Play</button>
+<select aria-label="Requested replay speed" id="replay"><option value=".0025">Replay 0.0025×</option><option value=".005" selected>Replay 0.005×</option><option value=".01">Replay 0.01×</option></select>
+</nav>
+<h1 id="heading"></h1>
+<p id="caption"></p>
+<section class="card">
+<div class="row"><h2 id="read"></h2><span class="over" id="address"></span></div>
+<svg id="trace" role="img" aria-label="Read request, accepted address and response on the recorded clock edges"></svg>
+<div class="keys"><span class="blue">● Issue</span><span class="mint">● Address</span><span class="gold">● Reply</span><span>┆ World hold</span></div>
+<input id="nanos" type="range" aria-label="Board time in nanoseconds" step="1">
+<div class="row"><output id="event"></output><button id="home">At hold</button></div>
+<p>Scrub one nanosecond at a time. Dots mark observed events. The vertical grid marks rising edges. No signal levels are interpolated.</p>
+</section>
+<section class="card">
+<div class="row"><h2>JSBSim · recorded Cub</h2><span id="tick" class="mint"></span></div>
+<div class="metrics" id="air"></div>
+<p id="position"></p>
+<p>The frame stays fixed while you inspect its bus activity. The pilot inputs were recorded. No aircraft data went to the board.</p>
+</section>
+<section class="card">
+<div class="row"><h2 id="paceTitle">Host time for this step</h2><select id="trial" aria-label="Timing trial"><option value="trial-1">Trial 1</option><option value="trial-2">Trial 2</option><option value="trial-3">Trial 3</option><option value="loaded">Under load</option></select></div>
+<div id="bars"></div>
+<div id="pace" class="mint"></div>
+<p id="note"></p>
+<details><summary>Where the host waited</summary>
+<table><thead><tr><th>Seconds</th><th>SystemC</th><th>Shared</th><th>Direct</th></tr></thead><tbody id="costs"></tbody></table>
+<p>Separate instrumented boots, full 20 ms. Times include measurement overhead. Peer wait measures time in the SystemC readiness loop. Dispatch includes unassigned work between callbacks. A zero does not establish zero cost outside that instrument.</p>
+</details>
+</section>
+<footer>ALBATROSS · Polling diagnostic<span>4 recorded frames · 666,656 transactions</span></footer>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+const paths=['systemc','shared','direct'],names=['SystemC','Shared CPU','Direct RTL'];
+const view=$('nanos'),svg=$('trace'),buttons=[...document.querySelectorAll('[data-i]')];
+let index=1,timer=null;
+function scope(){
+ const e=data.windows[index],at=+view.value,w=svg.clientWidth,a=24,b=w-24;
+ const x=t=>a+(t-view.min)*(b-a)/(view.max-view.min);
+ const line=(u,y,v,z,c,d='')=>'<line x1="'+u+'" x2="'+v+'" y1="'+y+'" y2="'+z+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>';
+ const text=(u,y,s,c,anchor='middle')=>'<text x="'+u+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" font-family="monospace" font-size="12">'+s+'</text>';
+ let out='';
+ for(const [ns] of e.edges){
+  out+=line(x(ns),25,x(ns),144,'var(--line)');
+  out+=text(x(ns),163,ns===e.ns?'0 ns':(ns>e.ns?'+':'')+(ns-e.ns),'var(--dim)');
+ }
+ out+=line(x(e.ns),20,x(e.ns),148,'var(--ink)','4 4');
+ out+=text(x(e.ns),14,'HOLD','var(--ink)',e.ns===+view.max?'end':'middle');
+ out+=line(x(at),24,x(at),145,'var(--mint)');
+ let y=47;
+ for (const [t,label,color] of [[e.start,'Issue','blue'],[e.accepted,'AR','mint'],[e.end,'R','gold']]){
+  const c='var(--'+color+')',left=x(t)>w*.55;
+  out+=line(a,y,b,y,'var(--line)')+'<circle cx="'+x(t)+'" cy="'+y+'" r="5" fill="'+c+'"/>';
+  out+=text(x(t)+(left?-11:11),y-6,label+' · '+fmt(t)+' ns',c,left?'end':'start');y+=40;
+ }
+ svg.innerHTML=out;
+ const state=at<e.start?'Before request':at<e.accepted?'Awaiting address acceptance':at<e.end?'Accepted · reply pending':'Data returned · 0x'+e.data;
+ $('event').textContent=fmt(at)+' ns · '+state;
+}
+function pace(){
+ const e=data.windows[index], trial=$('trial').value, runs=data.cases[trial];
+ const durations=paths.map(k=>{const r=runs[k].releases_ns;return r[index]-(r[index-1]||0)});
+ $('bars').innerHTML=durations.map((t,i)=>'<div class="time">'+names[i]+'<div class="bar" style="background:var(--'+['blue','gold','mint'][i]+');width:'+100*t/Math.max(...durations)+'%"></div><span>'+(t/1e9).toFixed(3)+' s</span></div>').join('');
+ $('pace').textContent='Measured direct pace '+(5e6/durations[2]).toFixed(5)+'× · replay request '+$('replay').value+'×';
+ $('note').textContent=(index?'Between world acknowledgements. ':'First step includes launch. ')+(trial==='loaded'?data.workers+' load workers. ':'No added workers. ')+'Shared CPU pins QEMU and SystemC to logical CPU '+data.cpu+'.';
+}
+function select(i){
+ index=i;const e=data.windows[i], f=e.frame;
+ buttons.forEach((v,n)=>v.setAttribute('aria-pressed',String(i===n)));
+ $('heading').textContent=e.phase==='transfer'?'A read is still in flight':e.phase==='reply'?'The reply is held':i===3?'The final clock is settled':'Between two reads';
+ $('caption').textContent=fmt(e.insns)+' ARM instructions + '+fmt(e.wait)+' ns waiting = '+fmt(e.ns)+' ns. '+(e.end>e.ns?(e.ns-e.start)+' ns spent, '+(e.end-e.ns)+' ns left.':(e.end===e.ns?'The read completed on this edge.':'The last reply arrived '+(e.ns-e.end)+' ns ago.'));
+ $('read').textContent='Read #'+fmt(e.issued)+' · '+(e.end-e.start)+' ns';
+ $('address').textContent='GP0 0x'+e.address;
+ view.min=e.edges[0][0];view.max=e.edges.at(-1)[0];view.value=e.ns;
+ $('tick').textContent='Frame '+f.tick+' / 4 · '+e.ns/1e6+' ms';
+ $('air').innerHTML=[['Airspeed',f.airspeed.toFixed(3)+' m/s'],['Height AGL',f.agl.toFixed(4)+' m'],['Throttle',(100*f.throttle).toFixed(0)+'%'],['Completed reads',fmt(e.done-1)]].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('');
+ $('position').textContent=f.latitude.toFixed(7)+'° N · '+f.longitude.toFixed(7)+'° E';
+ scope();pace();
+}
+const categories={poll:'Peer wait',receive:'Receive',send:'Send',model:'RTL model',trace:'Log rows',align:'Alignment',fence:'Fence',settle:'Settle',world:'World hold',service:'Other service',dispatch:'Dispatch'};
+$('costs').innerHTML=Object.entries(categories).map(([k,label])=>'<tr><td>'+label+'</td>'+paths.map(n=>'<td>'+(data.profiles[n].bins[k].ns/1e9).toFixed(4)+'</td>').join('')+'</tr>').join('');
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function play(){if(index===3)select(0);$('play').textContent='Pause';timer=setInterval(()=>{select(index+1);if(index===3)stop()},5/+$('replay').value)}
+$('play').onclick=()=>timer?stop():play();
+$('replay').onchange=()=>{if(timer){stop();play()}pace()};
+$('trial').onchange=pace;
+buttons.forEach((v,i)=>v.onclick=()=>{stop();select(i)});
+$('home').onclick=()=>{stop();select(index)};
+view.oninput=()=>{stop();scope()};
+window.addEventListener('resize',scope);
+select(index);
+</script>
+</html>

@@ -13,5 +13,7 @@ ctest --test-dir build/cloud --output-on-failure --no-tests=error
 echo "Checking clock traces and Level 0 scorer offline (no live board)"
 (cd docs/evidence/clock && sha256sum --check originals.sha256)
 python3 tests/clock_contract.py contract build/cloud
+python3 tests/clock_diff.py
+python3 tests/polling.py
 python3 tests/gate.py
 python3 tests/cloud_replay.py build/cloud/albatross --require-reference

@@ -44,7 +44,7 @@ This deliberately small task tests whether the session can use the project and r
 |---|---|
 | Inputs | Pinned JSBSim SHA-256 and all four assets pass. The clock archive manifest checks 12 historical files. |
 | CTest | `world.components` and `world.tapes` pass. The tape suite exercises corrupt recordings and board-window protocol errors without a live board. |
-| Diagnostic contracts | [Archived clock mutations](../tests/clock_contract.py) are rejected. [Scorer tests](../tests/gate.py) check the existing Level 0 rules. |
+| Diagnostic contracts | [Archived clock mutations](../tests/clock_contract.py) are rejected. [Capture comparisons](../tests/clock_diff.py) locate changed events and flag missing evidence. [Scorer tests](../tests/gate.py) check the existing Level 0 rules. |
 | Fresh processes | [Replay check](../tests/cloud_replay.py) generates Tempelhof, Berlin, Tempest and Ocean twice each at seed 26061948. Every same-build pair must match byte for byte. `--check` reintegrates each flight. |
 | Instrument history | Two all-fault Tempest exports match. All 96,000 rows must be ordered. The blocked pitot is valid at tick 2,500 with sample 2,496 and origin 1,799. |
 | Cross-build comparison | Five files match the [laptop hashes](evidence/cloud-reference.sha256) for the four 12,000-tick flights and Iron Bird CSV. The wrapper requires all five. |

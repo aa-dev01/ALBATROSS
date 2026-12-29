@@ -2,6 +2,7 @@
 """Cold-boot timing experiments on the stock lab firmware. No flight/Level 1 logic."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from hashlib import sha256
 import json
@@ -63,16 +64,10 @@ def hardware(folder, quantum):
     return path
 
 
-def release_cpu(stack, monitor, sim, deadline):
+def release_cpu(stack, monitor, sim, deadline, *, stepped=False):
     # Remote-Port starts its timer from a first main-loop poll notifier.
     # A QMP round trip after machine init ensures that poll has happened.
-    while not monitor.is_socket():
-        check(sim.poll() is None and time.monotonic() < deadline, 'QMP startup failed')
-        time.sleep(.001)
-    sock = stack.enter_context(socket.socket(socket.AF_UNIX))
-    sock.settimeout(4)
-    sock.connect(str(monitor))
-    stream = stack.enter_context(sock.makefile('rwb'))
+    stream = FIXTURE['connect_qmp'](stack, monitor, sim, deadline)
     check('QMP' in json.loads(stream.readline(65536)), 'Missing QMP greeting')
     qmp = FIXTURE['qmp']
     qmp(stream, 'qmp_capabilities')
@@ -80,13 +75,36 @@ def release_cpu(stack, monitor, sim, deadline):
     check(len(cpus) == 1 and cpus[0]['qom-type'] == 'cortex-a9-arm-cpu', 'Wrong CPU configuration')
     check(not qmp(stream, 'query-status')['running'] and qmp(stream, 'query-replay')['icount'] == 0,
           'The ARM ran before clock setup')
-    qmp(stream, 'cont')
+    def resume():
+        try:
+            qmp(stream, 'cont')
+        except ConnectionError as error:
+            # A rejected horizon can terminate the driver before the reply.
+            # Report a failed run, just as for nonzero worker exit.
+            raise ValueError('Emulator disconnected during cont') from error
+
+    if stepped:
+        # A tiny first window can block the vCPU before QMP delivers the
+        # cont reply. Service the window channel while the sole QMP reader
+        # awaits that reply. All pre-start checks above remain synchronous.
+        reader = stack.enter_context(ThreadPoolExecutor(max_workers=1))
+        return reader.submit(resume)
+    resume()
 
 
 def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
            stretch=False, work='irq', loop=None, period=0, step=None, pins=False, direct=None,
-           all_edges=False, profile=False):
+           all_edges=False, profile=False, shared_cpu=None, entry=None):
     """The stock entry runs indefinitely. The new one ends on a blocked request."""
+    # A slow host can spend over 45 s servicing a 20 ms continuous polling run.
+    # Extend host waits only. The guest horizon and every window stay fixed.
+    host_wait = int(os.environ.get('ALBATROSS_CLOCK_TIMEOUT', '0'))
+    check(host_wait >= 0, 'ALBATROSS_CLOCK_TIMEOUT must be nonnegative seconds')
+    launcher = []
+    if shared_cpu is not None:
+        check(not direct and not stock and shared_cpu in os.sched_getaffinity(0), 'Invalid shared CPU')
+        # Pin just the two board processes. The coordinator and world keep their affinity.
+        launcher = ['taskset', '--cpu-list', str(shared_cpu)]
     folder.mkdir()
     uart = folder / 'uart.log'
     with tempfile.TemporaryDirectory(prefix='alc-', dir='/tmp') as tmp, ExitStack() as stack:
@@ -116,8 +134,8 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
             host, channel = socket.socketpair(type=socket.SOCK_SEQPACKET)
             stack.enter_context(host)
             stack.enter_context(channel)
-            host.settimeout(30)
-        cmd = [binary, '-M', 'arm-generic-fdt,linux=off,ignore-mem-tx-failures=off',
+            host.settimeout(max(30, host_wait))
+        cmd = launcher + [binary, '-M', 'arm-generic-fdt,linux=off,ignore-mem-tx-failures=off',
                '-smp', '1', '-m', '128M', '-hw-dtb', dtb, '-display', 'none',
                '-serial', f'file:{uart}', '-monitor', 'none', '-nic', 'none',
                '-machine-path', tmp, '-sync-quantum', str(quantum), '-icount',
@@ -145,7 +163,7 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
                 check(sim.poll() is None and time.monotonic() < deadline, 'QEMU startup failed')
                 time.sleep(.001)
             wlog = log('worker.log')
-            worker = start(stack, [OUT / 'vzlab-arm-entry' if stock else ENTRY, RTL, endpoint,
+            worker = start(stack, launcher + [OUT / 'vzlab-arm-entry' if stock else (entry or ENTRY), RTL, endpoint,
                                    folder / 'bus.log'] + ([] if stock else [str(horizon)]),
                            stdout=wlog, stderr=wlog, env=env, stdin=channel)
         if period:
@@ -156,7 +174,7 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
                       'Original diagnostic failed to finish')
                 time.sleep(.001)
         else:
-            release_cpu(stack, monitor, sim, deadline)
+            started = release_cpu(stack, monitor, sim, deadline, stepped=bool(period))
             if period:
                 for i in range(1, horizon // period + 1):
                     key = f'{i} {i*period}'
@@ -164,7 +182,8 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
                     check(event.startswith(f'WINDOW {key} '), f'Wrong window {event!r}, expected {key}')
                     step(i, i*period, event)
                     host.sendall(f'RESUME {key}'.encode('ascii'))
-            check(worker.wait(timeout=max(45, horizon / 1e6)) == 0 and
+                started.result()  # A QMP error or timeout still fails the run.
+            check(worker.wait(timeout=max(45, horizon / 1e6, host_wait)) == 0 and
                   (direct or sim.wait(timeout=5) == 0), 'Unclean clock exit')
 
 
@@ -225,12 +244,20 @@ def verify_clock(folder, stats, quantum, horizon, period=0):
     check(stops == ['SYNC'] and previous == stats['peer_ns'] == horizon, 'Wrong stop boundary')
 
 
-def bus_rows(folder):
-    yield from (folder / 'bus.log').read_text().splitlines()
+def bus_segments(folder):
     parts = sorted(folder.glob('bus.log.[0-9]*'), key=lambda p: int(p.suffix[1:]))
     for i, part in enumerate(parts, 1):
         check(part.suffix == f'.{12000*i}', 'Missing bus segment')
+    return [folder / 'bus.log', *parts]
+
+
+def bus_rows(folder):
+    for part in bus_segments(folder):
         yield from part.read_text().splitlines()
+
+
+def bus_fields(line):
+    return dict(re.findall(r'(\w+)=(\S+)', line))
 
 
 def check_probes(folder, raw, stats):
@@ -263,7 +290,7 @@ def audit(folder, quantum, horizon, work='irq', *, probes=False, read_only=False
     records = verify_clock(folder, stats, quantum, horizon, period)
     last = transactions = 0
     for line in bus_rows(folder):
-        fields = dict(re.findall(r'(\w+)=(\S+)', line))
+        fields = bus_fields(line)
         ps = int(fields['ps'])
         check(last <= ps <= stats['peer_ns'] * 1000, 'Out-of-order bus event')
         last = ps

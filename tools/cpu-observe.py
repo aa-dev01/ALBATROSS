@@ -42,9 +42,29 @@ def build_vga(lab, out, elf):
                     '-O2', '-ffreestanding', '-fno-builtin', '-nostdlib', '-Wall', '-Wextra',
                     '-Werror', '-I', template, template / 'start.S',
                     lab / 'tests/vga/fixtures/arm_fast160/arm_vga_fw.c',
-                    '-T', template / 'link.ld', '-Wl,--build-id=none', '-lgcc', '-o', elf],
+                    '-T', template / 'link.ld', '-Wl,--build-id=none,-z,max-page-size=4096',
+                    '-lgcc', '-o', elf],
                    check=True, timeout=20)
     check_elf(elf, VGA_SHA)
+
+
+def connect_qmp(stack, monitor, sim, deadline):
+    # bind creates the pathname before listen can accept connections.
+    while sim.poll() is None and time.monotonic() < deadline:
+        sock = socket.socket(socket.AF_UNIX)
+        try:
+            sock.settimeout(4)
+            sock.connect(str(monitor))
+        except (FileNotFoundError, ConnectionRefusedError):
+            sock.close()
+            time.sleep(.001)
+            continue
+        except BaseException:
+            sock.close()
+            raise
+        stack.enter_context(sock)
+        return stack.enter_context(sock.makefile('rwb'))
+    raise RuntimeError('QMP startup failed')
 
 
 def qmp(stream, command, **arguments):
@@ -105,10 +125,7 @@ def observe(case, qemu, out, vga, blink_elf):
                 worker = start(stack, [out / 'vzlab-arm-entry', out / 'vzlab_arm_native.so', rp, ''],
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
             time.sleep(.005)
-        sock = stack.enter_context(socket.socket(socket.AF_UNIX))
-        sock.settimeout(4)
-        sock.connect(str(monitor))
-        stream = stack.enter_context(sock.makefile('rwb'))
+        stream = connect_qmp(stack, monitor, sim, deadline)
         version = json.loads(stream.readline(65536))['QMP']['version']['qemu']
         qmp(stream, 'qmp_capabilities')
         cpus = qmp(stream, 'query-cpus-fast')
@@ -134,7 +151,10 @@ def observe(case, qemu, out, vga, blink_elf):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', type=Path, default=ROOT / 'build/native')
-    build = parser.parse_args().build.resolve()
+    parser.add_argument('--verify-only', action='store_true',
+                        help='check both benchmark ELF identities without starting QEMU')
+    args = parser.parse_args()
+    build = args.build.resolve()
     lab = cache(build, 'ALBATROSS_LAB')
     out = cache(build, 'ALBATROSS_LAB_BUILD')
     qemu = lab / '.deps/phase2a/install/qemu/bin/qemu-system-aarch64'
@@ -143,6 +163,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix='alc-', dir='/tmp') as tmp:
         vga = Path(tmp) / 'vga.elf'
         build_vga(lab, out, vga)
+        if args.verify_only:
+            print(f'{BLINK_SHA}  blink.elf\n{VGA_SHA}  vga.elf')
+            return
         samples = [observe(case, qemu, out, vga, blink) for _ in range(3) for case in CASES]
     rates = {case: median(s['icount_per_second'] for s in samples if s['case'] == case)
              for case in CASES}

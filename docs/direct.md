@@ -77,3 +77,45 @@ python3 tools/accelerate.py --reference runs/lockstep-200 --verify runs/direct-2
 ```
 
 The [summary and hashes](evidence/direct.json) correspond to the retained raw directories in this workspace. The interactive report is self-contained. Raw captures and emulator binaries stay outside Git.
+
+## Cloud reproduction
+
+On the [cloud CPU host](cpu.md#cloud-reproduction), we kept the interrupt and polling workloads intact and used **20 compute windows** (100 ms, 100 million instructions) to bound the first comparison. The earlier laptop experiment used 200. Only polling and the interrupt fixtures exercise the live peripheral.
+
+Open the [cloud scope](evidence/lockstep-cloud.html) and choose **5 ms windows → 10 ms**. Read 333,323 still has 10 ns left. It started at 9,999,993 ns, crossed the hold and returned at 10,000,010 ns. Both paths preserved that split under load. The [timing comparison](evidence/direct-cloud.html) shows how long those boots took on the host. Its slider compares the separate reset-only compute runs.
+
+| Workload and path | Host seconds | Million ARM instructions/s | Simulated speed | p99 between releases (ms) |
+|---|---:|---:|---:|---:|
+| Poll, SystemC | 47.738 | 0.182 | 0.000419× | 11,983.19 |
+| Poll, direct | 2.005 | 4.322 | 0.009974× | 525.36 |
+| Poll, SystemC loaded | 56.224 | 0.154 | 0.000356× | 14,060.99 |
+| Poll, direct loaded | 2.062 | 4.204 | 0.009700× | 467.29 |
+| Compute, SystemC | 14.977 | 6.677 | 0.006677× | 1,043.60 |
+| Compute, direct | 2.384 | 41.942 | 0.041942× | 140.06 |
+| Compute, SystemC loaded | 20.423 | 4.897 | 0.004897× | 1,231.98 |
+| Compute, direct loaded | 1.735 | 57.625 | 0.057625× | 99.47 |
+
+Each row is one stepped boot, from board launch through exit and recording save. Rates divide the instruction count or simulated duration by that whole time. In the summaries use `host_elapsed_ns` for this calculation. The scope uses the narrower worker timer. Polling ran 8,666,845 instructions across four world steps. Excluding launch leaves only three intervals for polling and 19 for compute, so nearest-rank p99 is the maximum in both cases. Two arithmetic workers raised reported busy time from 23.3% to 60.3% for SystemC and from 23.5% to 62.4% for direct. Direct compute finished sooner under load. Repeated, interleaved runs are needed to estimate the effect of load.
+
+All 12 pairs agreed across the [SystemC](evidence/lockstep-cloud.json) and [direct](evidence/direct-cloud.json) captures. The cloud paths share the same inputs. The laptop and cloud have different host binaries, model builds and diagnostic `firmware.elf` hashes. The blink and spin ELFs match the laptop. For all three fixed-length workloads, the saved bus, transfer clock, UART and IRQ extract hashes also match the corresponding laptop modes.
+
+Four extra controls passed. Across 666,656 polling callbacks, mean service and the mean of 666,655 gaps were 25.932 and 56.817 µs for SystemC, versus 1.264 and 0.961 µs for direct. These measurements still combine several costs. On compute alone, evaluating every edge took 5.174 s. Widening the timer reduced 100,000 synchronizations to 20 and took 0.450 s. The changed timer trace is excluded from the 12 pairs. It offers no evidence for widening the timer on active hardware.
+
+### Repeat on the prepared cloud host
+
+The local activation script, headless build, sibling lab and two private emulators are prerequisites here. The portable checkout alone is insufficient. Run from the repository root in Bash.
+
+```bash
+source .deps/zed-host/activate
+export ALBATROSS_CLOCK_BUILD="$PWD/build/cloud-board"
+export ALBATROSS_CLOCK_TIMEOUT=180
+python3 tools/cpu-observe.py --build "$ALBATROSS_CLOCK_BUILD" --verify-only
+mkdir -p runs
+out=$(mktemp -d "$PWD/runs/cloud-clock.XXXXXXXX")
+python3 tools/lockstep.py --steps 20 --output "$out/systemc"
+python3 tools/accelerate.py --reference "$out/systemc" --output "$out/direct" --report "$out/direct/report.html"
+python3 tools/accelerate.py --reference "$out/systemc" --verify "$out/direct"
+python3 tools/clock_diff.py "$out/systemc/poll/stepped" "$out/direct/poll/stepped"
+```
+
+`ALBATROSS_CLOCK_TIMEOUT` sets a minimum host wait in whole seconds for each window and worker exit. The first polling attempt hit the default 45 s watchdog before reaching 20 ms. The retry kept the same simulated stop, synchronization, input and verification rules. The default waits remain in effect when the variable is unset.
