@@ -1,0 +1,273 @@
+--- a/accel/tcg/icount-common.c
++++ b/accel/tcg/icount-common.c
+@@ -37,6 +37,7 @@
+ #include "hw/core/cpu.h"
+ #include "exec/icount.h"
+ #include "system/cpu-timers-internal.h"
++#include "tcg-accel-ops-rr.h"
+ #include "qemu/log.h"
+ 
+ /*
+@@ -105,6 +106,28 @@
+                          &timers_state.vm_clock_lock);
+ }
+ 
++/*
++ * ALBATROSS single-A9 experiment. The vCPU is blocked in a synchronous
++ * device access with the BQL held. End its current budget after this
++ * instruction so timer deadlines are recomputed against the completion
++ * time. Wait states advance virtual time, never retired instructions.
++ */
++void icount_remote_wait(uint64_t ns)
++{
++    if (!first_cpu || CPU_NEXT(first_cpu) || !bql_locked() ||
++        use_icount != ICOUNT_PRECISE || icount_to_ns(1) != 1 ||
++        icount_sleep || replay_mode != REPLAY_MODE_NONE || !ns || ns > 1000 ||
++        icount_get() > INT64_MAX - (int64_t)ns) {
++        error_report("Unsupported ALBATROSS AXI wait");
++        exit(EXIT_FAILURE);
++    }
++    seqlock_write_lock(&timers_state.vm_clock_seqlock, &timers_state.vm_clock_lock);
++    qatomic_set_i64(&timers_state.qemu_icount_bias,
++                    timers_state.qemu_icount_bias + (int64_t)ns);
++    seqlock_write_unlock(&timers_state.vm_clock_seqlock, &timers_state.vm_clock_lock);
++    cpu_exit(first_cpu);
++}
++
+ static int64_t icount_get_raw_locked(void)
+ {
+     CPUState *cpu = current_cpu;
+@@ -306,6 +329,17 @@
+         return;
+     }
+ 
++    /*
++     * WFI may publish halted before the vCPU commits the final translated
++     * block. Advancing to a deadline using that stale instruction count
++     * charges the tail twice. Wait for the RR loop to finish accounting.
++     * It notifies the main loop when it goes idle, after clearing the
++     * current CPU under the BQL. Do not change record/replay or RT pacing.
++     */
++    if (!icount_sleep && replay_mode == REPLAY_MODE_NONE && rr_cpu_in_exec()) {
++        return;
++    }
++
+     if (replay_mode != REPLAY_MODE_PLAY) {
+         if (!all_cpu_threads_idle()) {
+             return;
+--- a/accel/tcg/tcg-accel-ops-rr.c
++++ b/accel/tcg/tcg-accel-ops-rr.c
+@@ -62,6 +62,13 @@
+ static QEMUTimer *rr_kick_vcpu_timer;
+ static CPUState *rr_current_cpu;
+ 
++bool rr_cpu_in_exec(void)
++{
++    /* The RR loop sets this before dropping the BQL to enter TCG and
++     * clears it under the BQL after icount_process_data(). */
++    return qatomic_read(&rr_current_cpu) != NULL;
++}
++
+ static inline int64_t rr_next_kick_time(void)
+ {
+     return qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + TCG_KICK_PERIOD;
+--- a/accel/tcg/tcg-accel-ops-rr.h
++++ b/accel/tcg/tcg-accel-ops-rr.h
+@@ -12,6 +12,9 @@
+ 
+ #define TCG_KICK_PERIOD (NANOSECONDS_PER_SECOND / 10)
+ 
++/* Called by the main loop with the BQL held. */
++bool rr_cpu_in_exec(void);
++
+ /* Kick all RR vCPUs. */
+ void rr_kick_vcpu_thread(CPUState *unused);
+ 
+--- a/include/exec/icount.h
++++ b/include/exec/icount.h
+@@ -42,6 +42,7 @@
+  * cpus-tcg vCPU thread so the main-loop can see time has moved forward.
+  */
+ void icount_update(CPUState *cpu);
++void icount_remote_wait(uint64_t ns);
+ 
+ /* get raw icount value */
+ int64_t icount_get_raw(void);
+--- a/hw/core/remote-port-memory-master.c
++++ b/hw/core/remote-port-memory-master.c
+@@ -9,6 +9,9 @@
+ 
+ #include "qemu/osdep.h"
+ #include "qemu/log.h"
++#include "exec/icount.h"
++#include "hw/core/cpu.h"
++#include "qemu/error-report.h"
+ #include "qapi/error.h"
+ #include "hw/sysbus.h"
+ #include "hw/qdev-properties.h"
+@@ -91,6 +94,13 @@
+     trace_remote_port_memory_master_tx_busaccess(rp_cmd_to_string(in.cmd),
+         in.id, in.flags, in.dev, in.addr, in.size, in.attr);
+ 
++    if (getenv("ALB_AXI_CLOCK")) {
++        if (rp->alb_gp0_busy || !current_cpu || in.dev != 7) {
++            error_report("Unsupported ALBATROSS GP0 request");
++            exit(EXIT_FAILURE);
++        }
++        rp->alb_gp0_busy = true;
++    }
+     rp_write(rp, (void *) &pay, len);
+ 
+     rsp_slot = rp_dev_wait_resp(rp, in.dev, in.id);
+@@ -128,6 +138,25 @@
+         rsp->pkt->hdr.flags, rsp->pkt->hdr.dev, rsp->pkt->busaccess.addr,
+         rsp->pkt->busaccess.len, rsp->pkt->busaccess.attributes);
+ 
++    if (rp->alb_gp0_busy) {
++        uint64_t end = rsp->pkt->busaccess.timestamp;
++        int64_t now = rp_normalized_vmclk(rp);
++
++        rp->alb_gp0_busy = false;
++        if (now < 0 || (uint64_t)now < in.clk || (uint64_t)now > end ||
++            end <= in.clk || end - in.clk > 1000 || ret != MEMTX_OK) {
++            error_report("Invalid ALBATROSS GP0 completion");
++            exit(EXIT_FAILURE);
++        }
++        if (end > (uint64_t)now) {
++            icount_remote_wait(end - now);
++        }
++        if ((uint64_t)rp_normalized_vmclk(rp) != end) {
++            error_report("ALBATROSS GP0 clock mismatch");
++            exit(EXIT_FAILURE);
++        }
++    }
++
+     rp_resp_slot_done(rp, rsp_slot);
+ 
+     /* Reads are sync-points, roll the sync timer.  */
+--- a/hw/core/remote-port.c
++++ b/hw/core/remote-port.c
+@@ -8,6 +8,7 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include "qemu/cutils.h"
+ #include "system/memory.h"
+ #include "chardev/char.h"
+ #include "system/cpu-timers.h"
+@@ -53,6 +54,7 @@
+ static bool recv_one(RemotePort *s, RemotePortDynPkt *dpkt, bool can_yield);
+ static void sync_timer_hit(void *opaque);
+ static void syncresp_timer_hit(void *opaque);
++static void rp_terminal_barrier(RemotePort *s);
+ 
+ uint32_t rp_new_id(RemotePort *s)
+ {
+@@ -75,8 +77,21 @@
+     }
+ 
+     if (s->sync.quantum) {
++        uint64_t span = s->sync.quantum;
++        if (s->alb_stop_ns) {
++            int64_t left = s->alb_stop_ns - rp_normalized_vmclk(s);
++            if (left < 0) {
++                error_report("GP0 transfer straddles ALBATROSS stop time");
++                exit(EXIT_FAILURE);
++            }
++            if (!left) {
++                /* An AXI reply may have reached the deadline itself. */
++                rp_terminal_barrier(s);
++            }
++            span = MIN(span, (uint64_t)left);
++        }
+         ptimer_stop(s->sync.ptimer);
+-        ptimer_set_limit(s->sync.ptimer, s->sync.quantum, 1);
++        ptimer_set_limit(s->sync.ptimer, span, 1);
+         ptimer_run(s->sync.ptimer, 1);
+     }
+ }
+@@ -94,6 +109,10 @@
+ static void rp_exit(RemotePort *s, const char *reason, int code)
+ {
+     int64_t clk = rp_normalized_vmclk(s);
++    if (getenv("ALB_AXI_CLOCK")) {
++        fprintf(stderr, "ALB STOP ns=%" PRId64 " insns=%" PRId64 "\n",
++                clk, icount_get_raw());
++    }
+     error_report("%s: %s clk=%" PRIu64 " ns\n", s->prefix, reason, clk);
+     exit(code);
+ }
+@@ -256,6 +275,15 @@
+     rp_write(s, (void *) &pkt, len);
+ }
+ 
++/* Only for the paired, one-shot diagnostic. The peer holds the final
++ * request while settling the last delta cycles, then disconnects. */
++static void rp_terminal_barrier(RemotePort *s)
++{
++    rp_say_sync(s, rp_normalized_vmclk(s));
++    rp_wait_resp(s);
++    rp_fatal_error(s, "Unexpected reply after ALBATROSS stop time");
++}
++
+ static void syncresp_timer_hit(void *opaque)
+ {
+     RemotePort *s = REMOTE_PORT(opaque);
+@@ -905,6 +933,14 @@
+     }
+ 
+     s->peer.clk_base = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    if (getenv("ALB_AXI_CLOCK")) {
++        const char *stop = getenv("ALB_STOP_NS");
++        if (!stop || qemu_strtoi64(stop, NULL, 10, &s->alb_stop_ns) ||
++            s->alb_stop_ns <= 0 || s->alb_stop_ns > 1000000000) {
++            error_setg(errp, "Bad ALB_STOP_NS");
++            return;
++        }
++    }
+ 
+     qemu_cond_init(&s->packet_notify);
+ 
+--- a/hw/core/remote-port-gpio.c
++++ b/hw/core/remote-port-gpio.c
+@@ -8,6 +8,8 @@
+ 
+ #include "qemu/osdep.h"
+ #include "qemu/timer.h"
++#include "exec/icount.h"
++#include "qemu/error-report.h"
+ #include "hw/irq.h"
+ #include "qapi/error.h"
+ #include "hw/qdev-core.h"
+@@ -72,6 +74,20 @@
+         pkt->hdr.dev, pkt->interrupt.vector, pkt->interrupt.line,
+         pkt->interrupt.val);
+ 
++    /* A wire may arrive inside an outstanding, blocking AXI transfer.
++     * Charge the wait up to the edge before exposing it to the GIC.
++     * The bus reply then charges just the remainder. */
++    if (getenv("ALB_AXI_CLOCK")) {
++        int64_t now = rp_normalized_vmclk(s->rp);
++        uint64_t edge = pkt->interrupt.timestamp;
++        if (edge > (uint64_t)now) {
++            if (!s->rp->alb_gp0_busy) {
++                error_report("ALBATROSS wire arrived ahead of time");
++                exit(EXIT_FAILURE);
++            }
++            icount_remote_wait(edge - now);
++        }
++    }
+     if (getenv("VZLAB_IRQ_TRACE")) {
+         fprintf(stderr, "VZLAB_IRQ_RECEIPT qemu_ns=%" PRId64 " raw_qemu_ns=%" PRId64 " pl_ns=%" PRIu64
+                 " dev=%u line=%u level=%u\n", rp_normalized_vmclk(s->rp),
+--- a/include/hw/remote-port.h
++++ b/include/hw/remote-port.h
+@@ -32,6 +32,8 @@
+     Notifier machine_done;
+     bool do_sync;
+     bool doing_sync;
++    bool alb_gp0_busy;
++    int64_t alb_stop_ns;
+     bool finalizing;
+ 
+     char *chardesc;

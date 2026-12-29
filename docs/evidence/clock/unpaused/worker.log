@@ -1,0 +1,5 @@
+
+        SystemC 3.0.2-Accellera --- Nov 19 2026 08:46:30
+        Copyright (c) 1996-2025 by all Contributors,
+        ALL RIGHTS RESERVED
+STOP peer_ns=25000 systemc_ps=25000000 transactions=184 wait_ns=3801 syncs=191 wall_ns=19294446

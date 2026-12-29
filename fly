@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# All recordings are relative to the project, even when launched from elsewhere.
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
+app=./build/native/albatross
+if [[ ! -x "$app" ]]; then
+    echo "Build ALBATROSS first. See README.md under Build." >&2
+    exit 1
+fi
+if [[ "${1:-}" == listen || "${1:-}" == locate || "${1:-}" == iron ]]; then
+    mode="--$1"
+    shift
+    if [[ $# -gt 0 && "$1" != --snapshot ]]; then
+        exec "$app" "$mode" "$@"
+    fi
+    mkdir -p runs
+    if [[ ! -e runs/tempest.alb ]]; then
+        "$app" --record-tempest runs/tempest.alb
+    fi
+    exec "$app" "$mode" runs/tempest.alb "$@"
+fi
+if [[ "${1:-}" == prism ]]; then
+    shift
+    if [[ $# -gt 0 && "$1" != --snapshot ]]; then
+        exec "$app" --prism "$@"
+    fi
+    mkdir -p runs
+    if [[ ! -e runs/ocean.alb ]]; then
+        "$app" --record-ocean runs/ocean.alb
+    fi
+    exec "$app" --prism runs/ocean.alb "$@"
+fi
+if [[ "${1:-}" == blackbox ]]; then
+    shift
+    if [[ $# -gt 0 && "$1" != --snapshot ]]; then
+        exec "$app" --inspect "$@"
+    fi
+    mkdir -p runs
+    if [[ ! -e runs/tempelhof.alb ]]; then
+        "$app" --record runs/tempelhof.alb
+    fi
+    exec "$app" --inspect runs/tempelhof.alb "$@"
+fi
+if [[ "${1:-}" == lockstep ]]; then
+    shift
+    exec "$app" --replay docs/evidence/lockstep.alb "$@"
+fi
+if [[ "${1:-}" == demo || "${1:-}" == berlin-demo || "${1:-}" == tempest-demo || "${1:-}" == ocean-demo ]]; then
+    tape=runs/tempelhof.alb
+    command=--record
+    if [[ "$1" == ocean-demo ]]; then
+        tape=runs/ocean.alb
+        command=--record-ocean
+    fi
+    if [[ "$1" == tempest-demo ]]; then
+        tape=runs/tempest.alb
+        command=--record-tempest
+    fi
+    if [[ "$1" == berlin-demo ]]; then
+        tape=runs/berlin.alb
+        command=--record-berlin
+    fi
+    shift
+    mkdir -p runs
+    if [[ ! -e "$tape" ]]; then
+        "$app" "$command" "$tape"
+    fi
+    exec "$app" --replay "$tape" "$@"
+fi
+exec "$app" "$@"

@@ -1,0 +1,54 @@
+include(FetchContent)
+
+# Upstream JSBSim v1.3.3, including the unmodified model and its engine files.
+# An optional cached tarball must match the same SHA-256 as a fresh download.
+include("${CMAKE_CURRENT_SOURCE_DIR}/jsbsim.cmake")
+if(EXISTS "${jsbsim_archive}")
+  set(jsbsim_url "${jsbsim_archive}")
+endif()
+set(BUILD_DOCS OFF)
+set(BUILD_PYTHON_MODULE OFF)
+set(BUILD_JULIA_PACKAGE OFF)
+set(BUILD_MATLAB_SFUNCTION OFF)
+set(CMAKE_DISABLE_FIND_PACKAGE_CxxTest ON)
+FetchContent_Declare(jsbsim
+  URL "${jsbsim_url}"
+  URL_HASH SHA256=${jsbsim_sha256}
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+  SYSTEM EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(jsbsim)
+
+# Generate a separate electric surrogate. Keep the upstream airframe,
+# propeller tables and mass distribution, including fixed ballast.
+set(cub "${jsbsim_SOURCE_DIR}/aircraft/J3Cub")
+set(electric "${CMAKE_CURRENT_BINARY_DIR}/aircraft/ElectricCub")
+file(COPY "${cub}/Engines" "${cub}/Systems" DESTINATION "${electric}")
+file(READ "${cub}/J3Cub.xml" airframe)
+# The two wind-relative roll terms (side force and roll damping) see
+# aircraft roll minus the equivalent angular rate of the sampled air.
+# The body-rate term in yaw and all downstream integrators stay untouched.
+set(rate "<property>velocities/p-aero-rad_sec</property>")
+string(REGEX MATCHALL "${rate}" matches "${airframe}")
+list(LENGTH matches n_rates)
+if(NOT n_rates EQUAL 2)
+  message(FATAL_ERROR "Unexpected Cub roll model")
+endif()
+string(REPLACE "${rate}"
+  "<difference>${rate}<property>atmosphere/span-roll-rad_sec</property></difference>"
+  airframe "${airframe}")
+set(piston "${CMAKE_CURRENT_BINARY_DIR}/aircraft/J3Cub")
+file(COPY "${cub}/Engines" "${cub}/Systems" DESTINATION "${piston}")
+file(WRITE "${piston}/J3Cub.xml" "${airframe}")
+string(REPLACE "Continental A-65-8" "Albatross48" airframe "${airframe}")
+file(WRITE "${electric}/ElectricCub.xml" "${airframe}")
+file(WRITE "${electric}/Engines/Albatross48.xml"
+  "<electric_engine name=\"Albatross48\"><power unit=\"WATTS\">48000</power></electric_engine>\n")
+
+add_library(albatross_dynamics STATIC dynamics.cpp)
+target_compile_features(albatross_dynamics PUBLIC cxx_std_20)
+target_compile_options(albatross_dynamics PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_include_directories(albatross_dynamics PUBLIC include)
+target_compile_definitions(albatross_dynamics PRIVATE ALBATROSS_FDM_ROOT="${jsbsim_SOURCE_DIR}")
+target_compile_definitions(albatross_dynamics PRIVATE ALBATROSS_AIRCRAFT_ROOT="${CMAKE_CURRENT_BINARY_DIR}/aircraft")
+target_link_libraries(albatross_dynamics PRIVATE libJSBSim)

@@ -1,0 +1,68 @@
+{
+  "level0": "PASS",
+  "fixture": "blocking echo",
+  "idle_fclk_elision": true,
+  "hz": 200,
+  "requested_steps": 12000,
+  "targets": {
+    "speed_x": 1.0,
+    "p99_ns": 5000000
+  },
+  "artifacts_sha256": {
+    "albatross": "a9bc373d8830dab8f7168e8fe69332a5d2fe568057b184e9dc539ab89e38e50d",
+    "albatross-board": "23bca6c9b412c1a718c8a6ffcd28f12fe5517f83014c05a74ce28e2284b9ca20",
+    "echo.elf": "13175c15f31b8783dbcee15860036eaae88d2e5889cc049fdb2e7d6d440b72d1",
+    "liblevel0-rtl.so": "eba3908e6a15512c8fa31df0cf3af869ab37c5333c63c4b2db3c50893099574f"
+  },
+  "runs": [
+    {
+      "completed": 12000,
+      "error": null,
+      "wall_ns": 820702362,
+      "load": {
+        "host_busy_fraction": 0.09345794392523366,
+        "load_workers": 0,
+        "worker_cpu_seconds": []
+      },
+      "pl_elapsed_ps": 60000000000000,
+      "observed_p99_ns": 178685,
+      "speed_x": 73.10811175659806,
+      "qemu_disconnect_ns": 60052,
+      "echo_min_ps": 40000,
+      "echo_max_ps": 40000,
+      "speed_target_met": true,
+      "p99_target_met": true,
+      "trace_sha256": "2161df0a8f6920eadfe6048a141bb6ea9d4b6dd8428226c59b3be5f9af9db1bc"
+    },
+    {
+      "completed": 12000,
+      "error": null,
+      "wall_ns": 1156094311,
+      "load": {
+        "host_busy_fraction": 0.5993449781659388,
+        "load_workers": 8,
+        "worker_cpu_seconds": [
+          1.15,
+          1.15,
+          1.15,
+          1.16,
+          1.14,
+          1.16,
+          1.16,
+          1.16
+        ]
+      },
+      "pl_elapsed_ps": 60000000000000,
+      "observed_p99_ns": 235482,
+      "speed_x": 51.89888007328842,
+      "qemu_disconnect_ns": 60052,
+      "echo_min_ps": 40000,
+      "echo_max_ps": 40000,
+      "speed_target_met": true,
+      "p99_target_met": true,
+      "trace_sha256": "2161df0a8f6920eadfe6048a141bb6ea9d4b6dd8428226c59b3be5f9af9db1bc"
+    }
+  ],
+  "full_traces_identical": true,
+  "first_difference_in_common_prefix": null
+}

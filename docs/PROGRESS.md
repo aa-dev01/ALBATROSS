@@ -1,0 +1,130 @@
+# ALBATROSS handoff · 29 December 2026
+
+**Round 3 delivered. Round 4 is next.** Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Historical paths under `runs/` are laptop artifacts. A new clone has only the curated evidence.
+
+## Decisions to preserve
+
+- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Keep the aircraft interface open until his sketch arrives.
+- Maximum **one** subagent. The recovery work was completed in the main session. No background report is pending.
+- Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. No later level gate has agreed criteria. Propose its numbers and obtain agreement before implementing it.
+- The old polling cutoff and unpaced transport experiment are historical. The current [protocol](level0.md) and [scorer](../tools/level0.py) supersede them. Preserve old evidence.
+
+## Verified locally
+
+1. Built the full pinned lab at `build/zedboard` from source. Seven selected [upstream checks](lab-observations.md) passed. Found an unresolved guest-visible IRQ timestamp split. The lab's tracked source is unchanged.
+2. Recovered all nine completed [CPU samples](evidence/cpu.json) after the interruption. The methodology and interpretation are in [cpu.md](cpu.md).
+3. Built native C++20 with JSBSim, SDL3, Dear ImGui, the lab ARM libraries and a dedicated echo netlist. Five local checks passed, covering clock equivalence, scorer failure cases, mechanics and branch reconstruction, tape integrity and desktop input.
+4. The final paired experiment at `runs/level0/` passed. Two fresh traces matched exactly including 24,000 total exchanges. Load rose from 8% to 61% busy. See [final report](evidence/level0.json). Earlier development pairs at `runs/echo-headless/` and `runs/level0-native/` produced the same simulation trace. The final binary checks the actual word inside the world process.
+5. Measured the [continuous clock reference](evidence/clock-profile.json). Keep its 0.0197× board speed visible alongside the faster idle-skipping results. The blocked ARM clock took only 60,052 ns to reach disconnect. No flight budget follows.
+6. Verified `./fly demo`, an exact 12,000-row replay, and a native [desktop capture](evidence/flight-deck.png). The original exercise uses an airborne piston J3 Cub over a flat field. The Berlin and Tempest variants below add terrain, weather and electric propulsion. A finished UAV, takeoff, landing and damage remain future work.
+7. Built the isolated headless world in `build/core`. Both standalone tests passed and the headless executable verified the native recording. Independently checked the final four binary hashes, all 24,000 input words, read and write counts, return edges, tick frontiers, both p99 values and the three CPU medians against the retained evidence. No emulator or load worker was left running.
+
+## Flight deck revision
+
+The pilot can now move between flying and inspecting the same recording without leaving the app. The primary view gets the largest area. The six readouts, fault switches, input bars and timeline stay in place across Chase, Attitude and Track. The [manual start](evidence/manual-start.png) uses the space reserved for the airspeed graph to teach the controls until the first measurement arrives.
+
+| Task | Earlier bench | Current deck |
+|---|---|---|
+| Fly over the field | Instrument view and plotted track | Orbit the original 3D Cub over [Berlin city data](../assets/README.md), inspect moving surfaces or hide the controls |
+| Find the frozen probe | Scrub a 60 s timeline | Jump twice with **K** to tick 2,001, then step through the 40 ms sensor delay |
+| Compare a branch | Two traces on a grid | Watch [both aircraft](evidence/ghost.png) at the same tick, then compare clearance, ground track and airspeed |
+| Open another flight | Launch from the shell | Open **Flights**, select a recording and validate it before replacing the current flight |
+
+### Verification after the redesign
+
+- All five native and both standalone headless tests passed. A fresh 12,000-row demo was byte-identical to the earlier recording. Both builds replayed it exactly. The existing 5,467-row manual tape also verified on the native build.
+- The [SDL test](../world/deck_checks.cpp) exercised 1080 × 675, 1440 × 900 and 1700 × 800 windows. It saved the exact freeze boundary and replayed the recordings from its private temporary directory. Frame comparisons tested the ghost, camera orbit and reset. Separately, a fixed-pose render with only one applied axis changed at a time showed that all three hinged surfaces move independently.
+- The Dear ImGui scope checks passed for all three UI translation units. The UI skill's own structural and semantic tests and template compilations passed, including the pinned Dear ImGui headers. Runtime testing used the pinned lab version.
+- A local offscreen Chase measurement on the RTX 5070 Laptop GPU took 0.57 ms median and 2.57 ms p99 over 600 frames after 50 warmup frames. The 1440 × 900 harness used four replay ticks per frame, no vsync and a GPU finish after each swap. This excludes desktop composition, live physics, capture, encoding and the board. It gives no guarantee of displayed frame rate or flight-computer timing.
+- The [post-UI echo regression](evidence/level0-after-ui.json) completed both sets of 12,000 returns. The second used eight load workers. Both full traces matched the original `runs/level0/1/trace.txt` byte for byte. The original [release evidence](evidence/level0.json) still refers to the previous binary. No board, flight logic, protocol, physics or acceptance limit changed.
+
+## Clock investigation · 27 December
+
+The [clock study](clock.md) and [interactive trace inspector](evidence/clock-replay.html) cover the standalone Phase 1 experiment. The installed lab and the manual flight bench still use their original paths. The optional host patches live in `board/clock/`. Run `./tools/build-clock.sh` after the lab bootstrap, then build the native targets. The private binaries are cached in `build/clock-qemu/current/`. No upstream publication or later level gate was introduced.
+
+- Captured the reversed instruction commit and idle jump, the early synchronization acknowledgment and a missing startup timer. The paired worker settles same-time signal updates before replying, accounts for AXI waits and starts one A9 from a verified pause. It rejects a transfer straddling a terminal deadline.
+- The final experiment is in `runs/clock-study-phase1/`. The unpaused development sweep in `runs/clock-study/` failed correctly. Preserve both. The [summary](evidence/clock-study.json) covers 520 fixed-configuration IRQ boots, 12 continuous 5 ms samples and 60 original controls, with a separate calibration. Check it with `python3 tools/clock_study.py --verify runs/clock-study-phase1`. The two 3,990 ns gaps belong to this particular firmware. The adjacent 3,991 ns case exposes the first changed instruction even when the first counter value matches.
+- A fresh short run in `runs/clock-smoke/` reproduced all 15 reference traces. Seven native tests and two headless tests passed, including the optional paired hardware test. Both 12,000-step traces in the [fresh echo run](evidence/level0-after-clock.json) matched the original release. The exposed hardware clock still falls well short of real time. See the [5 ms budgets](clock.md#five-milliseconds-of-useful-work).
+
+## Resumable windows · 28 December
+
+The [lockstep guide](lockstep.md) documents the running board and JSBSim handshake. `./fly lockstep` opens the 200-step recording. The [scope](evidence/lockstep.html) shows channel counts, the four polling boundaries and measured release times. This experiment uses recorded flight inputs and existing guest diagnostics. No aircraft-side interface was selected.
+
+- All 12 captures completed before the interruption. The recovered logs and binary identities were checked before producing the [summary](evidence/lockstep.json). Recheck them with `python3 tools/lockstep.py --verify runs/lockstep-200`. Keep that directory intact.
+- The 1 ns run caught all 152 reads and 32 writes between acceptance and response. The live world held transaction 333,323 over the 10 ms boundary. Full GP0 results, IRQ records, UART and simulated totals agreed with continuous execution. The compute fixture ran one billion instructions. Both 200-step recordings matched the source prefix. The stepped and loaded runs took 49.61 s and 92.59 s per simulated second.
+- Eight native and two standalone tests passed. Both builds replayed all six saved segments. The [echo regression](evidence/level0-after-lockstep.json) matched the original 12,000-row trace in each run. The optional live test rejects stale releases and detects an earlier interrupt even if the guest self-test succeeds.
+
+## Direct RTL timing experiment
+
+- The [private driver](direct.md) has a separate emulator cache built with `./tools/build-clock.sh --direct`. The unmodified lab model runs inside the private QEMU. The original SystemC path remains the default. No guest firmware, VHDL or interface changes were needed.
+- The [comparison](evidence/direct.html) covers 12 new cold boots against the retained 12 cases plus four controls. All observations required by the verifier matched. The one-billion-instruction loop went from 49.643 s to 3.196 s, or 6.257 s under load. The stepped and loaded p99s of 25.57 and 36.63 ms still exceed 5 ms. Polling took 830 ms for 20 ms of board time.
+- Re-audit with `python3 tools/accelerate.py --reference runs/lockstep-200 --verify runs/direct-200`. Keep both captures. The [summary](evidence/direct.json) includes the callback profiles, full-edge control and separate wide-timer experiment. Only the reset-only control changed the timer schedule. Do not apply that change to interrupt workloads.
+- All nine native and two standalone tests passed. The headless world replayed all six new recordings. The [fresh Level 0 regression](evidence/level0-after-direct.json) matched the original trace, including the loaded second run.
+
+## Berlin field experiment
+
+- Fly with `./fly berlin` or replay `./fly berlin-demo`. The [field guide](berlin.md) explains the 8 m DGM grid, roof checks, terrain profile, synthetic three-axis wind and Track probe. Flat mode and the original demo remain available. No aircraft-side code changed.
+- Nine native and two standalone tests passed. The native and headless builds replayed all 12,000 new samples. The SDL harness saved a branch with both new switches. The measured CPU and GPU scene use the same grid and selected roof geometry. The single-point low-clearance stop does not model landing or impact.
+- All [twelve direct cases](evidence/berlin-direct.json) and four controls passed with the new tape. Recheck `runs/berlin-ref` and `runs/berlin-direct` together. The bounded trace writer improved the polling median in a small paired study. The sleep median rose. The [Level 0 regression](evidence/level0-after-berlin.json) matched the original trace.
+
+## Tempest · 28 December
+
+- Run `./fly tempest` for full charge or `./fly tempest-demo` for the one-minute reserve recording. The [flight guide](tempest.md) covers lightning suppression, the storm, battery, stereo audio and video export. All new behavior belongs to the world and observer. No aircraft-side code or interface was added.
+- The default tape reaches zero charge at tick 8,945 and zero motor power at 8,946. **K** finds the depletion event, **P** switches graphs and **V** mutes audio. The live deck links the system SDL3 runtime because the lab disables audio. The lab remains unchanged.
+- Ten native and two standalone tests passed. Both builds replayed the flat, Berlin and Tempest recordings. Fresh recordings matched across builds for two storm seeds. The default 48 kHz WAV also matched exactly. The SDL disk driver captured nonzero live output and the default audio device opened. The local MP4 decoded successfully with 1,500 frames and 60 s of stereo audio.
+- Both 12,000-step runs in the [Level 0 regression](evidence/level0-after-tempest.json) matched the original blocking echo trace byte for byte. Eight workers loaded the second run. The separate continuous clock findings still apply.
+
+## Black box · 28 December
+
+- Start with `./fly blackbox`, or press **B** during a recorded flight. The [investigation guide](blackbox.md) walks through a frozen probe and a repeat of Tempest without the storm. **X** splits the two views. The local movie `runs/blackbox-tempest.mp4` uses flight A audio and suppresses lightning flashes.
+- The [trial runner](../world/investigation.cpp) changes one switch while preserving pilot commands. The first different packet in the frozen-probe comparison is at 10.045 s. Aircraft motion is identical. The [split capture](evidence/blackbox-split.png) shows a different result with storm removal. Derived force and probe history remain private to the observer.
+- Twelve native tests and two standalone tests passed. Both builds replayed all three reference flights. The [blocking echo regression](evidence/level0-after-blackbox.json) matched the original trace in two fresh 12,000-step trials including an eight-worker loaded repeat. No new aircraft interface or level gate was introduced.
+
+## The Invisible Ocean
+
+- Start with `./fly ocean-demo` and **K**, or use `./fly ocean` for manual flight. The [experiment guide](ocean.md) includes the [nine-station view](evidence/ocean-wing.png), [map](evidence/ocean-track.png) and [comparison](evidence/ocean-split.png). The local `runs/ocean.mp4` passed a full decode with 1,500 frames and 60 s of stereo audio.
+- Added three independent switches for thermals, gust front and aerodynamic coupling. The world samples a synthetic field over the model span. Both generated Cub variants can use a fitted rolling gust in their existing aerodynamic derivatives. This is a whole-aircraft approximation. Validation against measured airframe and weather data remains open.
+- `./fly blackbox runs/ocean.alb` removes the gradient in B and preserves all recorded commands. At 10 s A banked −31.66° and B banked −16.53°. On this host, an independently generated 12,000-row Ocean tape matched the original byte for byte. Its SHA-256 is `766d1e4d9d970d5eeb267594b72724f0841e9188d9398d028283810f891dddeb`.
+- All 13 native and both standalone checks passed. Both builds replayed all four demos exactly. UI checks passed. The [paired echo](evidence/level0-after-ocean.json) returned 12,000 correct exchanges on each run. Both traces matched the original Level 0 trace. The loaded run used eight workers. No board code or later level gate changed.
+
+## Prism · The impossible photograph
+
+- Launch `./fly prism` for the [nine-flight experiment](prism.md). **4** opens the same tool on unshifted recordings with a gust front. **X** isolates a flight, **K** finds the widest spread, **C** shows the [photograph](evidence/prism-clean.png) and **Fly selected** branches the selected history.
+- Signed offsets from −24 to +24 m are persisted in the [recording header](bench.md). The reference remains unchanged. The longest pairwise distance was 89.154 m at tick 10,753 between −12 and +24 m. These are synthetic inputs. The trial does not estimate probabilities.
+- Local exports are `runs/prism.mp4` (1,500 frames, 60 s, verified by full decode) and `runs/prism.csv` (108,000 samples, SHA-256 `64ba0db6dbbcde704fb493af024998f0e02f34f68f80ddb6c0503c5e64dbb8c3`). Native and standalone CSV files matched. An independent pass over all pairs verified the spread and reference distances from the exported coordinates.
+- All 14 native and two standalone checks passed, including the saved offset takeover. Both builds replayed all four demos exactly. The Dear ImGui scope and quality checks passed. Both runs of the [echo regression](evidence/level0-after-prism.json) matched the original trace, with eight load workers on run two. No changes to the board or aircraft interface.
+
+## Listening Post · One power cut, three arrival times
+
+- Launch `./fly listen` for the [microphone experiment](listen.md). **L** opens it on any nonempty recording. The tracked views, moving wavefront, spectrogram and blind test run in the observer. Switching to still air preserves the recorded flight.
+- The battery reaches zero at 44.725 s. The sound of the motor cutting out reaches Infield at 45.740 s, East at 47.712 s and West at 47.969 s. A short local headphone mix pairs Infield and West in `runs/listen-stereo.wav`. The [waveforms](evidence/listen-waves.png) show why the propeller remains audible.
+- The native and standalone builds produced identical arrivals and all three microphone WAVs. The 60 s Infield movie passed full decode. A blind-test playback capture matched the first 100 ms of the corresponding WAV segment within PCM rounding. Both [Level 0 echo runs](evidence/level0-after-listen.json) matched the original 12,000-exchange trace. The second used eight load workers. The aircraft interface remains open.
+
+## Backtrace · Find a power cut from five microphones
+
+- Launch `./fly locate` or press **X** in Listening Post. The [guide](backtrace.md) covers reverse propagation, independent wind and clock errors, the [overhead reveal](evidence/backtrace-reveal.png) and the separate five-WAV solver. The local 16 s film `runs/backtrace.mp4` passed a full decode of 400 frames.
+- [Five seeds](evidence/backtrace.json) produced identical reports on both builds. With synchronized clocks, position errors ranged from 0.004 to 0.680 m in this synthetic experiment. Moving the M2 samples 960 frames later pushed the errors to 11.23–14.89 m. The reference missed vertically by 11.817 m despite a 0.469 ms timing residual.
+- All 16 native checks and both standalone checks passed. The locator test reveals the flight, changes model assumptions, jumps to the estimated tick and reconstructs the saved branch through tick 8,946. Both builds replayed all four demos exactly. The ImGui checks passed. Both [echo trials](evidence/level0-after-backtrace.json) matched the original trace, including the loaded run with eight workers. No board, flight logic, physics or level criteria changed.
+
+## Iron Bird · Eight instruments on one replay
+
+- Launch `./fly iron` or press **T** after a recorded tick. The [bench guide](iron.md) covers 24 components, eight independently scheduled fault windows, source tracing and CSV reproduction. **E** exports signals and timings. **F5** saves a flight copy. The rig uses provisional world-side models. No aircraft interface has been selected.
+- At tick 2,500 the [pitot packet](evidence/iron-pitot.png) is 20 ms old. Its total line last updated 3,505 ms ago. **G** finds tick 1,799. A [GNSS outage](evidence/iron-gnss.png) instead marks the held fix invalid. The battery load alone moves zero motor power 305 ticks earlier in the rig without changing the flight.
+- All 17 native and two standalone checks passed. Both builds replayed the four demos and produced byte-identical 96,000-row reports on Tempest with all eight windows enabled. The SDL rehearsal exported a custom schedule and verified takeover through tick 1,800. The ImGui checks passed. The local silent walkthrough `runs/iron.mp4` decoded all 1,200 frames. The full report is in `runs/iron.csv`.
+- Both [post-bench Level 0 runs](evidence/level0-after-iron.json) matched the original trace for all 12,000 exchanges per run, including the second under eight load workers. The speed and p99 targets were met for the idle-skipping echo. Keep the [guest CPU study](cpu.md) and [continuous clock reference](clock.md) separate.
+
+## Phase A · Portable checkout and cloud handoff
+
+- Start with [the first cloud task](CLOUD.md#first-cloud-message). [AGENTS.md](../AGENTS.md) preserves the ownership boundary, working style and one-subagent ceiling. [The roadmap](ROADMAP.md) places Break the Clock after Iron Bird. The recommended first investigation uses only the archived clock streams.
+- On the laptop, a clean Git-index export on Fedora 44 with GCC 16.2 and a separate Ubuntu 24.04 container with GCC 13.3, CMake 3.28.3, two CPUs and a 6 GiB limit reproduced the [five reference hashes](evidence/cloud-reference.sha256). The Ubuntu files also matched the four original recordings and the 96,000-row report by direct byte comparison. A second cold build worked offline from the verified archive in a path containing a space. The scripts reject absent or corrupted cache inputs during offline verification.
+- Rebuilding the laptop targets preserved the native executable hash. All 17 native tests and both standalone tests passed. The portable scripts also check the historical clock files and the Level 0 scorer offline. No live Level 0 campaign was repeated for this packaging change.
+- [Repository audit](REPOSITORY.md) documents the publication set and open licensing decisions. The GitHub workflow is prepared locally. No hosted Actions run, Codex Cloud VM, actual cloud board capability or overnight quota behavior has been verified. Private publication and account setup are subsequent phases.
+
+## Next independent work
+
+- Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
+- Establish a world-side airframe evidence sheet and measured propeller and electrical data requirements. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
+- Keep the manual deck usable as the observer. A recorded event should eventually select a particular sensor sample and its observed AXI response. Maintain a strict separation between private truth and the board-facing process.
+- When the sketch arrives, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries before selecting buses. Then propose the Level 1 acceptance criteria.
+
+Generated output directories are ignored by Git. The repository has no configured remote. No publication or changes to the upstream lab are part of this release.

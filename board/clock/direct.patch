@@ -1,0 +1,221 @@
+--- a/include/hw/remote-port.h
++++ b/include/hw/remote-port.h
+@@ -10,6 +10,7 @@
+ #define REMOTE_PORT_H__
+ 
+ #include <stdbool.h>
++#include "hw/direct.h"
+ #include "hw/remote-port-proto.h"
+ #include "hw/remote-port-device.h"
+ #include "io/channel.h"
+@@ -32,6 +33,7 @@
+     Notifier machine_done;
+     bool do_sync;
+     bool doing_sync;
++    const struct AlbEngine *engine;
+     bool alb_gp0_busy;
+     int64_t alb_stop_ns;
+     int64_t alb_window_ns, alb_next_ns, alb_periodic_ns;
+--- a/hw/core/remote-port-gpio.c
++++ b/hw/core/remote-port-gpio.c
+@@ -42,6 +42,10 @@
+     s->cache[irq] = level;
+ 
+     clk = rp_normalized_vmclk(s->rp);
++    if (s->rp->engine) {
++        s->rp->engine->reset(clk, s->rp_dev, irq, level);
++        return;
++    }
+     len = rp_encode_interrupt_f(id, s->rp_dev, &pkt.interrupt, clk,
+                               irq, 0, level, flags);
+ 
+--- a/hw/core/remote-port-memory-master.c
++++ b/hw/core/remote-port-memory-master.c
+@@ -50,7 +50,8 @@
+                                        uint32_t def_attr)
+ {
+     uint64_t addr = tr->addr;
+-    RemotePortRespSlot *rsp_slot;
++    RemotePortRespSlot *rsp_slot = NULL;
++    uint64_t end = 0;
+     RemotePortDynPkt *rsp;
+     struct  {
+         struct rp_pkt_busaccess_ext_base pkt;
+@@ -100,6 +101,12 @@
+             exit(EXIT_FAILURE);
+         }
+         rp->alb_gp0_busy = true;
++        if (rp->engine) {
++            end = rp->engine->access(in.clk, addr, tr->size, tr->rw,
++                                     &tr->data.u64);
++            ret = MEMTX_OK;
++            goto complete;
++        }
+     }
+     rp_write(rp, (void *) &pay, len);
+ 
+@@ -138,8 +145,9 @@
+         rsp->pkt->hdr.flags, rsp->pkt->hdr.dev, rsp->pkt->busaccess.addr,
+         rsp->pkt->busaccess.len, rsp->pkt->busaccess.attributes);
+ 
++    end = rsp->pkt->busaccess.timestamp;
++complete:
+     if (rp->alb_gp0_busy) {
+-        uint64_t end = rsp->pkt->busaccess.timestamp;
+         int64_t now = rp_normalized_vmclk(rp);
+ 
+         rp->alb_gp0_busy = false;
+@@ -157,7 +165,9 @@
+         }
+     }
+ 
+-    rp_resp_slot_done(rp, rsp_slot);
++    if (rsp_slot) {
++        rp_resp_slot_done(rp, rsp_slot);
++    }
+ 
+     /* Reads are sync-points, roll the sync timer.  */
+     rp_restart_sync_timer(rp);
+--- a/hw/core/remote-port.c
++++ b/hw/core/remote-port.c
+@@ -8,6 +8,7 @@
+  */
+ 
+ #include "qemu/osdep.h"
++#include <dlfcn.h>
+ #include "qemu/cutils.h"
+ #include "system/memory.h"
+ #include "chardev/char.h"
+@@ -286,6 +287,13 @@
+     struct rp_pkt_sync pkt;
+     size_t len;
+ 
++    if (s->engine) {
++        s->engine->sync(clk);
++        if (clk == s->alb_stop_ns) {
++            rp_exit(s, "Completed direct diagnostic", 0);
++        }
++        return;
++    }
+     len = rp_encode_sync(s->current_id++, 0, &pkt, clk);
+     rp_write(s, (void *) &pkt, len);
+ }
+@@ -331,8 +339,10 @@
+     rp_say_sync(s, clk);
+ 
+     RP_TRACE("%s: syncing wait for resp %lu\n", s->prefix, clk);
+-    rsp = rp_wait_resp(s);
+-    rp_dpkt_invalidate(&rsp);
++    if (!s->engine) {
++        rsp = rp_wait_resp(s);
++        rp_dpkt_invalidate(&rsp);
++    }
+     s->doing_sync = false;
+ 
+     rp_restart_sync_timer_bare(s);
+@@ -626,6 +636,9 @@
+         fprintf(stderr, "ALB WINDOW id=%u ns=%" PRId64 " insns=%" PRId64
+                 " gp0=%d\n", pkt->hdr.id, clk, icount_get_raw(), s->alb_gp0_busy);
+         s->alb_next_ns += s->alb_window_ns;
++        if (s->engine) {
++            return true;
++        }
+         enclen = rp_encode_sync_resp(pkt->hdr.id, 0, &rsp.sync, clk);
+         rp_write(s, (void *) &rsp, enclen);
+         return true;
+@@ -958,12 +971,37 @@
+ 
+     main_loop_poll_remove_notifier(&s->machine_done);
+ 
+-    co = qemu_coroutine_create(rp_recv_coroutine, s);
+-    qemu_coroutine_enter(co);
++    if (!s->engine) {
++        co = qemu_coroutine_create(rp_recv_coroutine, s);
++        qemu_coroutine_enter(co);
++    }
+ 
+     rp_restart_sync_timer(s);
+ }
+ 
++static void direct_irq(void *opaque, uint64_t ns, unsigned level)
++{
++    struct rp_pkt pkt = { 0 };
++    RemotePortDynPkt dpkt = { .pkt = &pkt };
++
++    pkt.hdr.cmd = RP_CMD_interrupt;
++    pkt.hdr.dev = 9;
++    pkt.hdr.flags = RP_PKT_FLAGS_posted;
++    pkt.interrupt.timestamp = ns;
++    pkt.interrupt.val = level;
++    rp_process(opaque, &dpkt);
++}
++
++static void direct_window(void *opaque, uint32_t id, uint64_t ns)
++{
++    struct rp_pkt pkt = { 0 };
++
++    pkt.hdr.cmd = RP_CMD_sync;
++    pkt.hdr.id = id;
++    pkt.sync.timestamp = ns;
++    rp_pt_cmd_sync(opaque, &pkt);
++}
++
+ static void rp_realize(DeviceState *dev, Error **errp)
+ {
+     RemotePort *s = REMOTE_PORT(dev);
+@@ -993,22 +1031,35 @@
+ 
+     qemu_cond_init(&s->packet_notify);
+ 
+-    if (s->chardesc) {
++    const char *path = getenv("ALB_DIRECT_PATH");
++    if (path && s->alb_stop_ns) {
++        void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
++        AlbOpen init = lib ? dlsym(lib, "alb_open") : NULL;
++        struct AlbHost host = {s, direct_irq, direct_window,
++                               s->alb_stop_ns, s->alb_window_ns};
++
++        if (!init) {
++            error_setg(errp, "Loading direct engine: %s", dlerror());
++            return;
++        }
++        s->engine = init(host);
++        if (!s->engine) {
++            error_setg(errp, "Cannot start direct engine");
++            return;
++        }
++    } else if (s->chardesc) {
+         s->chan = rp_connect_legacy_chardesc(s, errp);
+     } else {
+         s->chan = rp_autoconnect(s, errp);
+     }
+ 
+-    if (s->chan == NULL) {
+-        return;
++    if (!s->engine) {
++        if (s->chan == NULL) {
++            return;
++        }
++        qio_channel_set_blocking(s->chan, false, NULL);
+     }
+ 
+-    /*
+-     * The QIOChannel is set non-blocking to allow the coroutine to yield when
+-     * waiting for a packet.
+-     */
+-    qio_channel_set_blocking(s->chan, false, NULL);
+-
+     /* Pick up the quantum from the local property setup.
+        After config negotiation with the peer, sync.quantum value might
+        change.  */
+@@ -1035,7 +1086,9 @@
+     s->finalizing = true;
+ 
+     info_report("%s: Wait for remote-port to disconnect\n", s->prefix);
+-    object_unref(OBJECT(s->chan));
++    if (s->chan) {
++        object_unref(OBJECT(s->chan));
++    }
+ }
+ 
+ static const VMStateDescription vmstate_rp = {

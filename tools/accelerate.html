@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALBATROSS · Board timing</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --fg:var(--foreground,light-dark(#142638,#edf2f8));
+ --sub:var(--muted-foreground,light-dark(#526579,#a2b3c5));
+ --line:var(--border,light-dark(#d5dfe8,#344051));
+ --base:var(--chart-1,light-dark(#4657bd,#9eaaff));
+ --fast:var(--chart-2,light-dark(#00796a,#51d5b4));
+ --paper:var(--card,light-dark(#f2f6fa,#18212c));
+ --goal:var(--warning,light-dark(#a4530b,#ffbf73));
+ --mono:var(--font-mono,ui-monospace,monospace)
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--fg);font:14px/1.5 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{max-width:820px;margin:auto;container-type:inline-size}
+nav,header,footer,.keys,.stat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--line);margin-bottom:16px;gap:18px}
+button{color:var(--sub);font:inherit;font-weight:600;cursor:pointer;border:none;background:none;padding:9px 0;border-bottom:2px solid transparent}
+button[aria-pressed=true]{color:var(--fg);border-color:var(--fast)}
+header,footer{justify-content:space-between}
+.keys,footer,small,p{color:var(--sub);font-size:12px}
+.keys span:before{content:"";display:inline-block;width:10px;height:7px;margin-right:5px;border-radius:2px;background:var(--base)}
+.keys span+span:before{background:var(--fast)}
+#rows{margin:6px 0 16px}
+.row{display:grid;grid-template-columns:145px 1fr 79px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{display:block}
+.bars{display:grid;grid-template-columns:1fr 66px;gap:3px 8px;align-items:center;text-align:right;font:12px/1.3 var(--mono)}
+.bar{background:var(--base);height:8px;border-radius:2px}
+.bar.fast{background:var(--fast)}
+strong{text-align:right;font:600 16px var(--mono)}
+section{padding:16px;border-radius:var(--radius,10px);background:var(--paper)}
+p{margin:7px 0 0}
+.stat{font:12px var(--mono);gap:8px}
+svg{display:block;width:100%;height:104px;overflow:visible;margin:10px 0 4px;cursor:crosshair;touch-action:pan-y}
+input{width:100%;accent-color:var(--fast);margin:0;cursor:pointer}
+output{font:12px var(--mono);color:var(--fg)}
+footer{margin-top:5px}
+@container(max-width:515px){
+ .row{grid-template-columns:1fr 72px;gap:5px}
+ .bars{grid-row:2;grid-column:1/3}
+ .row small{display:inline;margin-left:8px}
+ nav{gap:14px}
+ header{gap:4px}
+ footer{gap:5px}
+}
+</style>
+<main>
+<nav aria-label="Run mode">
+<button data-key="continuous" aria-pressed="false">Continuous</button>
+<button data-key="stepped" aria-pressed="true">Stepped</button>
+<button data-key="loaded" aria-pressed="false">Under load</button>
+</nav>
+<header><b>Wall time per run</b><div class="keys"><span>SystemC</span><span>Direct RTL</span></div></header>
+<div id="rows"></div>
+<section id="detail">
+<header><b>Compute loop · direct RTL</b><span class="stat" id="pct"></span></header>
+<p>Time between world releases in ms. The dashed line marks the 5 ms target.</p>
+<svg viewBox="0 0 600 104" preserveAspectRatio="none" role="img" aria-label="Direct release intervals and target"></svg>
+<input type="range" min="0" value="0" aria-label="Inspect a world release">
+<footer><span id="tick"></span><output></output></footer>
+</section>
+<p id="note"></p>
+</main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s), slider=$('input'), chart=$('svg');
+const labels={compute:['Compute loop',data.steps*5+' ms'],poll:['Register polling','20 ms'],sleep:['IRQ and sleep','20 ms'],microscope:['IRQ timing','25 µs']};
+let reference,direct;
+const ms=n=>(n/1e6).toFixed(2);
+function cursor(){
+ const i=+slider.value,x=600*i/Math.max(1,direct.length-1);
+ $('#tick').textContent='Tick '+(i+2)+' of '+data.steps;
+ $('output').textContent=ms(reference[i])+' → '+ms(direct[i])+' ms';
+ $('#marker').setAttribute('x1',x);$('#marker').setAttribute('x2',x);
+}
+function display(mode){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===mode)));
+ $('#rows').innerHTML=Object.entries(labels).map(([k,[name,duration]])=>{
+  const c=data.ratios[k][mode];
+  const bar=(n,cls)=>'<div class="bar '+cls+'" style="width:'+100*n/Math.max(c.reference_ns,c.direct_ns)+'%"></div><span>'+(n/1e9).toFixed(3)+' s</span>';
+  return '<div class="row"><div>'+name+'<small>'+duration+' simulated</small></div><div class="bars">'+bar(c.reference_ns,'')+bar(c.direct_ns,'fast')+'</div><strong>'+c.speedup.toFixed(2)+'×</strong></div>';
+ }).join('');
+ const kind=mode==='loaded'?data.workers+' background workers. ':mode==='stepped'?'Stepped without added load. ':'No world holds. ';
+ $('#note').textContent=kind+'Each pair uses its own scale. One sample per path. The compute loop keeps the peripheral in reset.';
+ $('#detail').hidden=mode==='continuous'||data.steps<2;
+ if($('#detail').hidden)return;
+ [reference,direct]=data.intervals[mode];
+ const sorted=[...direct].sort((a,b)=>a-b),maximum=Math.max(5000000,sorted.at(-1)),last=Math.max(1,direct.length-1);
+ const y=n=>100-96*n/maximum;
+ const points=direct.map((n,i)=>600*i/last+','+y(n)).join(' ');
+ $('#pct').textContent='p99 '+ms(sorted[Math.ceil(.99*direct.length)-1])+' ms';
+ chart.innerHTML='<polygon points="0,100 '+points+' 600,100" fill="var(--fast)" opacity=".12"/><polyline points="'+points+'" fill="none" stroke="var(--fast)" stroke-width="1.8" vector-effect="non-scaling-stroke"/><line x2="600" y1="'+y(5e6)+'" y2="'+y(5e6)+'" stroke="var(--goal)" stroke-width="1.5" stroke-dasharray="5 4"/><line id="marker" y2="104" stroke="var(--fg)" stroke-width="1.4"/>';
+ slider.max=direct.length-1;slider.value=direct.indexOf(sorted.at(-1));cursor();
+}
+slider.oninput=cursor;
+chart.onpointermove=chart.onpointerdown=e=>{
+ const box=chart.getBoundingClientRect();
+ slider.value=Math.round((e.clientX-box.left)/box.width*(direct.length-1));cursor();
+};
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>display(b.dataset.key));
+display('stepped');
+</script>
+</html>

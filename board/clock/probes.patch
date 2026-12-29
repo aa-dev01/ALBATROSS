@@ -1,0 +1,62 @@
+--- a/accel/tcg/icount-common.c
++++ b/accel/tcg/icount-common.c
+@@ -100,7 +100,13 @@
+ {
+     seqlock_write_lock(&timers_state.vm_clock_seqlock,
+                        &timers_state.vm_clock_lock);
++    int64_t delta = icount_get_executed(cpu);
+     icount_update_locked(cpu);
++    if (delta && cpu->halted && getenv("ALB_TRACE")) {
++        fprintf(stderr, "ALB COMMIT insns=%" PRId64 " delta=%" PRId64
++                " bias=%" PRId64 "\n", (int64_t)timers_state.qemu_icount,
++                delta, (int64_t)timers_state.qemu_icount_bias);
++    }
+     seqlock_write_unlock(&timers_state.vm_clock_seqlock,
+                          &timers_state.vm_clock_lock);
+ }
+@@ -362,6 +368,11 @@
+              */
+             seqlock_write_lock(&timers_state.vm_clock_seqlock,
+                                &timers_state.vm_clock_lock);
++            if (getenv("ALB_TRACE") && timers_state.qemu_icount_bias < 18000) {
++                fprintf(stderr, "ALB WARP insns=%" PRId64 " bias=%" PRId64
++                        " skip=%" PRId64 "\n", (int64_t)timers_state.qemu_icount,
++                        (int64_t)timers_state.qemu_icount_bias, deadline);
++            }
+             qatomic_set_i64(&timers_state.qemu_icount_bias,
+                             timers_state.qemu_icount_bias + deadline);
+             seqlock_write_unlock(&timers_state.vm_clock_seqlock,
+--- a/hw/core/remote-port.c
++++ b/hw/core/remote-port.c
+@@ -284,10 +284,17 @@
+     s->doing_sync = true;
+     s->sync.need_sync = false;
+     /* Send the sync.  */
++    if (getenv("ALB_TRACE") && clk < 23000) {
++        fprintf(stderr, "ALB SYNC id=%u ns=%" PRId64 "\n", s->current_id, clk);
++    }
+     rp_say_sync(s, clk);
+ 
+     RP_TRACE("%s: syncing wait for resp %lu\n", s->prefix, clk);
+     rsp = rp_wait_resp(s);
++    if (getenv("ALB_TRACE") && clk < 23000) {
++        fprintf(stderr, "ALB ACK id=%u ns=%" PRId64 " peer=%" PRIu64 "\n",
++                rsp.pkt->hdr.id, rp_normalized_vmclk(s), rsp.pkt->sync.timestamp);
++    }
+     rp_dpkt_invalidate(&rsp);
+     s->doing_sync = false;
+ 
+--- a/target/arm/tcg/op_helper.c
++++ b/target/arm/tcg/op_helper.c
+@@ -414,6 +414,11 @@
+     cs->exception_index = EXCP_HLT;
+     cs->halted = 1;
+ 
++    /* Test-only scheduling perturbation. No virtual delay. */
++    if (getenv("ALB_STRETCH_WFI")) {
++        qemu_notify_event();
++        g_usleep(2000);
++    }
+     /* Drive STANDBYWFI only if cpu reset-pin is inactive */
+     bql_lock();
+     if (cs->reset_pin == false) {

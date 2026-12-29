@@ -1,0 +1,9 @@
+# Preserve byte comparisons and Linux launchers across checkouts.
+* text=auto eol=lf
+*.dgm binary
+*.hdr binary
+*.mesh binary
+*.jpg binary
+*.png binary
+*.alb -text
+docs/evidence/clock/** -text

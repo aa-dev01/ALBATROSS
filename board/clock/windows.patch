@@ -1,0 +1,105 @@
+--- a/hw/core/remote-port.c
++++ b/hw/core/remote-port.c
+@@ -79,7 +79,8 @@
+     if (s->sync.quantum) {
+         uint64_t span = s->sync.quantum;
+         if (s->alb_stop_ns) {
+-            int64_t left = s->alb_stop_ns - rp_normalized_vmclk(s);
++            int64_t now = rp_normalized_vmclk(s);
++            int64_t left = s->alb_stop_ns - now;
+             if (left < 0) {
+                 error_report("GP0 transfer straddles ALBATROSS stop time");
+                 exit(EXIT_FAILURE);
+@@ -89,6 +90,19 @@
+                 rp_terminal_barrier(s);
+             }
+             span = MIN(span, (uint64_t)left);
++            if (s->alb_window_ns) {
++                /* An extra world rendezvous must not shift later timer
++                 * deadlines. Only GP0 completions reset the phase. */
++                if (now >= s->alb_periodic_ns) {
++                    s->alb_periodic_ns = now + s->sync.quantum;
++                }
++                if (s->alb_next_ns <= now) {
++                    error_report("Missed ALBATROSS rendezvous");
++                    exit(EXIT_FAILURE);
++                }
++                span = MIN(span, (uint64_t)(s->alb_periodic_ns - now));
++                span = MIN(span, (uint64_t)(s->alb_next_ns - now));
++            }
+         }
+         ptimer_stop(s->sync.ptimer);
+         ptimer_set_limit(s->sync.ptimer, span, 1);
+@@ -101,6 +115,7 @@
+     if (s->doing_sync) {
+         return;
+     }
++    s->alb_periodic_ns = 0;
+     ptimer_transaction_begin(s->sync.ptimer);
+     rp_restart_sync_timer_bare(s);
+     ptimer_transaction_commit(s->sync.ptimer);
+@@ -279,6 +294,7 @@
+  * request while settling the last delta cycles, then disconnects. */
+ static void rp_terminal_barrier(RemotePort *s)
+ {
++    s->doing_sync = true;
+     rp_say_sync(s, rp_normalized_vmclk(s));
+     rp_wait_resp(s);
+     rp_fatal_error(s, "Unexpected reply after ALBATROSS stop time");
+@@ -590,6 +606,30 @@
+         clk = rp_normalized_vmclk(s);
+         diff = pkt->sync.timestamp - clk;
+     }
++    if (s->alb_window_ns) {
++        /* Reverse SYNC on the ordered stream while the original request
++         * remains outstanding. The guest cannot issue a second access. */
++        if (!use_icount || pkt->hdr.dev != 0 ||
++            pkt->sync.timestamp != s->alb_next_ns ||
++            pkt->hdr.id != s->alb_next_ns / s->alb_window_ns ||
++            !(s->alb_gp0_busy || s->doing_sync) ||
++            diff < 0 || (diff && !s->alb_gp0_busy)) {
++            rp_fatal_error(s, "Unexpected ALBATROSS window");
++        }
++        if (diff > 0) {
++            icount_remote_wait(diff);
++        }
++        clk = rp_normalized_vmclk(s);
++        if (clk != s->alb_next_ns) {
++            rp_fatal_error(s, "ALBATROSS window clock mismatch");
++        }
++        fprintf(stderr, "ALB WINDOW id=%u ns=%" PRId64 " insns=%" PRId64
++                " gp0=%d\n", pkt->hdr.id, clk, icount_get_raw(), s->alb_gp0_busy);
++        s->alb_next_ns += s->alb_window_ns;
++        enclen = rp_encode_sync_resp(pkt->hdr.id, 0, &rsp.sync, clk);
++        rp_write(s, (void *) &rsp, enclen);
++        return true;
++    }
+     enclen = rp_encode_sync_resp(pkt->hdr.id, pkt->hdr.dev, &rsp.sync,
+                                  pkt->sync.timestamp);
+     assert(enclen == sizeof rsp.sync);
+@@ -940,6 +980,15 @@
+             error_setg(errp, "Bad ALB_STOP_NS");
+             return;
+         }
++        const char *window = getenv("ALB_WINDOW_NS");
++        if (window) {
++            if (qemu_strtoi64(window, NULL, 10, &s->alb_window_ns) ||
++                s->alb_window_ns <= 0 || s->alb_stop_ns % s->alb_window_ns) {
++                error_setg(errp, "Invalid ALB_WINDOW_NS");
++                return;
++            }
++            s->alb_next_ns = s->alb_window_ns;
++        }
+     }
+ 
+     qemu_cond_init(&s->packet_notify);
+--- a/include/hw/remote-port.h
++++ b/include/hw/remote-port.h
+@@ -34,6 +34,7 @@
+     bool doing_sync;
+     bool alb_gp0_busy;
+     int64_t alb_stop_ns;
++    int64_t alb_window_ns, alb_next_ns, alb_periodic_ns;
+     bool finalizing;
+ 
+     char *chardesc;

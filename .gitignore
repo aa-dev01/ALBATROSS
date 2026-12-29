@@ -1,0 +1,17 @@
+/build/
+/.deps/
+/runs/
+__pycache__/
+*.pyc
+/imgui.ini
+
+# Local context and credentials stay outside the cloud handoff.
+personal_context.md
+user_memory_context.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

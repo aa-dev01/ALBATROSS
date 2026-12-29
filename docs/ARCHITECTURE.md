@@ -1,0 +1,78 @@
+# Inside ALBATROSS
+
+**Start at the cursor.** In Iron Bird at tick 2,500 the total pressure came from tick 1,799. A new measurement of that trapped pressure was sampled at 2,496. Follow those numbers through the project and the separation between flight, instruments and evidence becomes concrete.
+
+## The paths that run today
+
+```text
+manual keys / recorded commands + seed + hazard switches
+                        │
+                        ▼
+             Session → World.advance ─── wind, terrain, mechanics, power
+                        │                           │
+                        └────────── JSBSim ◀────────┘
+                                      │
+                                private Frame
+                               ╱             ╲
+                     Tape + replay          observer
+                          │               ╱    │    ╲
+                       branch        3D deck  audio  bench / CSV
+
+separate Level 0 processes
+  diagnostic world → Python runner → PL → ARM echo → PL → runner → world
+
+separate clock study
+  QEMU + SystemC or private direct driver ⇄ host coordinator ⇄ window world
+                                time and sequence only
+```
+
+The desktop never boots QEMU. The timing study uses existing guest diagnostics and open-loop pilot inputs. The echo transports a number. The future aircraft connection must deliver only simulated observations to Abdullah's aircraft and take commanded outputs back. No controller or packet layout has been selected.
+
+## One tick in the world
+
+1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.
+2. [World::advance](../world/world.cpp) checks ranges, applies rate limits and linkage failures, and samples the air at the prior pose and interval start. [Berlin](../world/environment.cpp) provides the ground and roof queries. [Tempest](../world/tempest.cpp) supplies the storm and pack law. [Ocean](../world/ocean.cpp) samples the wing and fits an equivalent air rotation. The city wind and equivalent roll correction are approximations.
+3. [Dynamics](../dynamics/dynamics.cpp) feeds JSBSim controls, wind and optional roll correction. Its [unit and sign contract](../dynamics/README.md) is the authoritative conversion point. The world uses SI, local north/east/down velocity and body forward/right/down rates. Map coordinates are east/north. Check altitude versus clearance and degrees versus radians explicitly. The [build](../dynamics/CMakeLists.txt) generates separate piston and electric Cub models from a [pinned archive](../dynamics/jsbsim.cmake).
+4. The world records the resulting pose, accelerations, pressure sources, power and clearance. The airspeed probe has separate physical origin, packet creation, delivery and validity. Independent streams use the seed, channel and tick. Preserve this isolation when adding a switch.
+5. [Tape](../world/recording.cpp) records inputs and comparison fields. [The deck](../world/display.cpp) and observers can inspect private data. A field in a Frame is never by itself approval to serialize it, expose it to the board or use it for pilot commands.
+
+## The two lying probes
+
+| Question | Flight deck and Black Box | Iron Bird |
+|---|---|---|
+| What freezes? | The world airspeed measurement in m/s | Only the total pressure line, with the static line still open |
+| How does it travel? | Optional eight-tick delay in a 200 Hz pipeline | 50 Hz sample rate and four-tick transport delay |
+| Which experiment? | [Tick 2,001](blackbox.md) starts the demo freeze. The first changed delivery is 2,009. | [Tick 1,800](iron.md) blocks the inlet. The first affected packet arrives at 1,804. |
+| Can it change the trajectory? | Fixed pilot commands ignore the airspeed channel. Physical hazards like wind can change the world. | No. [The rack](../world/iron.cpp) rebuilds entirely from replay. Its separate load model uses recorded throttle and RPM. |
+
+The default Iron Bird bench enables only the blockage. The cloud regression enables all eight windows with mask 255. In [the instrument table](../world/iron.hpp), distinguish injection, availability, validity, sample time and origin. A held invalid GNSS fix makes a gap in the trace. A blocked pitot can keep delivering valid packets. Neither is permission to infer a state or command an actuator.
+
+## Replay contract
+
+- [Entry points](../world/main.cpp) include `--record`, `--record-berlin`, `--record-tempest`, `--record-ocean` and `--check`. The two [format versions](../world/recording.cpp) identify piston and electric drive variants. A header fixes the model, rate, seed and optional front offset. The footer records the exact number of ticks.
+- Floating-point tokens encode binary64 bits in hexadecimal. Playback reconstructs a new World and checks each encoded row. Additional observer sources are recomputed. A matching tape alone cannot validate a new observer, which is why the cloud check also compares the CSV.
+- `Session::seek` changes the cursor. `takeOver` recomputes the original prefix, checks equality, keeps the old trajectory as a ghost and permits a new input stream. A new branch cannot resume discarded QEMU processes. Tape publication refuses to overwrite an existing name.
+- Use fresh filenames. Keep build identities, asset checksums, model revisions and assumptions with performance reports. When a comparison fails, preserve both outputs and locate the earliest changed input, sample or event. Never round a mismatch away.
+
+## Board time is a separate engineering problem
+
+| Path | Owner of progress | Evidence |
+|---|---|---|
+| [Level 0](level0.md) | [Runner](../tools/level0.py) holds the world for a validated PL → ARM → PL exchange. [Echo](../board/level0) blocks between words. | [Latest paired result](evidence/level0-after-iron.json). Idle FCLK elision applies to this diagnostic. |
+| [Clock study](clock.md) | [Paired hosts](../tools/clock_study.py) account for modeled instructions, AXI waits and idle advances. | [Saved streams](evidence/clock) include historical failures. The same final UART output can hide different interrupted instructions. |
+| [Lockstep](lockstep.md) | [Coordinator](../tools/lockstep.py) holds the live board processes, requests one numbered 5 ms step and checks the reply. | [Timing summary](evidence/lockstep.json). An unfinished read can span an intermediate hold. A final stop requires a settled boundary. |
+| [Direct experiment](direct.md) | [Private driver](../board/clock/direct.cpp) evaluates the lab model in QEMU. [Comparison](../tools/accelerate.py) audits against the SystemC runs. | [Summary](evidence/direct.json). Reset-only shortcuts cannot be assumed safe on active logic. |
+
+QEMU instruction time, SystemC picoseconds, world ticks and wall time are distinct. In the paired clock study, one modeled nanosecond per guest instruction plus measured virtual bus waits and idle time accounts for virtual time. Report host speed, ARM instruction throughput and release latency separately. A [clock patch](../tools/build-clock.sh) belongs to a private host build. Keep the upstream checkout intact.
+
+## Where to make changes
+
+| Concern | Main files | Useful checks |
+|---|---|---|
+| Flight physics or a new independent hazard | [World](../world/world.cpp), [dynamics](../dynamics), [switches](../world/world.hpp) | [Component invariants](../world/checks.cpp), [tape rejection and replay](../tests/recordings.py) |
+| Side-by-side evidence | [Black Box](../world/investigation.cpp), [Prism](../world/prism.cpp), [Iron Bird](../world/iron.cpp) | Repeat identical inputs. Validate the first changed tick and one unaffected channel. |
+| Sound and event location | [Sound](../world/sound.cpp), [propagation](../world/acoustics.cpp), [locator](../world/locator.cpp) | [Backtrace experiment](../tools/backtrace.py), deterministic PCM and independent station tests |
+| Presentation | [Display](../world/display.cpp), [panels](../world), [scene](../world/scene), [assets](../assets/README.md) | [SDL rehearsals](../world/deck_checks.cpp), actual captures and local listening |
+| Board, elapsed time or interrupts | [Host probes](../board), [clock contract](../tests/clock_contract.py), [scorer tests](../tests/gate.py) | Offline capture mutation tests first. Live verification needs the pinned lab and fresh outputs. |
+
+[Build and verification](CLOUD.md) · [Roadmap](ROADMAP.md) · [Evidence log](PROGRESS.md)

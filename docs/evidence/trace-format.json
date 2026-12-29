@@ -1,0 +1,45 @@
+{
+  "tape": "ed3b4566339160d0f09727e3a33f0b3ff609d98fa9c085632a5113b4e8def8dd",
+  "binaries": {
+    "base": "c3cba1bc48e789cbb243d513de5a9a45e1ab222a721dee37a87cf79f21444464",
+    "fast": "48c1e99bf8da6fab2cd81bfadf0374ee6f2aa860d030579b961922cf7f01d4a9"
+  },
+  "timings": {
+    "poll": {
+      "base": {
+        "elapsed_ns": [
+          817331954,
+          827342202,
+          837092924
+        ],
+        "median": 827342202
+      },
+      "fast": {
+        "elapsed_ns": [
+          753671426,
+          749554874,
+          737760529
+        ],
+        "median": 749554874
+      }
+    },
+    "sleep": {
+      "base": {
+        "elapsed_ns": [
+          320438539,
+          306381130,
+          330150998
+        ],
+        "median": 320438539
+      },
+      "fast": {
+        "elapsed_ns": [
+          361502660,
+          338651394,
+          304320193
+        ],
+        "median": 338651394
+      }
+    }
+  }
+}

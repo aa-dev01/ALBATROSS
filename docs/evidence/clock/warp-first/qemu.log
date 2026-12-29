@@ -1,0 +1,69 @@
+instrumented: info: QEMU waiting for connection on: /tmp/vza-liofc23h/qemu-rport-_amba_cosim@0
+ALB SYNC id=57 ns=1496
+ALB ACK id=57 ns=1496 peer=1496
+ALB SYNC id=58 ns=2496
+ALB ACK id=58 ns=2496 peer=2496
+ALB SYNC id=59 ns=3496
+ALB ACK id=59 ns=3496 peer=3496
+ALB SYNC id=60 ns=4496
+ALB ACK id=60 ns=4496 peer=4496
+ALB SYNC id=61 ns=5496
+ALB ACK id=61 ns=5496 peer=5496
+ALB SYNC id=62 ns=6496
+VZLAB_IRQ_RECEIPT qemu_ns=6496 raw_qemu_ns=6496 pl_ns=5940 dev=9 line=0 level=1
+ALB ACK id=62 ns=6496 peer=6496
+VZLAB_IRQ_ENTRY qemu_ns=6496 cpu=0 interrupted_pc=1002f0
+VZLAB_IRQ_RECEIPT qemu_ns=6520 raw_qemu_ns=6520 pl_ns=6561 dev=9 line=0 level=0
+VZLAB_IRQ_RECEIPT qemu_ns=9251 raw_qemu_ns=9251 pl_ns=11431 dev=9 line=0 level=1
+VZLAB_IRQ_ENTRY qemu_ns=9251 cpu=0 interrupted_pc=1002ac
+VZLAB_IRQ_RECEIPT qemu_ns=9275 raw_qemu_ns=9275 pl_ns=11501 dev=9 line=0 level=0
+ALB WARP insns=10002 bias=0 skip=1000
+ALB COMMIT insns=10014 delta=12 bias=1000
+ALB SYNC id=287 ns=11014
+ALB ACK id=287 ns=11014 peer=11771
+ALB WARP insns=10014 bias=1000 skip=1000
+ALB SYNC id=288 ns=12014
+ALB ACK id=288 ns=12014 peer=12014
+ALB WARP insns=10014 bias=2000 skip=1000
+ALB SYNC id=289 ns=13014
+ALB ACK id=289 ns=13014 peer=13014
+ALB WARP insns=10014 bias=3000 skip=1000
+ALB SYNC id=290 ns=14014
+ALB ACK id=290 ns=14014 peer=14014
+ALB WARP insns=10014 bias=4000 skip=1000
+ALB SYNC id=291 ns=15014
+ALB ACK id=291 ns=15014 peer=15014
+ALB WARP insns=10014 bias=5000 skip=1000
+ALB SYNC id=292 ns=16014
+ALB ACK id=292 ns=16014 peer=16014
+ALB WARP insns=10014 bias=6000 skip=1000
+ALB SYNC id=293 ns=17014
+VZLAB_IRQ_RECEIPT qemu_ns=17014 raw_qemu_ns=17014 pl_ns=16760 dev=9 line=0 level=1
+ALB ACK id=293 ns=17014 peer=17014
+VZLAB_IRQ_ENTRY qemu_ns=17014 cpu=0 interrupted_pc=1001ec
+VZLAB_IRQ_RECEIPT qemu_ns=17038 raw_qemu_ns=17038 pl_ns=17081 dev=9 line=0 level=0
+ALB SYNC id=299 ns=18063
+ALB ACK id=299 ns=18063 peer=18063
+ALB COMMIT insns=11300 delta=237 bias=7000
+ALB WARP insns=11300 bias=7000 skip=763
+ALB SYNC id=300 ns=19063
+ALB ACK id=300 ns=19063 peer=19063
+ALB WARP insns=11300 bias=7763 skip=1000
+ALB SYNC id=301 ns=20063
+ALB ACK id=301 ns=20063 peer=20063
+ALB WARP insns=11300 bias=8763 skip=1000
+ALB SYNC id=302 ns=21063
+ALB ACK id=302 ns=21063 peer=21063
+ALB WARP insns=11300 bias=9763 skip=1000
+ALB SYNC id=303 ns=22063
+ALB ACK id=303 ns=22063 peer=22063
+ALB WARP insns=11300 bias=10763 skip=1000
+ALB WARP insns=11300 bias=11763 skip=1000
+ALB WARP insns=11300 bias=12763 skip=1000
+ALB WARP insns=11300 bias=13763 skip=1000
+ALB WARP insns=11300 bias=14763 skip=1000
+ALB WARP insns=11300 bias=15763 skip=1000
+ALB WARP insns=11300 bias=16763 skip=1000
+ALB WARP insns=11300 bias=17763 skip=1000
+instrumented: /amba/cosim@0: Disconnected clk=142063 ns
+

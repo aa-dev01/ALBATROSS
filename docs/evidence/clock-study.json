@@ -1,0 +1,1246 @@
+{
+  "sha256": {
+    "firmware.elf": "153ec2977dd10718ed6d3be22f0854a445d0af3c28873e9a0c724c99c8d6cf5e",
+    "vzlab_arm_native.so": "31519d4d312e275e34758e15d9ba7f7670a883bc503c74ee3256dee9ea403afb",
+    "clock-entry": "69c3f6c1cdd5ec0817984c6fedd13ea204aab1aeef7042555aa1cb530c1e6113",
+    "qemu-system-aarch64": "91bc1790681f81a69d1307e5d545a8566a4173785f0b7147c8881330daed4c9c",
+    "vzlab-arm-entry": "05ce84d4aaffc23f4b77f54ca84b58e66b7585f306df9c5349b9f3d19c207744",
+    "spin.elf": "239bd927c0e68e6af853627c90a9440aeaf9ac1e47ed3063d601fec89a2bf06f",
+    "blink.elf": "3078cfab94c847236b5b02f74226ebc68d3856aceb03f33abc1ee8113359c38f",
+    "hardware.dtb": "030e8f9e29b6f1d450291549f0de4ccfb2c3b41168fbef92f2d110d49a6904f4",
+    "qemu-clock": "a9e701b560788a901e27a3f90548fcf9eedf0e77bfa58a7c5b944b89bc7b75f9",
+    "qemu-clock-trace": "a903e80e7c3ea8f25a02eaef8de5861b1b4f4fccba7c43390b059639ea78ecb5",
+    "qemu-original-trace": "8d3d313547560057ffedd8672abf0f72a11389b4366e1b84b0fc810f7646ea0d",
+    "clock.patch": "eb8ba0b5a5049cf04d3c257213846808fca6f508ef97095ec073aae8dc068e91",
+    "probes.patch": "b7cdef1bece86e7cdb02bcda64276865051cf809f04ce16e7cef4676ecf6a24f",
+    "interval-1.dtb": "66ac3ce9421dc4f8b4a2eadcbe898932582ce0b8c2f681a50d1d50e4a2d84a87",
+    "interval-10.dtb": "11a991c517093b9bbd15ed5cf72d1725bce6d829d9c5d8dbd64222dce31a5ef2",
+    "interval-20.dtb": "02abb7daf65d9d21cbbb1ca3d64d478db9d253f018ce7a29e27d82b7018be8ba",
+    "interval-50.dtb": "c71eb982c844464e145ded4f23093a1a48db600c6bd311034240b94d27249298",
+    "interval-100.dtb": "3c3b7311bde00c7a7556e5451f2f8507547a40ae6e66948b40dcb94ff3e0ca53",
+    "interval-125.dtb": "6687538bf7fbfe4a9041316f21d3fd2ac05414cfc44c3ea1618120bdeaad369c",
+    "interval-200.dtb": "824b467d3b925686f05d22510fcba5259c00152a488cdf82cd6eb27e6867c84b",
+    "interval-250.dtb": "9aa92f70edd65e86783ee3571e53fdc85659f3fe66473ccb3dff7ec4dedf9fac",
+    "interval-257.dtb": "40a060746d3d41f73ad184da813c86153947319ca536bd08b78184d2247b1a2b",
+    "interval-500.dtb": "a16c3e2272024b1d0f2f49702a6881cbe3bd7e90c5e00550b0e83d15da0bf8d0",
+    "interval-3990.dtb": "56c5b6c10f650e61f30df4086927bb7aafb81bbf6fb8f823a53bde417f5256e2",
+    "interval-3991.dtb": "048244181686133552da1948a0d918993f5f16dfeb3fed2e62ed3bdcf1f68c24"
+  },
+  "load": {
+    "baseline": {
+      "host_busy_fraction": 0.09696495347421519,
+      "load_workers": 0,
+      "worker_cpu_seconds": []
+    },
+    "loaded": {
+      "host_busy_fraction": 0.610778096313671,
+      "load_workers": 8,
+      "worker_cpu_seconds": [
+        43.44,
+        43.42,
+        43.41,
+        42.89,
+        43.4,
+        43.33,
+        43.45,
+        43.43
+      ]
+    }
+  },
+  "controls": {
+    "installed": {
+      "0x265,0x453,0x67f": 6,
+      "0x265,0x453,0x681": 13,
+      "0x201,0x3ef,0x61b": 1
+    },
+    "probed": {
+      "0x265,0x453,0x67f": 9,
+      "0x265,0x453,0x681": 10,
+      "0x265,0x453,0x61d": 1
+    },
+    "perturbed": {
+      "0x265,0x453,0x681": 19,
+      "0x265,0x453,0x61d": 1
+    }
+  },
+  "proposal": {
+    "gaps_ns": [
+      3990,
+      3990
+    ],
+    "candidate_ns": 3990
+  },
+  "cases": {
+    "irq-1": {
+      "reference": "baseline-irq-1-clean-000",
+      "quantum_ns": 1,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3802,
+        "syncs": 21014,
+        "insns": 8617,
+        "idle_ns": 12581,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4960,
+            "entry_ns": 4960,
+            "pc": "1002fc",
+            "edge_tick": 459,
+            "read_ns": 4980,
+            "bus_row": 23,
+            "tick": 459,
+            "clear_ns": 5030
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 9990,
+            "receipt_ns": 9990,
+            "entry_ns": 9990,
+            "pc": "1002ac",
+            "edge_tick": 962,
+            "read_ns": 10010,
+            "bus_row": 168,
+            "tick": 962,
+            "clear_ns": 10060
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15020,
+            "receipt_ns": 15020,
+            "entry_ns": 15020,
+            "pc": "1001ec",
+            "edge_tick": 1465,
+            "read_ns": 15040,
+            "bus_row": 180,
+            "tick": 1465,
+            "clear_ns": 15090
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "f9c118e5719053db0b8a0ac47d3743b4291dd3fb2548c1cd304d55313291d9cc",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf"
+      },
+      "matches_1ns": true,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 292812393.0,
+          "speed": 8.537889992927998e-05,
+          "instructions_per_wall_second": 29428.39922762422
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 356356806.0,
+          "speed": 7.015440586253318e-05,
+          "instructions_per_wall_second": 24180.82061269794
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 466314918.0,
+          "speed": 5.361183834140172e-05,
+          "instructions_per_wall_second": 18478.928439514344
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 541665683.5,
+          "speed": 4.6153929926779274e-05,
+          "instructions_per_wall_second": 15908.33656716228
+        }
+      }
+    },
+    "irq-10": {
+      "reference": "baseline-irq-10-clean-000",
+      "quantum_ns": 10,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3802,
+        "syncs": 1967,
+        "insns": 8617,
+        "idle_ns": 12581,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4960,
+            "entry_ns": 4960,
+            "pc": "1002fc",
+            "edge_tick": 459,
+            "read_ns": 4980,
+            "bus_row": 23,
+            "tick": 459,
+            "clear_ns": 5030
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 9990,
+            "receipt_ns": 9990,
+            "entry_ns": 9990,
+            "pc": "1002ac",
+            "edge_tick": 962,
+            "read_ns": 10010,
+            "bus_row": 168,
+            "tick": 962,
+            "clear_ns": 10060
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15020,
+            "receipt_ns": 15020,
+            "entry_ns": 15020,
+            "pc": "1001ec",
+            "edge_tick": 1465,
+            "read_ns": 15040,
+            "bus_row": 180,
+            "tick": 1465,
+            "clear_ns": 15090
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c859eec49c96b1957d3ec4ea80998e009ed610d12372ea4f26543d4f6cb40a6f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf"
+      },
+      "matches_1ns": true,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 35969292.5,
+          "speed": 0.0006950373016094214,
+          "instructions_per_wall_second": 239565.4571187354
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 45359305.5,
+          "speed": 0.0005511548231266459,
+          "instructions_per_wall_second": 189972.04443529234
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 53914655.5,
+          "speed": 0.0004636958127275802,
+          "instructions_per_wall_second": 159826.67273094234
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 66852388.0,
+          "speed": 0.0003739582197123609,
+          "instructions_per_wall_second": 128895.91917045656
+        }
+      }
+    },
+    "irq-20": {
+      "reference": "baseline-irq-20-clean-000",
+      "quantum_ns": 20,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 981,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "0b206e6eb309d1a559e77bbab864ae81916edf0410c3a953944e80f6b6d52642",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 21880925.5,
+          "speed": 0.0011425476495498328,
+          "instructions_per_wall_second": 394316.0448126383
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 27577004.0,
+          "speed": 0.0009065524304235514,
+          "instructions_per_wall_second": 312869.3747877761
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 29858556.5,
+          "speed": 0.000837280931514556,
+          "instructions_per_wall_second": 288962.3950843036
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 39446179.5,
+          "speed": 0.0006337749388378664,
+          "instructions_per_wall_second": 218728.40689172444
+        }
+      }
+    },
+    "irq-50": {
+      "reference": "baseline-irq-50-clean-000",
+      "quantum_ns": 50,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 390,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "131db74ad989281a492f34f19051be9dc9af34f300355d18fcc510659b2ae552",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 13338900.5,
+          "speed": 0.0018742174439340033,
+          "instructions_per_wall_second": 646829.9242505033
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 18098270.0,
+          "speed": 0.0013813474989598452,
+          "instructions_per_wall_second": 476730.6488410218
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 17028977.5,
+          "speed": 0.0014680857966956617,
+          "instructions_per_wall_second": 506665.7701556068
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 22980440.0,
+          "speed": 0.001087881694171217,
+          "instructions_per_wall_second": 375449.73029237037
+        }
+      }
+    },
+    "irq-100": {
+      "reference": "baseline-irq-100-clean-000",
+      "quantum_ns": 100,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 194,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "051e1503f4f41500e0eae77594f48bcdf180684906dd83658d3686176316c37f",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 9494278.0,
+          "speed": 0.002633164944190596,
+          "instructions_per_wall_second": 908757.8855390584
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 14353349.5,
+          "speed": 0.0017417537279364652,
+          "instructions_per_wall_second": 601114.046585433
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 13281352.0,
+          "speed": 0.0018823384848169072,
+          "instructions_per_wall_second": 649632.657880011
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 17469900.0,
+          "speed": 0.0014310328049960217,
+          "instructions_per_wall_second": 493878.041660227
+        }
+      }
+    },
+    "irq-125": {
+      "reference": "baseline-irq-125-clean-000",
+      "quantum_ns": 125,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 156,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "08e7a98cb814108aebf8814fcd6e6ea83b4f40aa9633c4e6e79ebbc11ace14d5",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 9113028.0,
+          "speed": 0.002743325270151699,
+          "instructions_per_wall_second": 946776.4172347544
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 14159971.5,
+          "speed": 0.0017655402766877037,
+          "instructions_per_wall_second": 609323.2602904603
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 11484870.0,
+          "speed": 0.00217677692477146,
+          "instructions_per_wall_second": 751249.2522771263
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 16671070.5,
+          "speed": 0.0014996037596985748,
+          "instructions_per_wall_second": 517543.24954717216
+        }
+      }
+    },
+    "irq-200": {
+      "reference": "baseline-irq-200-clean-000",
+      "quantum_ns": 200,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 97,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "178591c3b60103d8a3fb971a0083eff76da00f6e7d850c5beacff18625eae207",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 8303438.0,
+          "speed": 0.003010801068184046,
+          "instructions_per_wall_second": 1039087.6646516781
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 12840540.0,
+          "speed": 0.0019469586170052038,
+          "instructions_per_wall_second": 671934.3579008359
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 11522214.5,
+          "speed": 0.0021697218013082466,
+          "instructions_per_wall_second": 748814.3880675022
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 15105381.0,
+          "speed": 0.0016550393531947324,
+          "instructions_per_wall_second": 571187.181574566
+        }
+      }
+    },
+    "irq-250": {
+      "reference": "baseline-irq-250-clean-000",
+      "quantum_ns": 250,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 77,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "779cacdefb77f7102aa6aabc4dfa1ac9eb603b42ea3ec4956ee3f0c5b615e3d6",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 6996313.5,
+          "speed": 0.003573310429842802,
+          "instructions_per_wall_second": 1233220.8955473478
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 12516591.5,
+          "speed": 0.001997348878886077,
+          "instructions_per_wall_second": 689325.0450811628
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 10353400.5,
+          "speed": 0.0024146655970663936,
+          "instructions_per_wall_second": 833349.3908595538
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 14374524.5,
+          "speed": 0.0017391879640957862,
+          "instructions_per_wall_second": 600228.5501687378
+        }
+      }
+    },
+    "irq-257": {
+      "reference": "baseline-irq-257-clean-000",
+      "quantum_ns": 257,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3789,
+        "syncs": 75,
+        "insns": 8738,
+        "idle_ns": 12473,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 5082,
+            "entry_ns": 5082,
+            "pc": "100300",
+            "edge_tick": 459,
+            "read_ns": 5100,
+            "bus_row": 23,
+            "tick": 471,
+            "clear_ns": 5150
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10100,
+            "receipt_ns": 10100,
+            "entry_ns": 10100,
+            "pc": "1002ac",
+            "edge_tick": 973,
+            "read_ns": 10120,
+            "bus_row": 168,
+            "tick": 973,
+            "clear_ns": 10170
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15130,
+            "receipt_ns": 15252,
+            "entry_ns": 15252,
+            "pc": "1001ec",
+            "edge_tick": 1476,
+            "read_ns": 15270,
+            "bus_row": 180,
+            "tick": 1488,
+            "clear_ns": 15320
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "8765ea0446270bd989deffa70e699dfc25a16cfdb882df3a1900e7331556702c",
+        "bus.log.clock": "222466e3567e81894b2164923233ba6f02eea2c94d7b25c5db7cb34ba24d7907",
+        "irq.txt": "b3047c45ced17dd119f99919a54be280d0cc6ec0fff484d86ddccd51b3587254",
+        "uart.log": "42781a6df767d9cb47c0b4df16ddb06fcf6a401203782febf9074728e84901ea"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 8083009.0,
+          "speed": 0.0030929076040865475,
+          "instructions_per_wall_second": 1081033.06578033
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 11511955.5,
+          "speed": 0.002171655371669913,
+          "instructions_per_wall_second": 759036.985506068
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 10242822.5,
+          "speed": 0.002440733498994052,
+          "instructions_per_wall_second": 853085.172568401
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 14664874.5,
+          "speed": 0.0017047537638320738,
+          "instructions_per_wall_second": 595845.5355345864
+        }
+      }
+    },
+    "irq-500": {
+      "reference": "baseline-irq-500-clean-000",
+      "quantum_ns": 500,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 38,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "2ab20411e9bc41897b1209afa571f4fe3f6d6f42799b2c90d6d2a2fc1a48b988",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 6799649.5,
+          "speed": 0.003676660098435956,
+          "instructions_per_wall_second": 1268888.933172217
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 10712995.5,
+          "speed": 0.00233361434717302,
+          "instructions_per_wall_second": 805376.9834963527
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 9514080.0,
+          "speed": 0.0026276844424263828,
+          "instructions_per_wall_second": 906866.4547701932
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 13766102.0,
+          "speed": 0.0018160551185804085,
+          "instructions_per_wall_second": 626756.9425244706
+        }
+      }
+    },
+    "irq-1000": {
+      "reference": "baseline-irq-1000-clean-000",
+      "quantum_ns": 1000,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3801,
+        "syncs": 18,
+        "insns": 8628,
+        "idle_ns": 12571,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4970,
+            "entry_ns": 4970,
+            "pc": "1002f8",
+            "edge_tick": 459,
+            "read_ns": 4990,
+            "bus_row": 23,
+            "tick": 460,
+            "clear_ns": 5040
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 10000,
+            "receipt_ns": 10000,
+            "entry_ns": 10000,
+            "pc": "1002ac",
+            "edge_tick": 963,
+            "read_ns": 10020,
+            "bus_row": 168,
+            "tick": 963,
+            "clear_ns": 10070
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15030,
+            "receipt_ns": 15040,
+            "entry_ns": 15040,
+            "pc": "1001ec",
+            "edge_tick": 1466,
+            "read_ns": 15060,
+            "bus_row": 180,
+            "tick": 1467,
+            "clear_ns": 15110
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "1bc245b410e85c9007ea3556411114b1e11aeff43f52a2b420184596c536f9ff",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 6202874.5,
+          "speed": 0.004030389458951652,
+          "instructions_per_wall_second": 1390968.0100733943
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 10390550.5,
+          "speed": 0.00240603228866459,
+          "instructions_per_wall_second": 830369.8634639233
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 9024837.0,
+          "speed": 0.0027701331337064592,
+          "instructions_per_wall_second": 956028.3471047732
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 13237981.0,
+          "speed": 0.00188850550548456,
+          "instructions_per_wall_second": 651761.0200528313
+        }
+      }
+    },
+    "irq-3990": {
+      "reference": "baseline-irq-3990-clean-000",
+      "quantum_ns": 3990,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3802,
+        "syncs": 5,
+        "insns": 8617,
+        "idle_ns": 12581,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4960,
+            "entry_ns": 4960,
+            "pc": "1002fc",
+            "edge_tick": 459,
+            "read_ns": 4980,
+            "bus_row": 23,
+            "tick": 459,
+            "clear_ns": 5030
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 9990,
+            "receipt_ns": 9990,
+            "entry_ns": 9990,
+            "pc": "1002ac",
+            "edge_tick": 962,
+            "read_ns": 10010,
+            "bus_row": 168,
+            "tick": 962,
+            "clear_ns": 10060
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15020,
+            "receipt_ns": 15020,
+            "entry_ns": 15020,
+            "pc": "1001ec",
+            "edge_tick": 1465,
+            "read_ns": 15040,
+            "bus_row": 180,
+            "tick": 1465,
+            "clear_ns": 15090
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5b25888b7204ba08bc32d13517419f1a3d05c2b919bac7de63a6f2f3ca39893e",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf"
+      },
+      "matches_1ns": true,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 6682519.5,
+          "speed": 0.003741103935424356,
+          "instructions_per_wall_second": 1289483.704462067
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 10190179.5,
+          "speed": 0.0024533424558419214,
+          "instructions_per_wall_second": 845618.0776795933
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 8101262.5,
+          "speed": 0.003085938765717072,
+          "instructions_per_wall_second": 1063661.3737673603
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 12468791.5,
+          "speed": 0.002005005858025615,
+          "instructions_per_wall_second": 691085.4191442691
+        }
+      }
+    },
+    "irq-3991": {
+      "reference": "baseline-irq-3991-clean-000",
+      "quantum_ns": 3991,
+      "stats": {
+        "peer_ns": 25000,
+        "systemc_ps": 25000000,
+        "transactions": 184,
+        "wait_ns": 3791,
+        "syncs": 5,
+        "insns": 8617,
+        "idle_ns": 12592,
+        "interrupts": [
+          {
+            "mode": "compute",
+            "edge_ns": 4960,
+            "receipt_ns": 4961,
+            "entry_ns": 4961,
+            "pc": "100300",
+            "edge_tick": 459,
+            "read_ns": 4980,
+            "bus_row": 23,
+            "tick": 459,
+            "clear_ns": 5030
+          },
+          {
+            "mode": "poll",
+            "edge_ns": 9980,
+            "receipt_ns": 9980,
+            "entry_ns": 9980,
+            "pc": "1002ac",
+            "edge_tick": 961,
+            "read_ns": 10000,
+            "bus_row": 168,
+            "tick": 961,
+            "clear_ns": 10050
+          },
+          {
+            "mode": "WFI",
+            "edge_ns": 15010,
+            "receipt_ns": 15011,
+            "entry_ns": 15011,
+            "pc": "1001ec",
+            "edge_tick": 1464,
+            "read_ns": 15030,
+            "bus_row": 180,
+            "tick": 1464,
+            "clear_ns": 15080
+          }
+        ]
+      },
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "9a771a0565c141b39bd0133e7e201cf0a0aae717cb752dd37f61e12267b4103e",
+        "irq.txt": "b92b2bdac57bdfb562921081c810a1004d9d0ba6f2c301a697f42e2448b12e11",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86"
+      },
+      "matches_1ns": false,
+      "timing": {
+        "baseline-clean": {
+          "n": 10,
+          "median_wall_ns": 6397891.0,
+          "speed": 0.003907537655768127,
+          "instructions_per_wall_second": 1346850.079190158
+        },
+        "baseline-stretch": {
+          "n": 10,
+          "median_wall_ns": 10745216.5,
+          "speed": 0.002326616685666594,
+          "instructions_per_wall_second": 801938.2392155617
+        },
+        "loaded-clean": {
+          "n": 10,
+          "median_wall_ns": 7864789.5,
+          "speed": 0.0031787246181223285,
+          "instructions_per_wall_second": 1095642.8013744042
+        },
+        "loaded-stretch": {
+          "n": 10,
+          "median_wall_ns": 12455707.5,
+          "speed": 0.00200711200066315,
+          "instructions_per_wall_second": 691811.3643885745
+        }
+      }
+    },
+    "spin": {
+      "reference": "baseline-spin-clean-000",
+      "quantum_ns": 1000,
+      "stats": {
+        "peer_ns": 5000000,
+        "systemc_ps": 5000000000,
+        "transactions": 0,
+        "wait_ns": 0,
+        "syncs": 5000,
+        "insns": 5000000,
+        "idle_ns": 0
+      },
+      "sha256": {
+        "bus.log": "15ec31fcd01da0419a8e920bf780003a2daa788e380c41e9327545b3828b5f31",
+        "bus.log.clock": "3efb1ca457422f2aed76838ce5a4c5a43e71dd3c130bbd522558ac73f4d97b3c",
+        "irq.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uart.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timing": {
+        "baseline-clean": {
+          "n": 3,
+          "median_wall_ns": 283016579,
+          "speed": 0.017666809547577777,
+          "instructions_per_wall_second": 17666809.547577776
+        },
+        "loaded-clean": {
+          "n": 3,
+          "median_wall_ns": 446344313,
+          "speed": 0.0112021142745018,
+          "instructions_per_wall_second": 11202114.274501802
+        }
+      }
+    },
+    "poll": {
+      "reference": "baseline-poll-clean-000",
+      "quantum_ns": 1000,
+      "stats": {
+        "peer_ns": 5000000,
+        "systemc_ps": 5000000000,
+        "transactions": 166656,
+        "wait_ns": 2833155,
+        "syncs": 1,
+        "insns": 2166845,
+        "idle_ns": 0
+      },
+      "sha256": {
+        "bus.log": "ef3d877e4b70f58820add7ac870cbe9e3e0d68bd3c557e3490235fe89adc4668",
+        "bus.log.108000": "69d5e32aa2ea6b74cc0b27cdce7d0766eab6b49f2497e348f321674c5e4ba13d",
+        "bus.log.12000": "9812c886b3fc2c8156832e64d3666807d36ffe2f3d58fe0dac3b9f70e8daa83b",
+        "bus.log.120000": "aae28f6fa49741df10a3113008c75ab6f83fb4aeff2c813bde00abab017ad973",
+        "bus.log.132000": "81417ef6a269e052e59139979bf936856299023d87574e0b33dc030b03722509",
+        "bus.log.144000": "a39f788f2859bf1458098799109adb38a517386ef9e0ba0e230f243cf9cc19f7",
+        "bus.log.156000": "e833ed3e1cc5274fad6cfb0ca15f9aa085620a6350219d65d137cb93a4aba0ec",
+        "bus.log.24000": "76dd0f842ec18e7714831889ea72e8a05a321837cc6067faf8dad09083c1b928",
+        "bus.log.36000": "1e73ddcde8409f09aa8435f588171a9875111cbb7ba3256e5e2c5df60a2623e9",
+        "bus.log.48000": "c20b9fc72cf562af220a98fb670b5f07619818facc6a5450ed6ec244fd819230",
+        "bus.log.60000": "62f47a908e559129ba4437b8143d09538983eec8a07bcab818978ac4aee35657",
+        "bus.log.72000": "40c30575eaad54f80be1fbf9f5ce7a62e031d1371e590f4e3841a4480c0593d5",
+        "bus.log.84000": "af98a7fb7b875f16a0e5846ff1ed7586b922930ad11df3c2ce66e1df47c0baf2",
+        "bus.log.96000": "e3364c47d5e0a79126ba19130bcd9c0ba21ec496a80aa331f8cb0284818c01c6",
+        "bus.log.clock": "7fe98019778e9dfc542ec724aae8c70f1848914d77d6255d8be7e19199634828",
+        "irq.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "uart.log": "e6cb89816c9b86d655220df7945618b41e803d324655d37e5d72ddcc5fd39087"
+      },
+      "timing": {
+        "baseline-clean": {
+          "n": 3,
+          "median_wall_ns": 2278462831,
+          "speed": 0.002194461955653469,
+          "instructions_per_wall_second": 951011.7832595883
+        },
+        "loaded-clean": {
+          "n": 3,
+          "median_wall_ns": 3661900970,
+          "speed": 0.0013654110367708823,
+          "instructions_per_wall_second": 591726.8155943606
+        }
+      }
+    }
+  }
+}
