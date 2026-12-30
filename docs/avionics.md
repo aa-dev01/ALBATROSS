@@ -39,7 +39,7 @@ Press **Miss update**. The last complete word is still readable. At the boundary
 
 ## One-page interface proposal
 
-**Update.** Abdullah chose this [wiring direction](harness.md#agreed-wiring-direction), including the compass on shared I²C, separate shaft pulses and two independently driven ailerons. The table below describes the original conversion study. Device-specific details remain provisional.
+**Update.** Abdullah chose this [wiring direction](harness.md#agreed-wiring-direction), including the compass on shared I²C, separate shaft pulses and two independently driven ailerons. The [pressure bench](pressure.md) now connects both pressure instruments to the same simulated clock and data lines. The table below describes the original conversion study. Device-specific details remain provisional.
 
 Abdullah would own the programmable logic that reads devices, the ARM software and the flight decisions. ALBATROSS would own the simulated transducers, line behaviour, mechanics and private evidence. The proposal keeps the IMU on a dedicated path so a stuck pressure device can be investigated independently.
 

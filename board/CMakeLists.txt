@@ -120,3 +120,16 @@ if(BUILD_TESTING)
     set_tests_properties(board.i2c-${mode} PROPERTIES TIMEOUT 15)
   endforeach()
 endif()
+
+# Two independent world-side pressure devices on the stock I2C nets.
+add_library(tern-pressure MODULE pressure/plugin.cpp)
+target_include_directories(tern-pressure SYSTEM PRIVATE "${lab}/include")
+target_compile_options(tern-pressure PRIVATE -Wall -Wextra -Wpedantic -Werror -fvisibility=hidden)
+if(BUILD_TESTING AND ALBATROSS_WORLD)
+  add_executable(pressure-bench pressure/bench.cpp)
+  target_link_libraries(pressure-bench PRIVATE lab-clock-deps)
+  add_dependencies(pressure-bench tern-pressure)
+  add_test(NAME board.pressure COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/pressure_replay.py" "${CMAKE_BINARY_DIR}" "${out}")
+  set_tests_properties(board.pressure PROPERTIES TIMEOUT 240)
+endif()

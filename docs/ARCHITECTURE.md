@@ -38,6 +38,8 @@ The [streaming experiment](imu-stream.md) holds each new Tern measurement for on
 
 The [wiring study](harness.md) uses an offline five-channel pulse tape. The bench consumes the entire schedule before emitting any aircraft state. It preserves independent aileron travel and applies the differential component to the existing aerodynamic model. Only servo motion resolves the pulse time inside each 5 ms step. A separate [I²C probe](../board/i2c_timing.cpp) measures the lab's stock register device with fixed AXI requests. The two experiments share a viewer and run independently.
 
+The [pressure bench](pressure.md) loads two instances of the same world-side device plugin into the I²C engine. They have separate drivers, protocol state and conversions. Both subscribe to the same open-drain nets. A one-shot pitot timer can hold SCL beyond the controller timeout while the barometer continues to convert. The observer checks actual pin changes and AXI receive handshakes against a repeated open-loop flight. This is a fixed capture window with no guest.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

@@ -11,7 +11,7 @@ Abdullah owns the PL that reads the instruments and drives the outputs, and the 
 | Connection | Direction at the PL | Agreed use | Evidence today |
 |---|---|---|---|
 | Dedicated SPI and DRDY | SCLK, CS_n, MOSI out, MISO and DRDY in | One coherent six-axis IMU burst | [Live isolated SPI bench](imu-stream.md). Ready is a separate observed level. PL routing remains open. |
-| One shared I²C bus | Open-drain SCL and SDA | Pitot differential, static pressure, compass and battery voltage/current | Timed stock device below. One line held low can prevent all four reads. |
+| One shared I²C bus | Open-drain SCL and SDA | Pitot differential, static pressure, compass and battery voltage/current | Timed stock device below. The [pressure study](pressure.md) tests two simulated sensors sharing the lines. |
 | GNSS serial | Receive | Position and velocity | Quantized fixes before serialization. No live UART. |
 | Shaft pulse | Input | Rotation separate from battery data | Estimated edge times. No PL capture. |
 | Five independent pulse outputs | Output | Elevator, left and right ailerons, rudder and motor | Synthetic recorded pulses and rate-limited motion. No board-generated pulses. |
@@ -67,7 +67,7 @@ CSV rows record request and terminal poll times in picoseconds, command, status,
 
 - **GNSS.** First provisional fix at 320 ms. A candidate 24-byte message carrying 18 measurement bytes and six framing and status bytes takes another 2.083 ms at 115200 baud, 8N1. An incomplete frame must stay distinguishable from a complete fix. Datum, framing, validity, loss and restart need a receiver choice.
 - **Shaft.** Start at zero phase and 5,200 rpm. Average adjacent rpm values, accumulate turns and interpolate each integer crossing. One pulse per turn gives 987 estimated rises per ten-second flight. The omitted pulse case shifts corresponding edges by up to 496.455 µs. Rounding the synthetic times to nanoseconds does not establish physical precision. Electrical polarity, pulse count and stopped-shaft detection remain open.
-- **Air data and power.** Use the 400 kHz case as a starting point for the next experiment. Test the actual conversion latch, startup without data, NACK, a held line and recovery with a world-side device. Preserve the last settled boundary and any unfinished bus transaction on a halt. Never supply a synthetic board response.
+- **Air data and power.** The [400 kHz pressure study](pressure.md) covers the conversion latch, startup without data, NACK, a held line and recovery. The compass and battery monitor still need their own tests. Preserve the last settled boundary and any unfinished bus transaction on a halt. Never supply a synthetic board response.
 - **Outputs.** The airborne test bypasses startup. Motor arming, disconnection, reset, invalid widths and persistent signal loss require separate agreement before use in the aircraft interface. Surface hold after one missed frame is a test assumption. No feedback loop or flight verdict is present.
 
 ## Reproduce

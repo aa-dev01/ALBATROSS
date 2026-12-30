@@ -6,6 +6,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Watch a healthy barometer go silent
+
+Open [The borrowed clock](docs/evidence/pressure.html) locally at **read 7**. The pitot is holding their shared I²C clock low. Try **Silent pitot** at the same instant, then select **Hold 10.7 ms** and advance one read. The [pressure study](docs/pressure.md) follows the two simulated devices through the stock Virtual ZedBoard controller.
+
 ## Move one aileron pulse by a microsecond
 
 Open [One microsecond late](docs/evidence/harness.html) locally. Keep **+1 µs** selected and change **Start servo motion** to **At falling edge**. The gyro changes sign. Then try **Omit pulse**. The [wiring study](docs/harness.md) explains the timing effect. The **I²C timing** tab shows why the stock controller can time out on its first address.

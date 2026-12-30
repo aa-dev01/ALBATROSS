@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--one-microsecond-late). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--the-borrowed-clock). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -188,6 +188,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - **I²C timing** uses two fresh stock SystemC processes per case. The first attempt stopped at a device timer. The probe now resumes after draining due callbacks. The 100 kHz control with reset timeout shows four regular clock rises and a fifth on release. The byte count remains zero. At 400 kHz with reset timeout or 100 kHz with extended timeout, all 31 bytes complete. No Tern sensor was attached.
 - At `runs/harness.Cxlg9Wjm`, `diff -qr` matched the live and portable captures, including all eight pairs of flights and three bus traces. `./tools/cloud-test.sh` passed eight portable CTests, the archive, comparison and scorer checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 21/21. Chromium checked both tabs, the chart, step controls, both scheduling choices, four pulse cases and three bus modes at 320, 375 and 1,150 pixels.
 - Next prototype the world-side pressure device with shared-line failure and recovery controls. GNSS framing, shaft pulse details, motor arming and persistent loss remain open. No aircraft-side code, new RTL, Level 1 verdict, native display or audio run, or fresh full Level 0 pair.
+
+## Round 5 · The borrowed clock
+
+- Open [the pressure replay](evidence/pressure.html) at **read 7**. The barometer has a fresh conversion but the pitot holds their shared SCL low. Choose **Silent pitot** to see a valid reading at the same instant. With **Hold 10.7 ms**, select **Clock release** then step to read 8. The next fixed request succeeds without resetting the controller.
+- [Device contract, evidence and reproduction](pressure.md) cover two independent pressure plugins on the stock I²C engine. Startup, address NACK, a short hold and a long hold are exercised alongside reads spanning two real byte rollovers. The bus timeout applies to one command. It cannot release another participant’s driver. The fixed fixture observes recovery only after the offending device releases the line.
+- The eight CSVs in `runs/pressure.jGNmhv0n/live` matched the event records embedded in the final HTML byte for byte. That directory’s earlier viewer predates the clock release zoom. The live CTest repeated all eight processes with the final template. The portable checks sweep 56 publication positions and reject a mixed word even when pin data, AXI and host agree.
+- `./tools/cloud-test.sh` passed 10 portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed all 24 tests. Chromium checked all four modes and 12 selections at 320, 375 and 1,150 pixels, including command zoom and the release view.
+- Next add the compass and battery monitor to the shared bus. Keep the synthetic device addresses and status conventions open for review. The experiment uses a short recorded flight window and fixed host stimulus. No ARM guest, aircraft firmware, new RTL, flight verdict, native display or audio test, or fresh Level 0 pair.
 
 ## Next independent work
 

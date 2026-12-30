@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The borrowed clock · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#113442;--muted:#486471;--paper:#edf2ef;--sea:#83e5cf;--gold:#ffb586}
+body{max-width:970px;margin:auto;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:24px clamp(12px,4vw,36px)}
+header,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #becfcd;padding-bottom:14px}
+small,.mono,output{font:600 14px/1.45 ui-monospace,monospace}
+small{font-size:12px;letter-spacing:1.6px}
+h1{font-size:clamp(35px,6.3vw,60px);letter-spacing:-.05em;line-height:1.06;margin:25px 0 12px}
+h2{font-size:19px;margin:0;letter-spacing:-.03em}
+p,footer{margin:8px 0 16px;max-width:77ch;color:var(--muted)}
+button,select{cursor:pointer;background:white;border-radius:8px;border:1px solid #c1cfd1;min-height:42px;padding:8px 14px;color:inherit;font:600 14px system-ui}
+button:hover,select:hover{border-color:#168372}
+.controls button{flex:1}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+section{margin:14px 0;border-radius:16px;background:white;padding:clamp(14px,3vw,22px)}
+section p:last-child{margin-bottom:0}
+.scope{color:white;background:#0d303e}
+.scope p,.scope small{color:#c6d9db}
+.scope button,.scope select{color:white;background:#1f4652;border-color:#487078}
+.scope button[aria-pressed=true]{color:var(--ink);background:var(--sea)}
+a{color:inherit}
+output{color:var(--gold)}
+canvas{display:block;width:100%;height:164px;margin-top:8px}
+#caption,footer{font-size:14px}
+#points{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:14px 0}
+#points button{padding:9px 0;min-width:0;background:#e9f4f1;border-color:transparent}
+#points button.bad{background:#ffeadc;color:#8f370a}
+#points button[aria-pressed=true]{outline:2px solid #0a6a67;color:var(--ink);outline-offset:1px}
+#points span{font:600 12px monospace;display:block;margin-top:3px}
+#points button[aria-pressed=true].bad{outline-color:#a34500}
+#value{font-size:clamp(20px,3vw,26px);font-weight:680;letter-spacing:-.03em}
+#bytes{color:#0a6968}
+#summary{padding-top:12px;border-top:1px solid #d5dfdd}
+#events{overflow:auto}
+table{width:100%;border-collapse:collapse;font:13px/1.4 ui-monospace,monospace;white-space:nowrap}
+td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid #dfe7e7}
+td:last-child,th:last-child{text-align:right}
+details{margin-top:16px}summary{cursor:pointer;font-weight:650}
+@media(max-width:620px){
+ body{font-size:15px}#points{grid-template-columns:repeat(6,1fr);gap:8px}
+ .controls button{flex-basis:42%}button,select{padding:8px 10px}
+ .scope .line:first-child{align-items:flex-start;flex-direction:column}
+ .scope select{max-width:100%}#time{font-size:13px}.mono{font-size:13px}
+}
+</style>
+<header><small>ALBATROSS &nbsp;/&nbsp; TERN A1</small><small>05 &nbsp; AIR DATA</small></header>
+<main>
+<h1>The borrowed clock</h1>
+<p>The barometer has a fresh pressure reading. The pitot is holding their shared clock low. Try <b>Silent pitot</b> at the same instant, then compare what reaches the controller.</p>
+<div class="controls" id="modes" aria-label="Pitot fault">
+<button data-key="clean">Healthy</button><button data-key="silent">Silent pitot</button>
+<button data-key="stretch">Hold 15 µs</button><button data-key="held">Hold 10.7 ms</button>
+</div>
+<section>
+<div class="line"><h2>12 scheduled reads</h2><small>P · PITOT &nbsp; B · BAROMETER</small></div>
+<div id="points"></div>
+<div class="line"><button id="prev" aria-label="Previous read">←</button><span id="time" class="mono"></span><button id="next" aria-label="Next read">→</button></div>
+</section>
+<section class="scope">
+<div class="line"><h2 id="name"></h2><output id="result"></output></div>
+<canvas id="wave" aria-label="Resolved I²C clock and data levels during the selected request"></canvas>
+<div class="line"><select id="zoom" aria-label="Trace window"></select><small id="span"></small></div>
+<p id="caption"></p>
+</section>
+<section aria-live="polite">
+<div class="line"><span id="value"></span><span id="bytes" class="mono"></span></div>
+<p id="why"></p><p id="summary"></p>
+<details><summary>Inspect controller commands</summary>
+<div id="events"><table><thead><tr><th>Command</th><th>Elapsed µs</th><th>Status</th><th>RX</th></tr></thead><tbody id="ops"></tbody></table></div>
+</details>
+</section>
+<footer>Recorded SystemC runs · 400 kHz I²C · 100 MHz fabric. Two simulated sensors on the stock Virtual ZedBoard controller. Pressure codes come from a fixed Tern roll flight. The host schedules every request. No ARM guest or flight controller ran.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const hex=n=>n.toString(16).padStart(2,'0').toUpperCase();
+const us=ns=>(ns/1000).toFixed(2);
+const flight=ns=>(1.998+ns/1e9).toFixed(6);
+const label=['','START','STOP','Write','Read + ACK','Read + NACK'];
+let mode='held',index=6,windows=[];
+function plot(){
+ const canvas=$('wave'),width=canvas.clientWidth,height=canvas.clientHeight,d=devicePixelRatio;
+ canvas.width=width*d;canvas.height=height*d;
+ const c=canvas.getContext('2d');c.scale(d,d);
+ const [a,b,release]=windows[+$('zoom').value],x=t=>51+(width-60)*(t-a)/(b-a);
+ const events=data[mode].events;
+ $('span').textContent=us(b-a)+' µs window';
+ const blocked=mode==='held'&&(index===5||index===6);
+ $('caption').textContent=release?'At 2.01060513 s the pitot releases SCL. Read 7 has already timed out. The bus stays idle until read 8.':'Time in µs from the start of the selected window. '+(blocked?'SCL stays low. The controller cannot put START on the bus.':'SCL is the clock. SDA carries data and acknowledgements.');
+ c.font='12px monospace';
+ for(let i=0;i<5;i++){
+  const t=a+(b-a)*i/4;
+  c.fillStyle='#365460';c.fillRect(x(t),17,1,118);
+  if(i%2===0){c.fillStyle='#c8dfe3';c.textAlign=i===0?'left':i===4?'right':'center';c.fillText(us(t-a),x(t),154)}
+ }
+ c.textAlign='left';
+ for(const [mask,line,title,tint] of [[2,26,'SCL','#83e5cf'],[1,91,'SDA','#ffb586']]){
+  const y=v=>line+(v&mask?0:34);
+  let state=3;
+  c.strokeStyle=tint;c.fillStyle=tint;c.lineWidth=(width<500&&b-a>100000) ? 0.75 : 1.6;c.fillText(title,1,line+21);
+  c.fillText('1',34,line+4);c.fillText('0',34,line+38);
+  for(const [t,k,v] of events)if(k==='wire'&&t<a)state=v;
+  c.beginPath();c.moveTo(x(a),y(state));
+  for(const [t,k,v] of events)if(k==='wire'&&t>=a&&t<=b){
+   c.lineTo(x(t),y(state));c.lineTo(x(t),y(v));state=v;
+  }
+  c.lineTo(x(b),y(state));c.stroke();
+ }
+ for(const [t,k] of events)if((k==='pitot'||k==='static')&&t>=a&&t<=b){
+  c.fillStyle='#fff';c.fillRect(x(t),16,1.5,118);c.textAlign=x(t)>width/2?'right':'left';c.fillText('Update',x(t),12);
+ }
+}
+function select(n){
+ index=n;
+ const run=data[mode],r=run.reads[index],pitot=r.address===40;
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.key===mode));
+ $('points').replaceChildren(...run.reads.map((v,i)=>{
+  const button=document.createElement('button');
+  button.innerHTML=(i+1)+'<span>'+(v.address===40?'P':'B')+' '+(v.error?'×':v.rx[0][1]?'✓':'–')+'</span>';
+  button.className=v.error?'bad':'';button.setAttribute('aria-pressed',String(i===index));
+  button.title=flight(v.start)+' s · '+(v.error===3?'Timeout':v.error?'NACK':v.rx[0][1]?'Valid':'Startup');
+  button.onclick=()=>select(i);return button;
+ }));
+ $('prev').disabled=index===0;$('next').disabled=index===11;
+ $('time').textContent='Read '+(n+1)+' · '+flight(r.start)+' s';
+ $('name').textContent=(pitot?'Pitot':'Barometer')+' · 0x'+hex(r.address);
+ $('result').textContent=(r.error===3?'Timeout':r.error?'Address NACK':'Complete')+' · '+us(r.end-r.start)+' µs';
+ const ev=run.events.filter(([t])=>t>=r.start&&t<=r.end);
+ const commands=[];
+ for(const [t,k,v] of ev){
+  if(k==='op')commands.push({t,op:v});
+  if(k==='status')Object.assign(commands.at(-1),{status:v,stop:t});
+  if(k==='axi')commands.at(-1).rx=v;
+ }
+ $('ops').innerHTML=commands.map(o=>'<tr><td>'+label[o.op]+'</td><td>'+us(o.stop-o.t)+'</td><td>0x'+hex(o.status)+'</td><td>'+(o.rx===undefined?'–':hex(o.rx))+'</td></tr>').join('');
+ windows=[[r.start,r.end],...commands.map(o=>[o.t,o.stop])];
+ const options=['Entire request',...commands.map((o,i)=>(i+1)+' · '+label[o.op])];
+ if(mode==='held'&&index===6){
+  const release=run.events.find(([t,k,v])=>t>r.end&&k==='wire'&&v===3)[0];
+  windows.push([release-50000,release+50000,true]);options.push('Clock release');
+ }
+ $('zoom').replaceChildren(...options.map((s,i)=>new Option(s,i)));
+ const bytes=r.rx.map(x=>x[1]);
+ $('bytes').textContent=r.error?'No RX bytes':bytes.map(hex).join(' ');
+ $('value').textContent=r.error?'No reading':!bytes[0]?'No conversion yet':(bytes.slice(1).reduce((a,v)=>a*256+v,0)/4).toFixed(2)+' Pa';
+ let why='The first byte marks the reading valid. The remaining bytes give pressure in quarter-pascal counts.';
+ if(!r.error&&!bytes[0])why='The device answers at startup. Its validity bit is clear. The zeros carry no pressure measurement.';
+ if(index===4)why=r.error===1?'The pitot does not acknowledge its address. Both lines are free for read 6.':r.error===3?'The pitot acknowledges its address and holds SCL low. The pointer write times out. The controller lets go, but the sensor still holds the clock.':'The new pitot value 04 02 becomes available at 2.000 s. The latched burst finishes with 03 FF, the previous complete sample.'+(mode==='stretch'?' The short hold adds 13.62 µs.':'');
+ if(index===5||index===6)why=r.error?'The barometer is healthy. '+(index===6?'Its new sample became available 100 µs ago. Select Clock release to see when SCL rises. ':'')+'The clock is still low, so the address never leaves the controller.':'The barometer receives a complete request and returns its '+(index===6?'new':'previous')+' sample.';
+ if(index===7)why=mode==='held'?'The pitot released SCL at 2.01060513 s. This separately scheduled read succeeds without a controller reset. The failed requests remain unanswered.':'The barometer returns the conversion published at 2.010 s.';
+ if(index===10)why='Static pressure changes from 05 EE FE to 05 EF 00 at 2.030 s. The low byte FE reaches AXI 21.72 µs after the update. The burst still holds the earlier conversion.';
+ if(index===11)why='The next request returns the complete new conversion, including the changed middle and low bytes.';
+ $('why').textContent=why;
+ const errors=run.reads.flatMap((r,i)=>r.error?[i+1]:[]);
+ $('summary').textContent=(errors.length?'Failed reads · '+errors.join(', '):'All requests completed')+'  ·  '+run.reads.at(-1).count+' completed bus bytes including addresses and pointers.';
+ plot();
+}
+for(const button of $('modes').children)button.onclick=()=>{mode=button.dataset.key;select(index)};
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+$('zoom').onchange=plot;window.onresize=plot;select(index);
+</script>
+</html>
