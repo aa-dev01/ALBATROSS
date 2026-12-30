@@ -1,0 +1,83 @@
+# Tern A1 · First Breath design review
+
+![Tern A1 with an offset pitot, high wing, tail boom and fixed tricycle gear](evidence/Tern-A1.jpg)
+
+**Cut the power. Watch the propeller.** Open [the flight study](evidence/tern.html) locally with both JPEGs beside it. Choose **Motor cut** and **0 W · 1.24 s**. At tick 248 the shaft input has reached zero. The propeller still turns at **5,196 rpm** and the model reports **6.16 N** of forward thrust. The rotating assembly stores energy. By ten seconds the airflow keeps the prop turning at 2,066 rpm, with thrust close to zero.
+
+This is an original electric UAV concept for ALBATROSS. It runs in a separate JSBSim bench. The existing deck and recordings still fly the Cub. No board, automatic trim or feedback controller participates.
+
+## What we drew
+
+I chose a high wing and a conventional tail so the pitch, roll and yaw experiments each have a visible mechanical counterpart. The pod leaves space for a movable pack close to the wing. A narrow boom carries the tail. The pitot projects ahead of the left wing, outside the propeller disc. Its local flow still needs checking.
+
+| Design estimate | Value |
+|---|---|
+| Length and pod diameter | 1.56 m and 0.18 m |
+| Wing | 2.40 m span, 0.34 m root and 0.20 m tip, 3° dihedral and 2° incidence |
+| Planform | 0.648 m², aspect ratio 8.89, mean aerodynamic chord 0.276 m |
+| Horizontal tail and fin | 0.144 and 0.0672 m², quarter-chord arms 0.81 and 0.80 m |
+| Mass and wing loading | 4.80 kg and 7.41 kg/m² |
+| Centre of gravity | 0.531 m aft of the spinner tip, 0.011 m above its axis, 21.8% of mean aerodynamic chord |
+| Roll, pitch and yaw inertia | 0.654, 0.484 and 1.060 kg m². Product of inertia Ixz = 0.0406 kg m² |
+| Power | 900 W electric model, two-blade 18 × 8 inch propeller, 6S 8 Ah pack at 22.2 V nominal |
+
+![Tern A1 from above, nose pointing up](evidence/Tern-plan.jpg)
+
+[Design inputs](../dynamics/tern/design.json) drive the [geometry calculations](../dynamics/tern/geometry.py) and [Blender scene](../dynamics/tern/studio.py). Each mass row gives a part, mass in kg, centre aft and up in metres, then length, width and height in metres. Nine laterally centred uniform boxes and the parallel-axis theorem give the inertia estimate. The static mesh illustrates the layout. It supplies no aerodynamic data. The 320 g avionics allowance still needs a packaging and power budget.
+
+## Five ten-second experiments
+
+Start pointed west over Tempelhof, 300 m above flat ground, 18 m/s true airspeed, 2° angle of attack, 5,200 rpm and 30% throttle. No wind. Each run integrates 2,000 steps of 5 ms. The viewer takes every eighth sample. CSV files retain every tick.
+
+- **Neutral** keeps all surfaces centred. At ten seconds height is 300.31 m, bank is 13.79° left and heading is about 239°. Looking at height alone would miss a turn of more than 30°.
+- **Motor cut** follows the same first second and then ramps to zero over 48 ticks. At ten seconds the aircraft is at 269.25 m, about 31 m below the powered case.
+- **Pitch**, **Roll** and **Yaw** each request 12% of one axis for 0.20 s after the first second, then release it. Positive means nose up, right wing down and nose right respectively. Compare each body rate with neutral at tick 240. The bench limits travel to 3 normalized units/s in pitch and roll, 2.5 in yaw. Full travel corresponds to 20° elevator, opposing 18° ailerons and 25° rudder.
+
+These are untrimmed model responses. They establish repeatability and control direction. They tell us little about straight-and-level performance in a real airframe.
+
+## Where the estimates can fail
+
+The [generator](../dynamics/tern/generate.py) builds a temporary copy of the pinned JSBSim 1.3.3 AeromatiC++ utility. Its full-size defaults produced a 1.37 m fuselage diameter and non-finite drag for this small aircraft. The temporary copy uses the pod diameter, 12% wing thickness ratio and tail geometry from the design. Only the six aerodynamic axes survive. The [model](../dynamics/tern/Tern.xml) uses our mass distribution, propeller station and passive surface gains.
+
+The 36 km/h stall-speed input is an assumption. The drag estimate includes a 0.0258 baseline, 0.004 fixed gear increment and 0.0377 induced factor. Check low-Reynolds-number lift, drag and pitching moments against airfoil data and test the complete aircraft across speed and centre-of-gravity changes before interpreting stability. Ground reactions, landing loads and structural limits are absent.
+
+The pinned JSBSim file `engine/APC_18x8E.xml` supplies advance-ratio tables and rpm corrections. Verify with thrust, torque, rpm and current measurements across airspeed. Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant 12 W. This ignores voltage sag, temperature and reserves. The brief runs do not establish endurance or physical flight safety.
+
+## Proposed board boundary for discussion
+
+These are candidates for review with Abdullah. No bus, device, timing, wire representation or startup behaviour has been selected. The 200 Hz world clock is independent of sensor conversions.
+
+| Candidate | Physical quantity | Question to settle |
+|---|---|---|
+| IMU near the centre of gravity | Body rates in rad/s and specific force in m/s², forward/right/down | 200 Hz sample or internal oversampling, sensor alignment, clipping and data-ready timing |
+| Pitot and static pressure | Differential and absolute pressure in Pa | 50 Hz conversion, pneumatic lag, negative pressure range and blockage |
+| GNSS | Geodetic latitude and longitude, height in m and north/east/down velocity in m/s | 5 Hz fixes, datum, startup delay and loss of fix |
+| Optional magnetometer | Body field in µT | 25 Hz sampling and motor interference |
+| Power and propeller | Pack V, A and shaft rpm | 20 Hz readings, calibration, saturation and loss of pulses |
+| Elevator, two ailerons and rudder | Command to physical angle | Independent channels or paired ailerons, travel, update rate and response to missing commands |
+| Speed controller | Command to motor power | Arming, ramp, disconnection and restart behaviour |
+
+The world would model the transducers, mechanics and faults. Abdullah owns flight C and VHDL. Only agreed device observations may cross to the board. Exact attitude, simulation time history, failure labels and packet provenance stay in the observer. The replay should distinguish an old sample, a conversion still in progress and a stopped board without fabricating a reply.
+
+Review ranges, resolution, quantization, latency, boot state, invalid data and failure handling per device. Then agree on ownership, buses, clock boundaries and tests. A useful first test holds a conversion over a world boundary and observes which value a read returns. Level 1 numerical criteria need separate approval before implementing any verdict.
+
+## Reproduce from the repository root
+
+After [portable setup](CLOUD.md), use fresh destinations. The report generator compares two fresh processes per scenario before writing its viewer.
+
+```bash
+mkdir -p runs
+out=$(mktemp -d runs/tern.XXXXXXXX)
+python3 dynamics/tern/geometry.py
+ctest --test-dir build/cloud -R '^dynamics\.tern$' --no-tests=error --output-on-failure
+python3 tools/tern.py --build build/cloud --output "$out/report"
+python3 dynamics/tern/generate.py build/cloud/_deps/jsbsim-src "$out/Tern.xml"
+cmp dynamics/tern/Tern.xml "$out/Tern.xml"
+```
+
+Open `$out/report/tern.html` locally. For the optional editable scene, GLB and both renders, use Blender 4.3 with the same fresh parent directory.
+
+```bash
+blender -b --factory-startup -t 4 --python-exit-code 1 \
+  -P dynamics/tern/studio.py -- "$out/studio"
+```

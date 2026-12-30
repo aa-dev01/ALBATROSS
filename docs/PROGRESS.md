@@ -1,10 +1,10 @@
 # ALBATROSS handoff · 29 December 2026
 
-**Round 4 complete.** See the [latest checkpoint](#round-4--inside-the-hold). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--tern-a1). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
-- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Keep the aircraft interface open until his sketch arrives.
+- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Keep the aircraft interface open until Abdullah reviews the design.
 - Maximum **one** subagent. The recovery work was completed in the main session. No background report is pending.
 - Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. No later level gate has agreed criteria. Propose its numbers and obtain agreement before implementing it.
 - The old polling cutoff and unpaced transport experiment are historical. The current [protocol](level0.md) and [scorer](../tools/level0.py) supersede them. Preserve old evidence.
@@ -142,11 +142,19 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The profile targets are optional. A GCC 14 diagnostic in the external FIFO code is retained as a warning on the generated profile source only. The normal drivers keep fatal warnings. No upstream change, guest change, new level verdict or native display test.
 - The owner requested a GitHub backup after each finished round. Save source and curated evidence to the private ALBATROSS work branch, verify the remote hash and leave main, raw run directories and the sibling lab untouched.
 
+## Round 5 · Tern A1
+
+- Abdullah asked us to design the UAV. The [Tern A1 study](tern.md) includes the design rationale, estimates, temporary AeromatiC++ changes and reproduction commands. The existing native deck and tapes retain the Cub. No new aircraft software, RTL, bus, sensor mapping or flight verdict.
+- [Open the report](evidence/tern.html) locally. Select **0 W · 1.24 s** to inspect the spinning propeller at tick 248. Counting ramp ticks eliminated a tiny positive power residual from repeated subtraction. The untrimmed neutral case finishes near its initial height while turning more than 30° left.
+- `./tools/cloud-test.sh` passed three portable CTests, the archive, comparison and scoring checks, four exact replay pairs and all five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 11/11 including live clock tests, also after workspace restart. No native SDL, audio or new full Level 0 campaign.
+- All five fresh process pairs and complete reports agreed byte for byte between both builds in `runs/tern-review.ypMNdorg`. Regenerating the XML matched the tracked model in `runs/tern-check.je49iESx`. Blender 4.3.2 exported the scene and GLB in `runs/tern-study.TwUw5nPL/release`. Reimport gave 220 meshes and 1.56 m length. Chromium exercised both views, all four comparisons, eight quantities and time controls at 375 and 1,150 pixels.
+- Review the [proposed boundary](tern.md#proposed-board-boundary-for-discussion) with Abdullah. Keep the cockpit, observer and aircraft separated. Ground handling and measured aerodynamic and propulsion data are still missing.
+
 ## Next independent work
 
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
-- Establish a world-side airframe evidence sheet and measured propeller and electrical data requirements. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
+- Check the Tern model against independent airfoil, propeller and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. A recorded event should eventually select a particular sensor sample and its observed AXI response. Maintain a strict separation between private truth and the board-facing process.
-- When the sketch arrives, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries before selecting buses. Then propose the Level 1 acceptance criteria.
+- Using the proposed airframe, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries before selecting buses. Then propose the Level 1 acceptance criteria.
 
 Generated output directories are ignored by Git. Only the private ALBATROSS work branch is authorized for these backups.

@@ -42,7 +42,9 @@ struct Truth {
 // One owner on the world thread. Reconstruct for reset rather than reusing JSBSim state.
 class Dynamics {
 public:
+    enum class Model { pistonCub, electricCub, tern };
     explicit Dynamics(double dt_s, bool electric = false);
+    Dynamics(double dt_s, Model model);
     double rpm() const;
     double thrustN() const;
     double motorWatts() const;

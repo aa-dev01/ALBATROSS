@@ -32,7 +32,12 @@ struct Dynamics::Impl {
     JSBSim::FGFDMExec fdm;
 };
 
-Dynamics::Dynamics(double dt_s, bool electric) {
+Dynamics::Dynamics(double dt_s, bool electric)
+    : Dynamics(dt_s, electric ? Model::electricCub : Model::pistonCub) {}
+
+Dynamics::Dynamics(double dt_s, Model model) {
+    const bool tern = model == Model::tern;
+    const bool electric = model != Model::pistonCub;
     if (!std::isfinite(dt_s) || dt_s <= 0.0) {
         throw std::invalid_argument("Expected a finite positive JSBSim integration step");
     }
@@ -51,8 +56,8 @@ Dynamics::Dynamics(double dt_s, bool electric) {
     fdm.SetEnginePath(SGPath("engine"));
     fdm.SetSystemsPath(SGPath("systems"));
     fdm.Setdt(dt_s);
-    if (!fdm.LoadModel(electric ? "ElectricCub" : "J3Cub")) {
-        throw std::runtime_error("Failed to load JSBSim J3Cub from " ALBATROSS_FDM_ROOT);
+    if (!fdm.LoadModel(tern ? "Tern" : electric ? "ElectricCub" : "J3Cub")) {
+        throw std::runtime_error("Failed to load JSBSim model from " ALBATROSS_FDM_ROOT);
     }
     fdm.DisableInput();
     fdm.DisableOutput();
@@ -65,7 +70,7 @@ Dynamics::Dynamics(double dt_s, bool electric) {
     ic->SetTerrainElevationFtIC(50.0 / m_per_ft);
     ic->SetAltitudeAGLFtIC(300.0 / m_per_ft);
     ic->SetPsiDegIC(270.0);
-    ic->SetVtrueFpsIC(36.0 / m_per_ft);
+    ic->SetVtrueFpsIC((tern ? 18.0 : 36.0) / m_per_ft);
     ic->SetAlphaDegIC(2.0);
     if (!fdm.RunIC()) {
         throw std::runtime_error("JSBSim failed to initialize the airborne scenario");
@@ -74,9 +79,9 @@ Dynamics::Dynamics(double dt_s, bool electric) {
         auto motor = fdm.GetPropulsion()->GetEngine(0);
         if (motor->GetType() != JSBSim::FGEngine::etElectric)
             throw std::runtime_error("Expected JSBSim electric engine");
-        motor->GetThruster()->SetRPM(2100);
+        motor->GetThruster()->SetRPM(tern ? 5200 : 2100);
     } else fdm.GetPropulsion()->SetEngineRunning(0);
-    fdm.GetFCS()->SetThrottleCmd(0, spawn_throttle);
+    fdm.GetFCS()->SetThrottleCmd(0, tern ? 0.3 : spawn_throttle);
 }
 
 Dynamics::~Dynamics() = default;

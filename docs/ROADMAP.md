@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 4, Break the Clock, is complete.** The [first divergence inspector](clock.md#compare-saved-captures) is available. First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build. The aircraft sketch remains open and does not block this work.
+**Round 5 is in design review.** Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -42,16 +42,16 @@ The pinned lab and private QEMU builds ran without root. Both [CPU fixtures](cpu
 
 Open [the scope](evidence/poll-scope.html) and move from 10 ms to 10 ms + 10 ns. The recorded world advances while the FPGA owes one read. The viewer separates host pace from playback rate. Active polling is still far from real time. Preserve these references for further host experiments. No widened active timer or new flight-level verdict was introduced.
 
-Other useful work while waiting for the aircraft sketch includes documenting airframe mass, inertia and propeller evidence, validating the wing approximation and quantifying terrain registration. Keep these separate from an active timing comparison.
+Independent work includes checking the wing approximation and quantifying terrain registration. Keep these separate from an active timing comparison.
 
 ## Round 5 · First Breath
 
-Bring Abdullah's sketch to a design review. For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on buses and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
+Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. Review it with Abdullah. For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on buses and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
 
 | Flight level | Mission | State |
 |---|---|---|
 | 0 · The Truth Test | Two identical, ordered diagnostic echo runs, one loaded | Passed for the authorized echo only |
-| 1 · First Breath | Straight and level flight | Awaiting the aircraft design and agreed criteria |
+| 1 · First Breath | Straight and level flight | Tern A1 proposed. Interface and criteria pending review |
 | 2 · Stubborn | Hold height and direction in wind | Future |
 | 3 · Homecoming | Fly a route over Berlin and return | Future |
 | 4 · Touchdown | Take off and land autonomously | Future. Ground contact and landing physics remain open |

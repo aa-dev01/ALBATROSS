@@ -1,6 +1,12 @@
 # ALBATROSS
 
-**Iron Bird · Find the lie in a fresh sensor packet**
+**[Tern A1 · Round 5 design study](docs/tern.md)**
+
+![Tern A1 high-wing electric UAV](docs/evidence/Tern-A1.jpg)
+
+Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
+
+## Fly the Cub
 
 Berlin Tempelhof, 300 m above the field. The engine is running. You have the controls.
 
