@@ -71,6 +71,8 @@ foreach(key nominal_v capacity_ah efficiency hotel_w)
 endforeach()
 if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)
+  add_test(NAME dynamics.avionics COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/avionics.py" "$<TARGET_FILE:tern-bench>")
   add_test(NAME dynamics.tern COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/tern.py" "$<TARGET_FILE:tern-bench>"
     "${jsbsim_SOURCE_DIR}/engine/${propeller}.xml")

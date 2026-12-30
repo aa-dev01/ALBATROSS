@@ -53,7 +53,7 @@ Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant
 
 ## Proposed board boundary for discussion
 
-These are candidates for review with Abdullah. No bus, device, timing, wire representation or startup behaviour has been selected. The 200 Hz world clock is independent of sensor conversions.
+Try the [six-instrument prototype and wiring proposal](avionics.md). These are candidates for review with Abdullah. No bus, device, timing, wire representation or startup behaviour has been selected. The 200 Hz world clock is independent of sensor conversions.
 
 | Candidate | Physical quantity | Question to settle |
 |---|---|---|

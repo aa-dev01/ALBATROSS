@@ -6,6 +6,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Catch a split gyro reading
+
+Open [the offline avionics replay](docs/evidence/avionics.html) locally and press **Hold both bytes**. The roll rate changes without another flight. Switch to **25 MHz · lab trace** to reuse the byte timing captured during a stock Virtual ZedBoard boot. The [wiring proposal and experiment](docs/avionics.md) explain what is simulated and what the lab actually measured.
+
 ## Fly the Cub
 
 Berlin Tempelhof, 300 m above the field. The engine is running. You have the controls.

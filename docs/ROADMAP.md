@@ -46,7 +46,7 @@ Independent work includes checking the wing approximation and quantifying terrai
 
 ## Round 5 · First Breath
 
-Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. Review it with Abdullah. For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on buses and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
+Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. The [avionics experiment and proposed connections](avionics.md) are ready for review with Abdullah. Start with the IMU conversion that lands between two bytes. For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on buses and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
 
 | Flight level | Mission | State |
 |---|---|---|

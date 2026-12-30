@@ -28,6 +28,10 @@ separate clock study
 
 The desktop never boots QEMU. The timing study uses existing guest diagnostics and open-loop pilot inputs. The echo transports a number. The future aircraft connection must deliver only simulated observations to Abdullah's aircraft and take commanded outputs back. No controller or packet layout has been selected.
 
+### Tern A1 design bench
+
+The separate [Tern bench](../dynamics/tern/bench.cpp) advances JSBSim with fixed pilot inputs. Its optional `--sources` CSV is observer-private. The [instrument study](avionics.md) schedules conversions from those rows, then compares two byte-selection policies. A saved SPI prefix supplies timing for a second offline sweep. There is no live path from these rows to the board. The native Cub and its tape format are unchanged.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

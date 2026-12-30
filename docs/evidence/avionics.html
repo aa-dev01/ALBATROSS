@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern A1 · The split reading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f3ef;color:#142d39;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,100%);margin:auto;padding:28px 22px}
+header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bec9c9;padding-bottom:16px;letter-spacing:.13em;font:600 12px monospace}
+header b{color:#a4401a}h1{font-size:clamp(34px,6vw,55px);letter-spacing:-.05em;line-height:1.04;margin:26px 0 10px}
+h2{font-size:18px;margin:0}p{margin:0;color:#455f66}section{border-radius:11px;padding:22px;margin-top:18px;background:white}
+.scope{background:#102c39;color:#eef6fa}
+button,select{font:600 14px system-ui;color:#18323c;background:#fff;border:1px solid #b2c2c7;border-radius:6px;padding:9px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#e26630}button[aria-pressed=true]{background:#e2f5ee;color:#16554e;border-color:#00ab83}
+button:disabled{opacity:.5;cursor:default}
+.scope button{background:#254552;border:1px solid #52717c;color:#fff}
+.scope button:hover{border-color:#8ae5d8}
+.actions{justify-content:flex-start;gap:7px}
+#offset{color:#8ae5d8;font:600 17px monospace}
+svg{display:block;width:100%;height:152px}
+input{width:100%;margin:0 0 12px;accent-color:#81e7d4;cursor:ew-resize}
+.cols{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;margin:16px 0}
+.card{background:#f0f3f4;border-radius:8px;padding:14px}
+small,.card span{display:block;color:#536870;font-size:13px}
+.card strong{font:600 27px monospace;line-height:1.6;letter-spacing:.02em}
+#answer{background:#e2f5ee}#answer.mixed{background:#fff0df}
+.card .old{color:#135d8c}.card .new{color:#a4401a}
+#why{font-weight:550;color:#1b3d4a}
+#ages{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0;gap:5px}
+#ages button{text-align:left;padding:9px;font-size:13px}
+#ages b{display:block;font:600 16px monospace;margin:5px 0}
+#values{font:14px/1.8 monospace;display:flex;gap:4px 18px;flex-wrap:wrap}
+footer{font-size:12px;color:#52666e;padding:15px 0}
+@media(max-width:680px){
+main{padding:16px 12px}section{padding:14px}header{font-size:10px}
+.cols{grid-template-columns:1fr 1fr;gap:6px}.card{padding:10px}.card strong{font-size:22px}
+#answer{grid-column:span 2}#ages{grid-template-columns:repeat(3,1fr)}
+button,select{font-size:12px;padding:8px}#ages button{padding:6px;font-size:12px}
+h2{font-size:16px}.row{gap:7px}.actions{gap:5px}#offset{font-size:14px}
+}
+</style>
+<main>
+<header>ALBATROSS / TERN A1 <b>05 &nbsp; AVIONICS</b></header>
+<h1>The split reading</h1>
+<p>One roll manoeuvre. Two gyro samples. Can a single read return a value the gyro never produced?</p>
+<section class="scope">
+<div class="row"><h2>Read start relative to publication</h2><output id="offset"></output></div>
+<svg id="timing" role="img" aria-label="Command and two data bytes relative to the gyro update"></svg>
+<input type="range" id="phase" min="0" max="6" value="3" aria-label="Read start, seven timing cases">
+<div class="row"><div class="actions"><button id="prev" aria-label="Previous timing case">←</button><button id="reset">Straddle update</button><button id="next" aria-label="Next timing case">→</button></div><select aria-label="Byte timing" id="clock"><option>1 MHz · contiguous</option><option>25 MHz · lab trace</option></select></div>
+<small id="source" style="color:#c6dbe2;margin-top:12px"></small>
+</section>
+<section>
+<div class="row"><h2>Roll rate</h2><div class="actions"><button id="hold" aria-pressed="false">Hold both bytes</button><button id="drop" aria-pressed="false">Miss update</button></div></div>
+<div class="cols">
+<div class="card"><small id="oldTick"></small><strong class="old" id="oldWord"></strong><span id="oldRate"></span></div>
+<div class="card"><small id="newTick"></small><strong class="new" id="newWord"></strong><span id="newRate"></span></div>
+<div id="answer" class="card"><small>Returned word</small><strong id="word"></strong><span id="rate"></span></div>
+</div>
+<p id="why" aria-live="polite"></p>
+</section>
+<section>
+<div class="row"><h2>Age of the latest sample</h2><small id="time"></small></div>
+<div id="ages"></div>
+<p id="details"></p>
+<div id="values"></div>
+</section>
+<footer>JSBSim roll recording · Synthetic timing and instruments · Observer only<br>
+Each byte takes its value at the start of its slot. A simultaneous publication happens first. The clock stops here for inspection. No live board transaction.</footer>
+</main>
+<script>
+const data={
+  "edge": 1035000000,
+  "step": 5000000,
+  "prior": {
+    "tick": 205,
+    "ready_ns": 1030000000,
+    "codes": [
+      -26,
+      -233,
+      -79,
+      260,
+      10,
+      -2220
+    ],
+    "clipped": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "rack": {
+    "IMU": {
+      "sample": {
+        "tick": 206,
+        "ready_ns": 1035000000,
+        "codes": [
+          4,
+          -232,
+          -79,
+          259,
+          9,
+          -2221
+        ],
+        "clipped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Roll",
+          "unit": "\u00b0/s",
+          "step": 0.015625,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Pitch",
+          "unit": "\u00b0/s",
+          "step": 0.015625,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Yaw",
+          "unit": "\u00b0/s",
+          "step": 0.015625,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Forward",
+          "unit": "m/s\u00b2",
+          "step": 0.00390625,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Right",
+          "unit": "m/s\u00b2",
+          "step": 0.00390625,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Down",
+          "unit": "m/s\u00b2",
+          "step": 0.00390625,
+          "bits": 16,
+          "signed": true
+        }
+      ],
+      "period": 1,
+      "delay": 1
+    },
+    "Pitot": {
+      "sample": {
+        "tick": 200,
+        "ready_ns": 1020000000,
+        "codes": [
+          878
+        ],
+        "clipped": [
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Differential",
+          "unit": "Pa",
+          "step": 0.25,
+          "bits": 16,
+          "signed": true
+        }
+      ],
+      "period": 4,
+      "delay": 4
+    },
+    "Barometer": {
+      "sample": {
+        "tick": 200,
+        "ready_ns": 1030000000,
+        "codes": [
+          388787
+        ],
+        "clipped": [
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Static",
+          "unit": "Pa",
+          "step": 0.25,
+          "bits": 20,
+          "signed": false
+        }
+      ],
+      "period": 4,
+      "delay": 6
+    },
+    "Compass": {
+      "sample": {
+        "tick": 200,
+        "ready_ns": 1010000000,
+        "codes": [
+          34,
+          1680,
+          4649
+        ],
+        "clipped": [
+          false,
+          false,
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Forward",
+          "unit": "\u00b5T",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Right",
+          "unit": "\u00b5T",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Down",
+          "unit": "\u00b5T",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        }
+      ],
+      "period": 8,
+      "delay": 2
+    },
+    "GNSS": {
+      "sample": {
+        "tick": 160,
+        "ready_ns": 920000000,
+        "codes": [
+          524729999,
+          134017832,
+          34972,
+          -4,
+          -1892,
+          90
+        ],
+        "clipped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Latitude",
+          "unit": "\u00b0",
+          "step": 1e-07,
+          "bits": 32,
+          "signed": true
+        },
+        {
+          "name": "Longitude",
+          "unit": "\u00b0",
+          "step": 1e-07,
+          "bits": 32,
+          "signed": true
+        },
+        {
+          "name": "Altitude ASL",
+          "unit": "m",
+          "step": 0.01,
+          "bits": 32,
+          "signed": true
+        },
+        {
+          "name": "North",
+          "unit": "m/s",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "East",
+          "unit": "m/s",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Down",
+          "unit": "m/s",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        }
+      ],
+      "period": 40,
+      "delay": 24
+    },
+    "Power": {
+      "sample": {
+        "tick": 200,
+        "ready_ns": 1010000000,
+        "codes": [
+          22200,
+          1485,
+          5504
+        ],
+        "clipped": [
+          false,
+          false,
+          false
+        ]
+      },
+      "fields": [
+        {
+          "name": "Voltage",
+          "unit": "V",
+          "step": 0.001,
+          "bits": 16,
+          "signed": false
+        },
+        {
+          "name": "Current",
+          "unit": "A",
+          "step": 0.01,
+          "bits": 16,
+          "signed": true
+        },
+        {
+          "name": "Shaft",
+          "unit": "rpm",
+          "step": 1,
+          "bits": 16,
+          "signed": false
+        }
+      ],
+      "period": 10,
+      "delay": 2
+    }
+  },
+  "profiles": [
+    {
+      "width": 8000,
+      "gap": 0,
+      "reads": [
+        {
+          "offset": -24000,
+          "live": [
+            205,
+            205,
+            -26
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -16010,
+          "live": [
+            205,
+            205,
+            -26
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -16000,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -12000,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -8010,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -8000,
+          "live": [
+            206,
+            206,
+            4
+          ],
+          "held": [
+            206,
+            206,
+            4
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": 0,
+          "live": [
+            206,
+            206,
+            4
+          ],
+          "held": [
+            206,
+            206,
+            4
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "gap": 100,
+      "reads": [
+        {
+          "offset": -1260,
+          "live": [
+            205,
+            205,
+            -26
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -850,
+          "live": [
+            205,
+            205,
+            -26
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -840,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -630,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -430,
+          "live": [
+            205,
+            206,
+            -252
+          ],
+          "held": [
+            205,
+            205,
+            -26
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": -420,
+          "live": [
+            206,
+            206,
+            4
+          ],
+          "held": [
+            206,
+            206,
+            4
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        },
+        {
+          "offset": 0,
+          "live": [
+            206,
+            206,
+            4
+          ],
+          "held": [
+            206,
+            206,
+            4
+          ],
+          "missed": [
+            205,
+            205,
+            -26
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": "8bf5b0f25a194159b0819a1ad9d3a347eedcff81ebef560eec6675f53f396410"
+};
+const $=id=>document.getElementById(id),phase=$('phase'),chart=$('timing');
+const old=data.prior,fresh=data.rack.IMU.sample,scale=data.rack.IMU.fields[0].step;
+let hold=false,drop=false,selected='IMU';
+const hex=v=>(v&65535).toString(16).padStart(4,'0').toUpperCase();
+const rate=v=>(v*scale).toFixed(5)+' °/s';
+const ns=v=>(v/1e9).toFixed(3)+' s';
+function scope(p,a,b,profile){
+ const dt=profile.width+profile.gap,unit=profile.gap?1:1000,labelUnit=profile.gap?" ns":" µs";
+ const w=chart.clientWidth, x=n=>8+(n+3*dt)*(w-16)/(6*dt),mid=x(0);
+ const colors=['#335667',a===old.tick?'#98ccef':'#ffb490',b===old.tick?'#98ccef':'#ffb490'];
+ const label=(u,v,s,c)=>'<text x="'+u+'" y="'+v+'" fill="'+c+'" font-size="12" font-family="monospace" text-anchor="middle">'+s+'</text>';
+ let svg='';
+ for(let i=-2;i<=2;i+=(w<360?2:1)){
+  const u=x(i*dt);
+  svg+='<path d="M'+u+' 29V122" stroke="#375766"/>'+label(u,140,i*dt/unit+labelUnit,'#c6dbe2');
+ }
+ const tags=w<300?['CMD','HI','LO']:['CMD','HIGH','LOW'];
+ for(let i=0;i<3;i++){
+  const u=x(p+i*dt),v=x(p+i*dt+profile.width);
+  svg+='<rect x="'+(u+1)+'" width="'+(v-u-2)+'" y="61" height="35" rx="4" fill="'+colors[i]+'"/>';
+  svg+=label((u+v)/2,83,tags[i],i?'#102c39':'white');
+  if(i)svg+=label((u+v)/2,114,'#'+(i===1?a:b),colors[i]);
+ }
+ svg+='<path d="M'+mid+' 24V121" stroke="#8ae5d8" stroke-dasharray="3 4"/>';
+ svg+=label(mid,17,drop?'Update missed':'Sample #'+fresh.tick+' ready','#8ae5d8');
+ chart.innerHTML=svg;
+}
+function rack(){
+ $('time').textContent='At '+ns(data.edge)+' · acquisition age';
+ for(const [name,d] of Object.entries(data.rack)){
+  const s=name==='IMU'&&drop?old:d.sample;
+  const btn=$('dev'+name);
+  btn.setAttribute('aria-pressed',String(selected===name));
+  btn.innerHTML=name+'<b>'+((data.edge-s.tick*data.step)/1e6)+' ms</b>';
+  if(selected!==name)continue;
+  $('details').textContent='Sample #'+s.tick+' acquired at '+ns(s.tick*data.step)+', ready at '+ns(s.ready_ns)+'.';
+  $('values').replaceChildren(...d.fields.map((f,i)=>{
+   const el=document.createElement('span');
+   el.textContent=f.name+' '+Number((s.codes[i]*f.step).toFixed(8))+' '+f.unit+(s.clipped[i]?' (clipped)':'');
+   return el;
+  }));
+ }
+}
+function draw(){
+ const profile=data.profiles[$('clock').selectedIndex];
+ $('source').textContent=profile.gap?'Stock SPI timing · 320 ns per byte, 100 ns gap. Only the timing is reused.':'Test timing · 8 µs per byte, no gaps.';
+ const r=profile.reads[+phase.value], [a,b,v]=drop?r.missed:hold?r.held:r.live;
+ $('prev').disabled=+phase.value===0;$('next').disabled=+phase.value===profile.reads.length-1;
+ $('offset').textContent=profile.gap?r.offset+' ns':(r.offset/1000).toFixed(2)+' µs';
+ phase.setAttribute('aria-valuetext',$('offset').textContent);
+ $('hold').setAttribute('aria-pressed',String(hold));$('drop').setAttribute('aria-pressed',String(drop));
+ $('oldTick').textContent='Sample #'+old.tick;$('newTick').textContent=drop?'Suppressed':'Sample #'+fresh.tick;
+ $('oldWord').textContent=hex(old.codes[0]);$('newWord').textContent=hex(fresh.codes[0]);
+ $('oldRate').textContent=rate(old.codes[0]);$('newRate').textContent=rate(fresh.codes[0]);
+ const byte=(s,t)=>'<span style="display:inline;font:inherit" class="'+(t===old.tick?'old':'new')+'">'+s+'</span>';
+ $('word').innerHTML=byte(hex(v).slice(0,2),a)+byte(hex(v).slice(2),b);
+ $('rate').textContent=rate(v);$('answer').classList.toggle('mixed',a!==b);
+ $('why').textContent=drop?'The conversion is missing. Both bytes still agree, but the last sample is older.':
+ a!==b?'The high byte comes from #'+a+' and the low byte from #'+b+'. Neither sample contained this rate.':
+ 'Both bytes come from #'+a+'. '+(hold?'The first data byte selects the sample for the whole word.':'The register stayed unchanged between byte selections.');
+ scope(r.offset,a,b,profile);rack();
+}
+for(const name of Object.keys(data.rack)){
+ const btn=document.createElement('button');btn.id='dev'+name;
+ btn.onclick=()=>{selected=name;rack()};$('ages').append(btn);
+}
+$('clock').onchange=phase.oninput=draw;
+$('prev').onclick=()=>{phase.stepDown();draw()};$('next').onclick=()=>{phase.stepUp();draw()};
+$('reset').onclick=()=>{phase.value=3;draw()};
+$('hold').onclick=()=>{hold=!hold;draw()};$('drop').onclick=()=>{drop=!drop;draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</html>

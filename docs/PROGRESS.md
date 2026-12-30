@@ -1,6 +1,6 @@
-# ALBATROSS handoff · 29 December 2026
+# ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--propeller-table-audit). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--the-split-reading). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -156,6 +156,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - `runs/tern-power.K25Tnaxa` holds five paired flights per build. Every original CSV field matched the previous study. Both fresh reports matched, including two new JSBSim diagnostics. The regression checks both pinned tables, all 1,629 out-of-range ticks and four in-range controls. Chromium exercised eleven quantities, both views, all pilot choices and the transition between ticks 371 and 372 at 375 and 1,150 pixels.
 - After adding the diagnostics, `./tools/cloud-test.sh` again passed all three portable CTests and five reference comparisons. All 11 headless board-build tests passed without skips.
 - The [viewer](evidence/tern.html) now retains all 2,000 samples per run. Use **Motor cut** then **Table limit**. Level 1 and the board interface remain open.
+
+## Round 5 · The split reading
+
+- Open [the replay](evidence/avionics.html) and toggle **Hold both bytes** and **Miss update** independently. The [interface proposal](avionics.md) covers six groups of simulated instruments, five candidate actuator outputs and pending hardware choices. There is no aircraft firmware, RTL, final interface or new level gate.
+- The observer uses a fresh pair of 2,000-tick Tern roll flights. At 1.035 s a read can combine FF from #205 and 04 from #206 into −3.9375°/s. A stable word can still be stale. Both builds produced identical reports and 14,650 conversion field rows at `runs/tern-bus.mwivVKxr/final-{cloud,cloud-board}`. The existing Tern roll CSV remained byte-identical.
+- The pinned rootless lab passed all 20 SPI/I²C adapter tests and both stock Linux single-guest integrations at `runs/tern-rack.mtxVp5m7`. The [SPI prefix](evidence/tern-spi.log) preserves the first three bytes of clock activity. Only the timing enters the offline experiment. The 25 MHz clock and 100 ns gaps give a 420 ns interval for mixed reads, versus 8 µs for the initial 1 MHz example. No Tern device was attached to these guests.
+- `./tools/cloud-test.sh` passed four portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 12/12. Chromium exercised both schedules, time selection, instrument ages and independent switches at 320, 375 and 1,150 pixels. Native display, audio and a fresh full Level 0 pair were outside this study.
+- Next review whether the IMU should latch a six-axis burst and expose a separate ready edge, then settle the sensor and actuator choices with Abdullah. A live test must inspect actual select, serial and AXI events. The offline sweep says nothing about meeting a flight deadline.
 
 ## Next independent work
 
