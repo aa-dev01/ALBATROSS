@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One microsecond late · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f40;--mint:#81e7cd;--orange:#ffaf7c;--rule:#ccd8d8;--muted:#456272}
+body{margin:0 auto;max-width:970px;padding:24px clamp(12px,4vw,36px);background:#eff3ef;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #afc0c3;padding-bottom:15px}
+small,.mono,output,strong{font:600 14px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small{font-size:12px;letter-spacing:1.6px}
+nav{gap:4px} button,select{cursor:pointer;border:1px solid #c1cfd1;border-radius:8px;color:inherit;background:white;font:600 14px system-ui;padding:9px 13px;min-height:40px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover,select:hover{border-color:#168372}
+h1{font-size:clamp(35px,6.1vw,60px);letter-spacing:-.055em;line-height:1;margin:30px 0 16px}
+h2{font-size:19px;margin:0;letter-spacing:-.025em}
+p{margin:9px 0 18px;color:var(--muted);max-width:76ch}
+.box,.scope{background:white;border-radius:16px;padding:clamp(14px,3vw,24px);margin:14px 0}
+.scope{background:#102f3c;color:white}
+.box p:last-child,.scope p:last-child{margin-bottom:0}
+.scope button,.scope select{color:white;background:#1f4652;border-color:#487078}
+.scope p,.scope small{color:#c6d9db}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.controls button{flex:1;white-space:nowrap}
+.a{color:var(--mint)}.b,output{color:var(--orange)}
+.legend{margin-top:14px;font-size:13px;font-weight:650;justify-content:flex-start;gap:8px 20px}
+canvas{display:block;width:100%;height:192px;cursor:crosshair}
+input[type=range]{accent-color:var(--orange);width:100%;margin:4px 0 10px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;gap:8px}
+.card{border-radius:8px;background:#1c404d;padding:13px}
+.card b{display:block;font:600 clamp(17px,2.1vw,22px) ui-monospace,monospace;letter-spacing:-.045em;margin-top:8px}
+.card span{font-size:13px;color:#c6d9db}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:9px 0;text-align:left;border-bottom:1px solid #dfe7e7}
+td:last-child,th:last-child{text-align:right;font-family:ui-monospace,monospace}
+footer{color:var(--muted);font-size:13px;padding:6px 0 20px}
+#edges{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:20px 0}
+#edges div{text-align:center;background:#234b57;border-radius:6px;color:var(--mint);padding:10px 0;font:600 14px monospace}
+#edges span{display:block;color:white;font:12px monospace;padding-top:5px}
+#edges .abort{background:#7a3d25;color:white}
+#edges .empty{color:#829ea4}
+@media(max-width:620px){
+ body{font-size:15px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:9px 11px}.card b{margin:0}
+ #edges{grid-template-columns:repeat(3,1fr)}h1{margin-top:22px}
+ button,select{padding:8px 10px} .controls button{flex-basis:40%} .legend{gap:6px 11px}
+ .scope .row select{font-size:13px}table{font-size:13px}
+}
+</style>
+<header><small>ALBATROSS &nbsp;/&nbsp; TERN A1</small><nav aria-label="Study"><button id="servo" aria-pressed="true">Aileron pulse</button><button id="i2c" aria-pressed="false">I²C timing</button></nav></header>
+<main>
+<section id="flight">
+<h1>One microsecond late</h1>
+<p>Move the first right aileron deflection pulse past 1.000 s. Start motion at the falling edge or round it up to the next 5 ms step. Watch the sign of the gyro reading at tick 207.</p>
+<div class="box">
+<div class="row"><h2>Right aileron · pulse 50</h2><strong id="arrival"></strong></div>
+<div class="controls" id="pulses"><button data-mode="early">−1 µs</button><button data-mode="tie">On time</button><button data-mode="late">+1 µs</button><button data-mode="lost">Omit pulse</button></div>
+<div class="row"><label for="policy">Start servo motion</label><select id="policy"><option value="grid_">Next 5 ms boundary</option><option value="">At falling edge</option></select></div>
+</div>
+<div class="scope">
+<div class="row"><select id="channel" aria-label="Chart quantity"><option value="3">Gyro · °/s</option><option value="1">Right aileron · °</option><option value="0">Left aileron · °</option><option value="2">Body roll rate · °/s</option></select><output id="time"></output></div>
+<div class="legend"><span class="a">━━ On time</span><span class="b">┄┄ Selected case</span></div>
+<canvas id="plot" aria-label="Samples from 0.980 to 1.260 seconds"></canvas>
+<input type="range" min="196" max="252" value="207" id="cursor" aria-label="World tick">
+<div class="row"><button id="prev" aria-label="Previous tick">←</button><button id="jump">Tick 207</button><button id="next" aria-label="Next tick">→</button></div>
+<div id="cards" class="cards" aria-live="polite"></div>
+<p id="source"></p>
+</div>
+<div class="box"><h2>First instrument change</h2>
+<p>First available conversion with a different code from the on-time flight. Times exclude bus and serial transfer. “Same” covers the full ten seconds.</p>
+<table><thead><tr><th>Instrument</th><th>Path</th><th>Ready</th></tr></thead><tbody id="changes"></tbody></table>
+<p id="shaft"></p></div>
+<footer>Eight paired JSBSim replays · 200 Hz world · 50 Hz synthetic pulses. Servo travel is rate limited. The airframe uses the differential part of the two aileron angles. This comparison tests simulation timing. It does not measure real servo latency.</footer>
+</section>
+<section id="bus" hidden>
+<h1>Four clocks, then silence</h1>
+<p>At 100 kHz the stock controller runs out of time during the first address. Change only the timeout or change only the bus speed. Follow the first nine rising edges.</p>
+<div class="controls" id="modes"><button data-mode="slow">100 kHz · reset</button><button data-mode="extended">100 kHz · extended</button><button data-mode="fast">400 kHz · reset</button></div>
+<div class="scope"><div class="row"><small>ADDRESS WRITE · 0xA4</small><output id="limit"></output></div>
+<div id="edges"></div>
+<p>Times in µs from the address write request. Each cell shows the data bit and the observed SCL rise time.</p>
+<p id="why"></p></div>
+<div class="box"><div class="row"><h2>Four register reads</h2><strong id="total"></strong></div>
+<table><thead><tr><th>Payload size</th><th>Read time</th></tr></thead><tbody id="reads"></tbody></table>
+<p id="count"></p></div>
+<footer>Separate stock Virtual ZedBoard I²C controller and register device · 100 MHz fabric · fixed host requests. Only the read lengths represent candidate Tern sensors. Timings include polling and exclude ARM execution. The timeout applies to each command.</footer>
+</section>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+let mode='late';
+function active(id,chosen){for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.mode===chosen))}
+function tab(bus){
+  $('flight').hidden=bus;$('bus').hidden=!bus;
+  $('servo').setAttribute('aria-pressed',String(!bus));$('i2c').setAttribute('aria-pressed',String(bus));
+  if(!bus)show();
+}
+$('servo').onclick=()=>tab(false);$('i2c').onclick=()=>tab(true);
+function show(){
+  if($('flight').hidden)return;
+  const t=+$('cursor').value, i=t-196, k=+$('channel').value, grid=$('policy').value;
+  const base=data.cases.tie, run=data.cases[grid+mode], v=run.rows[i];
+  active('pulses',mode);
+  $('time').textContent='Tick '+t+' · '+(t/200).toFixed(3)+' s';
+  $('arrival').textContent=mode==='lost'?'Next pulse at 1.020 s':((1000000+run.shift)/1e6).toFixed(6)+' s';
+  const gyro=r=>(r.rows[i][3]/64).toFixed(6)+' °/s';
+  $('cards').innerHTML=[['On-time gyro',gyro(base),'a'],['Selected gyro',gyro(run),'b'],['Right travel',v[1].toFixed(6)+'°','b']].map(([label,val,c])=>'<div class="card"><span>'+label+'</span><b class="'+c+'">'+val+'</b></div>').join('');
+  $('source').textContent='The gyro reports tick '+(t-1)+'. Current body roll rate is '+v[2].toFixed(5)+' °/s. '+(mode==='lost'?'The right servo holds its previous target for one frame.':mode==='late'?(grid?'Rounding adds 4,999 µs to the delay.':'The servo has 4,999 µs to move in the first interval.'):'Both ailerons receive 1,560 µs pulses.');
+  $('changes').innerHTML=Object.entries(run.first).map(([name,n])=>'<tr><td>'+(name==='Power'?'Battery':name)+'</td><td>'+(name==='GNSS'?'Serial':name==='IMU'?'SPI':'I²C')+'</td><td>'+(n===null?'Same':(n/200).toFixed(3)+' s')+'</td></tr>').join('');
+  $('shaft').textContent='Separate shaft input · '+run.edges+' estimated rising edges in 10 s, one per revolution. Largest timing shift from the on-time flight is '+(run.maxShiftNs/1000).toFixed(3)+' µs.';
+  const plot=$('plot'),w=plot.clientWidth,h=plot.clientHeight,d=devicePixelRatio;
+  plot.width=w*d;plot.height=h*d;
+  const c=plot.getContext('2d');c.scale(d,d);
+  const a=[base,run].map(s=>s.rows.map(r=>k===3?r[k]/64:r[k]));
+  const lo=Math.min(0,...a.flat()),hi=Math.max(0,...a.flat());
+  const x=j=>44+(w-52)*j/56,y=n=>17+(h-44)*(hi-n)/(hi-lo||1);
+  c.font='11px monospace';c.textAlign='right';
+  for(let j=0;j<=4;j++){
+    const n=lo+(hi-lo)*j/4;
+    c.fillStyle='#bad2d9';c.fillText(n.toFixed(1),39,y(n)+4);
+    c.fillStyle='#34535f';c.fillRect(44,y(n),w-52,1);
+  }
+  c.fillStyle='#83a1a9';c.fillRect(44,y(0),w-52,1);c.fillRect(x(i),9,1,h-30);
+  c.textAlign='left';c.fillText('0.980 s',44,h-4);c.textAlign='right';c.fillText('1.260 s',w-8,h-4);
+  a.forEach((s,l)=>{
+    c.strokeStyle=c.fillStyle=l?'#ffaf7c':'#81e7cd';c.lineWidth=l?2.5:3;c.setLineDash(l?[5,4]:[]);
+    c.beginPath();s.forEach((n,j)=>c.lineTo(x(j),y(n)));c.stroke();
+    c.beginPath();c.arc(x(i),y(s[i]),l?4:7,0,Math.PI*2);c.fill();
+  });
+}
+for(const b of $('pulses').children)b.onclick=()=>{mode=b.dataset.mode;show()};
+for(const key of ['policy','channel','cursor'])$(key).oninput=show;
+function jump(t){$('cursor').value=t;show()}
+$('jump').onclick=()=>jump(207);$('prev').onclick=()=>jump(+$('cursor').value-1);$('next').onclick=()=>jump(+$('cursor').value+1);
+$('plot').onclick=e=>jump(196+Math.round(56*(e.offsetX-44)/($('plot').clientWidth-52)));
+window.onresize=show;
+function timing(which){
+  const bus=data.bus[which],failed=!bus.count;
+  active('modes',which);
+  const us=p=>(p/1e6).toFixed(2);
+  $('limit').textContent='Timeout '+(which==='extended'?'163.84':'40.96')+' µs';
+  $('edges').innerHTML=Array.from('10100100A',(bit,i)=>{
+    const empty=i>=bus.address.length,abort=failed&&i===4;
+    return '<div class="'+(empty?'empty':abort?'abort':'')+'">'+(empty?'—':abort?'Release':i===8?'ACK':bit)+'<span>'+(empty?'·':us(bus.address[i]))+'</span></div>'
+  }).join('');
+  $('why').textContent=failed?'After four regular rises the controller times out. Releasing the line creates a fifth rise only 5.97 µs after the fourth. The byte never completes.':'All eight bits cross, then the stock device acknowledges the address on the ninth clock.';
+  $('total').textContent=us(bus.elapsed)+' µs to '+(failed?'failure':'completion');
+  $('reads').innerHTML=['Pitot · 3 B','Barometer · 4 B','Compass · 7 B','Battery · 5 B'].map((name,i)=>'<tr><td>'+name+'</td><td>'+(failed?(i?'Skipped':'Timeout'):us(bus.lengths[i])+' µs')+'</td></tr>').join('');
+  $('count').textContent=bus.count+' completed bytes including addresses and pointers. Elapsed time includes the gaps between reads.';
+}
+for(const b of $('modes').children)b.onclick=()=>timing(b.dataset.mode);
+show();timing('slow');
+</script>
+</html>

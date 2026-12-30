@@ -110,3 +110,13 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   set_tests_properties(board.imu-stream PROPERTIES TIMEOUT 90)
   set_tests_properties(board.imu PROPERTIES TIMEOUT 90)
 endif()
+
+if(BUILD_TESTING)
+  add_executable(i2c-timing i2c_timing.cpp)
+  target_link_libraries(i2c-timing PRIVATE lab-clock-deps)
+  foreach(mode fast slow extended)
+    add_test(NAME board.i2c-${mode} COMMAND i2c-timing
+      "${out}/vzlab_i2c_native.so" "${out}/vzlab_i2c_device_native.so" "${mode}")
+    set_tests_properties(board.i2c-${mode} PROPERTIES TIMEOUT 15)
+  endforeach()
+endif()

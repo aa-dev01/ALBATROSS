@@ -46,12 +46,14 @@ Independent work includes checking the wing approximation and quantifying terrai
 
 ## Round 5 · First Breath
 
-Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. Abdullah approved dedicated SPI, a separate ready signal and a coherent IMU burst. The [device and pin replay](imu.md) cover the stock SPI model, a SystemC ready signal and the AXI read response. The [streaming study](imu-stream.md) verifies 2,000 reads in ten seconds of open-loop flight with a missed conversion and recovery. The aircraft-side interrupt path is open. Review the [remaining connections](avionics.md) and the device-specific details. For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on buses and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
+Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. Abdullah approved dedicated SPI, a separate ready signal and a coherent IMU burst. The [device and pin replay](imu.md) cover the stock SPI model, a SystemC ready signal and the AXI read response. The [streaming study](imu-stream.md) verifies 2,000 reads in ten seconds of open-loop flight with a missed conversion and recovery. The aircraft-side interrupt path is open.
+
+Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS serial, a separate shaft pulse input and five outputs with independent ailerons. The [wiring study](harness.md) compares a late pulse with an omitted one and measures the stock I²C timeout. Next, exercise conversion timing and shared-line failures with a world-side pressure device. Review the [provisional instrument details](avionics.md). For every sensor and actuator agree who owns it, its frame, units, range, conversion, timing, power-up state, missing data, saturation and failures. Define which results are private, what crosses the boundary and how a stopped or late board is reported. Then agree on device protocols and integration tests. Abdullah implements the brain. We implement the world-side connection. Propose the Level 1 numbers and obtain approval before coding its verdict.
 
 | Flight level | Mission | State |
 |---|---|---|
 | 0 · The Truth Test | Two identical, ordered diagnostic echo runs, one loaded | Passed for the authorized echo only |
-| 1 · First Breath | Straight and level flight | SPI IMU bench verified. Remaining interfaces and criteria pending review |
+| 1 · First Breath | Straight and level flight | Logical connections selected. Device semantics and criteria pending review |
 | 2 · Stubborn | Hold height and direction in wind | Future |
 | 3 · Homecoming | Fly a route over Berlin and return | Future |
 | 4 · Touchdown | Take off and land autonomously | Future. Ground contact and landing physics remain open |

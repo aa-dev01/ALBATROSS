@@ -6,6 +6,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Move one aileron pulse by a microsecond
+
+Open [One microsecond late](docs/evidence/harness.html) locally. Keep **+1 µs** selected and change **Start servo motion** to **At falling edge**. The gyro changes sign. Then try **Omit pulse**. The [wiring study](docs/harness.md) explains the timing effect. The **I²C timing** tab shows why the stock controller can time out on its first address.
+
 ## Watch the gyro miss a reversal
 
 Open [One sample behind](docs/evidence/stream.html) locally at **Read 207**. One missed conversion leaves the gyro reporting left roll while the fresh sample shows right roll. Step forward once to see them agree again. The [ten-second experiment](docs/imu-stream.md) checks 2,000 reads as Tern and the SPI controller advance together.

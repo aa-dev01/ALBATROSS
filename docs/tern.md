@@ -53,7 +53,7 @@ Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant
 
 ## Proposed board boundary for discussion
 
-Try the [six-instrument prototype and wiring proposal](avionics.md). These are candidates for review with Abdullah. No bus, device, timing, wire representation or startup behaviour has been selected. The 200 Hz world clock is independent of sensor conversions.
+Try the [six-instrument prototype and wiring proposal](avionics.md). Abdullah has since chosen the [logical connections](harness.md#agreed-wiring-direction). Device models, exact timing, encoding and startup behaviour remain provisional. The 200 Hz world clock is independent of sensor conversions.
 
 | Candidate | Physical quantity | Question to settle |
 |---|---|---|
@@ -67,7 +67,7 @@ Try the [six-instrument prototype and wiring proposal](avionics.md). These are c
 
 The world would model the transducers, mechanics and faults. Abdullah owns flight C and VHDL. Only agreed device observations may cross to the board. Exact attitude, simulation time history, failure labels and packet provenance stay in the observer. The replay should distinguish an old sample, a conversion still in progress and a stopped board without fabricating a reply.
 
-Review ranges, resolution, quantization, latency, boot state, invalid data and failure handling per device. Then agree on ownership, buses, clock boundaries and tests. A useful first test holds a conversion over a world boundary and observes which value a read returns. Level 1 numerical criteria need separate approval before implementing any verdict.
+Review ranges, resolution, quantization, latency, boot state, invalid data and failure handling per device. Then agree on device ownership, clock boundaries and tests. A useful first test holds a conversion over a world boundary and observes which value a read returns. Level 1 numerical criteria need separate approval before implementing any verdict.
 
 ## Reproduce from the repository root
 

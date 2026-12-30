@@ -39,6 +39,8 @@ Press **Miss update**. The last complete word is still readable. At the boundary
 
 ## One-page interface proposal
 
+**Update.** Abdullah chose this [wiring direction](harness.md#agreed-wiring-direction), including the compass on shared I²C, separate shaft pulses and two independently driven ailerons. The table below describes the original conversion study. Device-specific details remain provisional.
+
 Abdullah would own the programmable logic that reads devices, the ARM software and the flight decisions. ALBATROSS would own the simulated transducers, line behaviour, mechanics and private evidence. The proposal keeps the IMU on a dedicated path so a stuck pressure device can be investigated independently.
 
 ```text
@@ -78,7 +80,7 @@ The prototype combines power channels for inspection. In the proposed wiring, vo
 | Rudder | ±25°, 62.5°/s maximum | How much delay, deadband and backlash should the linkage introduce? |
 | Electric speed controller | 0–100% request, 900 W maximum in the model | What qualifies as armed, and what happens after signal loss or restart? |
 
-A candidate bench stimulus is a 20 ms frame with 1–2 ms pulses and 1.5 ms surface centre. The motor needs its own range and arming review. Only the existing manual travel limits and power-cut ramp are active. No pulses are generated. Real electrical compatibility, power rails, grounding, connectors, pin assignments and safe states need separate review.
+A candidate bench stimulus is a 20 ms frame with 1–2 ms pulses and 1.5 ms surface centre. The motor needs its own range and arming review. This original study used manual travel limits and the power-cut ramp. The [five-output replay](harness.md) adds recorded pulses in a separate experiment. Real electrical compatibility, power rails, grounding, connectors, pin assignments and safe states need separate review.
 
 ### What the current lab supports
 
@@ -89,7 +91,7 @@ On the rootless cloud build, 20 stock adapter checks and both stock single-guest
 ## Next review and test
 
 1. Use the approved dedicated SPI IMU with a separate ready signal and a coherent six-axis burst. The [test device](imu.md) uses a ready level and an overlap bit. Choose a real part before assuming those semantics for hardware.
-2. Agree on the slow sensors, actuator channels, startup and loss behaviour. Actual device observations and agreed status bits are the only inputs to the aircraft. Keep raw source rows, sample indices, truth, clipping provenance, simulated fault switches and observer timestamps private.
+2. Review startup, timing and loss behaviour for the chosen sensors and actuator channels. Actual device observations and agreed status bits are the only inputs to the aircraft. Keep raw source rows, sample indices, truth, clipping provenance, simulated fault switches and observer timestamps private.
 3. With agreed signals and Abdullah's implementation, record a transfer across a 5 ms hold. Compare selection, clock edges, actual bytes and the observed AXI completion. Test before, at and after publication. If the board stops, retain the last settled boundary and unfinished transaction, report the halt and never synthesize an answer. Distinguish late simulated responses from a host timeout.
 4. Review Level 1 numerical targets separately before implementing its verdict.
 

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One microsecond late · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f40;--mint:#81e7cd;--orange:#ffaf7c;--rule:#ccd8d8;--muted:#456272}
+body{margin:0 auto;max-width:970px;padding:24px clamp(12px,4vw,36px);background:#eff3ef;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:1px solid #afc0c3;padding-bottom:15px}
+small,.mono,output,strong{font:600 14px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small{font-size:12px;letter-spacing:1.6px}
+nav{gap:4px} button,select{cursor:pointer;border:1px solid #c1cfd1;border-radius:8px;color:inherit;background:white;font:600 14px system-ui;padding:9px 13px;min-height:40px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:hover,select:hover{border-color:#168372}
+h1{font-size:clamp(35px,6.1vw,60px);letter-spacing:-.055em;line-height:1;margin:30px 0 16px}
+h2{font-size:19px;margin:0;letter-spacing:-.025em}
+p{margin:9px 0 18px;color:var(--muted);max-width:76ch}
+.box,.scope{background:white;border-radius:16px;padding:clamp(14px,3vw,24px);margin:14px 0}
+.scope{background:#102f3c;color:white}
+.box p:last-child,.scope p:last-child{margin-bottom:0}
+.scope button,.scope select{color:white;background:#1f4652;border-color:#487078}
+.scope p,.scope small{color:#c6d9db}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.controls button{flex:1;white-space:nowrap}
+.a{color:var(--mint)}.b,output{color:var(--orange)}
+.legend{margin-top:14px;font-size:13px;font-weight:650;justify-content:flex-start;gap:8px 20px}
+canvas{display:block;width:100%;height:192px;cursor:crosshair}
+input[type=range]{accent-color:var(--orange);width:100%;margin:4px 0 10px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;gap:8px}
+.card{border-radius:8px;background:#1c404d;padding:13px}
+.card b{display:block;font:600 clamp(17px,2.1vw,22px) ui-monospace,monospace;letter-spacing:-.045em;margin-top:8px}
+.card span{font-size:13px;color:#c6d9db}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:9px 0;text-align:left;border-bottom:1px solid #dfe7e7}
+td:last-child,th:last-child{text-align:right;font-family:ui-monospace,monospace}
+footer{color:var(--muted);font-size:13px;padding:6px 0 20px}
+#edges{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:20px 0}
+#edges div{text-align:center;background:#234b57;border-radius:6px;color:var(--mint);padding:10px 0;font:600 14px monospace}
+#edges span{display:block;color:white;font:12px monospace;padding-top:5px}
+#edges .abort{background:#7a3d25;color:white}
+#edges .empty{color:#829ea4}
+@media(max-width:620px){
+ body{font-size:15px}.cards{grid-template-columns:1fr}.card{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:9px 11px}.card b{margin:0}
+ #edges{grid-template-columns:repeat(3,1fr)}h1{margin-top:22px}
+ button,select{padding:8px 10px} .controls button{flex-basis:40%} .legend{gap:6px 11px}
+ .scope .row select{font-size:13px}table{font-size:13px}
+}
+</style>
+<header><small>ALBATROSS &nbsp;/&nbsp; TERN A1</small><nav aria-label="Study"><button id="servo" aria-pressed="true">Aileron pulse</button><button id="i2c" aria-pressed="false">I²C timing</button></nav></header>
+<main>
+<section id="flight">
+<h1>One microsecond late</h1>
+<p>Move the first right aileron deflection pulse past 1.000 s. Start motion at the falling edge or round it up to the next 5 ms step. Watch the sign of the gyro reading at tick 207.</p>
+<div class="box">
+<div class="row"><h2>Right aileron · pulse 50</h2><strong id="arrival"></strong></div>
+<div class="controls" id="pulses"><button data-mode="early">−1 µs</button><button data-mode="tie">On time</button><button data-mode="late">+1 µs</button><button data-mode="lost">Omit pulse</button></div>
+<div class="row"><label for="policy">Start servo motion</label><select id="policy"><option value="grid_">Next 5 ms boundary</option><option value="">At falling edge</option></select></div>
+</div>
+<div class="scope">
+<div class="row"><select id="channel" aria-label="Chart quantity"><option value="3">Gyro · °/s</option><option value="1">Right aileron · °</option><option value="0">Left aileron · °</option><option value="2">Body roll rate · °/s</option></select><output id="time"></output></div>
+<div class="legend"><span class="a">━━ On time</span><span class="b">┄┄ Selected case</span></div>
+<canvas id="plot" aria-label="Samples from 0.980 to 1.260 seconds"></canvas>
+<input type="range" min="196" max="252" value="207" id="cursor" aria-label="World tick">
+<div class="row"><button id="prev" aria-label="Previous tick">←</button><button id="jump">Tick 207</button><button id="next" aria-label="Next tick">→</button></div>
+<div id="cards" class="cards" aria-live="polite"></div>
+<p id="source"></p>
+</div>
+<div class="box"><h2>First instrument change</h2>
+<p>First available conversion with a different code from the on-time flight. Times exclude bus and serial transfer. “Same” covers the full ten seconds.</p>
+<table><thead><tr><th>Instrument</th><th>Path</th><th>Ready</th></tr></thead><tbody id="changes"></tbody></table>
+<p id="shaft"></p></div>
+<footer>Eight paired JSBSim replays · 200 Hz world · 50 Hz synthetic pulses. Servo travel is rate limited. The airframe uses the differential part of the two aileron angles. This comparison tests simulation timing. It does not measure real servo latency.</footer>
+</section>
+<section id="bus" hidden>
+<h1>Four clocks, then silence</h1>
+<p>At 100 kHz the stock controller runs out of time during the first address. Change only the timeout or change only the bus speed. Follow the first nine rising edges.</p>
+<div class="controls" id="modes"><button data-mode="slow">100 kHz · reset</button><button data-mode="extended">100 kHz · extended</button><button data-mode="fast">400 kHz · reset</button></div>
+<div class="scope"><div class="row"><small>ADDRESS WRITE · 0xA4</small><output id="limit"></output></div>
+<div id="edges"></div>
+<p>Times in µs from the address write request. Each cell shows the data bit and the observed SCL rise time.</p>
+<p id="why"></p></div>
+<div class="box"><div class="row"><h2>Four register reads</h2><strong id="total"></strong></div>
+<table><thead><tr><th>Payload size</th><th>Read time</th></tr></thead><tbody id="reads"></tbody></table>
+<p id="count"></p></div>
+<footer>Separate stock Virtual ZedBoard I²C controller and register device · 100 MHz fabric · fixed host requests. Only the read lengths represent candidate Tern sensors. Timings include polling and exclude ARM execution. The timeout applies to each command.</footer>
+</section>
+</main>
+<script>
+const data={"bus":{"fast":{"address":[1260000,3760000,6260000,8760000,11260000,13760000,16260000,18760000,21260000],"elapsed":741970000,"lengths":[145880000,168490000,236320000,191100000],"count":31},"slow":{"address":[5010000,15010000,25010000,35010000,40980000],"elapsed":51130000,"lengths":[],"count":0},"extended":{"address":[5010000,15010000,25010000,35010000,45010000,55010000,65010000,75010000,85010000],"elapsed":2954470000,"lengths":[580880000,670990000,941320000,761100000],"count":31}},"cases":{"early":{"shift":-1,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-5.4e-05,-1.433578,-91],[0.27,-0.270054,-1.443314,-92],[0.54,-0.540054,-1.335827,-92],[0.81,-0.810054,-1.121692,-85],[1.08,-1.080054,-0.810525,-72],[1.35,-1.350054,-0.411078,-52],[1.62,-1.620054,0.068689,-26],[1.89,-1.890054,0.62153,4],[2.16,-2.16,1.240854,40],[2.16,-2.16,1.920647,79],[2.16,-2.16,2.537497,123],[2.16,-2.16,3.097109,162],[2.16,-2.16,3.604668,198],[2.16,-2.16,4.064882,231],[2.16,-2.16,4.482029,260],[2.16,-2.16,4.859993,287],[2.16,-2.16,5.202304,311],[2.16,-2.16,5.512168,333],[2.16,-2.16,5.792496,353],[2.16,-2.16,6.045935,371],[2.16,-2.16,6.274888,387],[2.16,-2.16,6.481537,402],[2.16,-2.16,6.667867,415],[2.16,-2.16,6.835678,427],[2.16,-2.16,6.98661,437],[2.16,-2.16,7.122148,447],[2.16,-2.16,7.243646,456],[2.16,-2.16,7.352332,464],[2.16,-2.16,7.449323,471],[2.16,-2.16,7.535635,477],[2.16,-2.16,7.612191,482],[2.16,-2.16,7.67983,487],[2.16,-2.16,7.739317,492],[2.16,-2.16,7.791346,495],[2.16,-2.16,7.83655,499],[2.16,-2.16,7.875503,502],[2.16,-2.16,7.908731,504],[2.16,-2.16,7.936711,506],[2.16,-2.16,7.959878,508],[2.16,-2.16,7.978629,509],[2.16,-2.16,7.993324,511],[1.89,-1.89,8.004296,512],[1.62,-1.62,7.890823,512],[1.35,-1.35,7.66428,505],[1.08,-1.08,7.334998,491],[0.81,-0.81,6.912364,469],[0.54,-0.54,6.404907,442],[0.27,-0.27,5.820376,410],[0.0,-0.0,5.165817,373],[0.0,-0.0,4.447631,331],[0.0,-0.0,3.793447,285],[0.0,-0.0,3.197349,243],[0.0,-0.0,2.653977,205]],"first":{"IMU":null,"Pitot":null,"Barometer":null,"Compass":null,"GNSS":null,"Power":null},"edges":987,"maxShiftNs":25,"sha":"1ced86dbeb950331ff614c9c137a8f9c9bb625ce3631f0b3e86b8539aca2fe5b"},"tie":{"shift":0,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.27,-1.443325,-92],[0.54,-0.54,-1.33585,-92],[0.81,-0.81,-1.121724,-85],[1.08,-1.08,-0.810566,-72],[1.35,-1.35,-0.411127,-52],[1.62,-1.62,0.068633,-26],[1.89,-1.89,0.621468,4],[2.16,-2.16,1.240785,40],[2.16,-2.16,1.920585,79],[2.16,-2.16,2.53744,123],[2.16,-2.16,3.097058,162],[2.16,-2.16,3.604621,198],[2.16,-2.16,4.06484,231],[2.16,-2.16,4.48199,260],[2.16,-2.16,4.859958,287],[2.16,-2.16,5.202272,311],[2.16,-2.16,5.512139,333],[2.16,-2.16,5.792471,353],[2.16,-2.16,6.045912,371],[2.16,-2.16,6.274867,387],[2.16,-2.16,6.481518,402],[2.16,-2.16,6.66785,415],[2.16,-2.16,6.835663,427],[2.16,-2.16,6.986596,437],[2.16,-2.16,7.122135,447],[2.16,-2.16,7.243635,456],[2.16,-2.16,7.352322,464],[2.16,-2.16,7.449314,471],[2.16,-2.16,7.535627,477],[2.16,-2.16,7.612184,482],[2.16,-2.16,7.679824,487],[2.16,-2.16,7.739312,492],[2.16,-2.16,7.791341,495],[2.16,-2.16,7.836546,499],[2.16,-2.16,7.8755,502],[2.16,-2.16,7.908728,504],[2.16,-2.16,7.936709,506],[2.16,-2.16,7.959876,508],[2.16,-2.16,7.978627,509],[2.16,-2.16,7.993323,511],[1.89,-1.89,8.004295,512],[1.62,-1.62,7.890822,512],[1.35,-1.35,7.66428,505],[1.08,-1.08,7.334998,491],[0.81,-0.81,6.912365,469],[0.54,-0.54,6.404907,442],[0.27,-0.27,5.820377,410],[0.0,-0.0,5.165818,373],[0.0,-0.0,4.447633,331],[0.0,-0.0,3.793448,285],[0.0,-0.0,3.19735,243],[0.0,-0.0,2.653979,205]],"first":{"IMU":null,"Pitot":null,"Barometer":null,"Compass":null,"GNSS":null,"Power":null},"edges":987,"maxShiftNs":0,"sha":"b229e0266575959f9ebf972c50ce0c2c448be3ffa3805e4270a39199942a2291"},"late":{"shift":1,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.269946,-1.443325,-92],[0.54,-0.539946,-1.335861,-92],[0.81,-0.809946,-1.121746,-85],[1.08,-1.079946,-0.810598,-72],[1.35,-1.349946,-0.411168,-52],[1.62,-1.619946,0.068584,-26],[1.89,-1.889946,0.621411,4],[2.16,-2.159946,1.240723,40],[2.16,-2.16,1.920516,79],[2.16,-2.16,2.537378,123],[2.16,-2.16,3.097001,162],[2.16,-2.16,3.60457,198],[2.16,-2.16,4.064793,231],[2.16,-2.16,4.481948,260],[2.16,-2.16,4.85992,287],[2.16,-2.16,5.202238,311],[2.16,-2.16,5.512108,333],[2.16,-2.16,5.792442,353],[2.16,-2.16,6.045886,371],[2.16,-2.16,6.274844,387],[2.16,-2.16,6.481497,402],[2.16,-2.16,6.667831,415],[2.16,-2.16,6.835646,427],[2.16,-2.16,6.98658,437],[2.16,-2.16,7.122122,447],[2.16,-2.16,7.243622,456],[2.16,-2.16,7.352311,464],[2.16,-2.16,7.449304,471],[2.16,-2.16,7.535618,477],[2.16,-2.16,7.612176,482],[2.16,-2.16,7.679817,487],[2.16,-2.16,7.739305,492],[2.16,-2.16,7.791336,495],[2.16,-2.16,7.836541,499],[2.16,-2.16,7.875496,502],[2.16,-2.16,7.908725,504],[2.16,-2.16,7.936706,506],[2.16,-2.16,7.959874,508],[2.16,-2.16,7.978625,509],[2.16,-2.16,7.993322,511],[1.89,-1.89,8.004294,512],[1.62,-1.62,7.890822,512],[1.35,-1.35,7.664279,505],[1.08,-1.08,7.334998,491],[0.81,-0.81,6.912365,469],[0.54,-0.54,6.404908,442],[0.27,-0.27,5.820378,410],[0.0,-0.0,5.165819,373],[0.0,-0.0,4.447634,331],[0.0,-0.0,3.793449,285],[0.0,-0.0,3.197352,243],[0.0,-0.0,2.65398,205]],"first":{"IMU":null,"Pitot":null,"Barometer":null,"Compass":1698,"GNSS":null,"Power":null},"edges":987,"maxShiftNs":25,"sha":"b53014c78da9bea1c4d7815fcb96ea03024182230897357a962d970d922a58a0"},"lost":{"shift":null,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.0,-1.443325,-92],[0.54,-0.0,-1.39446,-92],[0.81,-0.0,-1.292264,-89],[1.08,-0.0,-1.141545,-83],[1.35,-0.27,-0.946674,-73],[1.62,-0.54,-0.652834,-61],[1.89,-0.81,-0.268959,-42],[2.16,-1.08,0.196823,-17],[2.16,-1.35,0.737118,13],[2.16,-1.62,1.286214,47],[2.16,-1.89,1.843327,82],[2.16,-2.16,2.40774,118],[2.16,-2.16,2.978795,154],[2.16,-2.16,3.49672,191],[2.16,-2.16,3.966328,224],[2.16,-2.16,4.391989,254],[2.16,-2.16,4.777675,281],[2.16,-2.16,5.126992,306],[2.16,-2.16,5.443214,328],[2.16,-2.16,5.729317,348],[2.16,-2.16,5.988003,367],[2.16,-2.16,6.221727,383],[2.16,-2.16,6.432718,398],[2.16,-2.16,6.623002,412],[2.16,-2.16,6.794418,424],[2.16,-2.16,6.948639,435],[2.16,-2.16,7.087183,445],[2.16,-2.16,7.21143,454],[2.16,-2.16,7.322634,462],[2.16,-2.16,7.421935,469],[2.16,-2.16,7.510369,475],[2.16,-2.16,7.588879,481],[2.16,-2.16,7.658319,486],[2.16,-2.16,7.71947,490],[2.16,-2.16,7.77304,494],[2.16,-2.16,7.819673,497],[2.16,-2.16,7.859957,500],[2.16,-2.16,7.894424,503],[2.16,-2.16,7.923563,505],[2.16,-2.16,7.947815,507],[1.89,-1.89,7.967586,509],[1.62,-1.62,7.862222,510],[1.35,-1.35,7.64316,503],[1.08,-1.08,7.320785,489],[0.81,-0.81,6.904534,469],[0.54,-0.54,6.402979,442],[0.27,-0.27,5.823913,410],[0.0,-0.0,5.174416,373],[0.0,-0.0,4.460924,331],[0.0,-0.0,3.811094,285],[0.0,-0.0,3.21904,244],[0.0,-0.0,2.679425,206]],"first":{"IMU":203,"Pitot":384,"Barometer":450,"Compass":210,"GNSS":344,"Power":null},"edges":987,"maxShiftNs":496455,"sha":"99cf8368fd06ab47934623edfae630d8a164fdf0d94b9d46115f1b8f159117f2"},"grid_early":{"shift":-1,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.27,-1.443325,-92],[0.54,-0.54,-1.33585,-92],[0.81,-0.81,-1.121724,-85],[1.08,-1.08,-0.810566,-72],[1.35,-1.35,-0.411127,-52],[1.62,-1.62,0.068633,-26],[1.89,-1.89,0.621468,4],[2.16,-2.16,1.240785,40],[2.16,-2.16,1.920585,79],[2.16,-2.16,2.53744,123],[2.16,-2.16,3.097058,162],[2.16,-2.16,3.604621,198],[2.16,-2.16,4.06484,231],[2.16,-2.16,4.48199,260],[2.16,-2.16,4.859958,287],[2.16,-2.16,5.202272,311],[2.16,-2.16,5.512139,333],[2.16,-2.16,5.792471,353],[2.16,-2.16,6.045912,371],[2.16,-2.16,6.274867,387],[2.16,-2.16,6.481518,402],[2.16,-2.16,6.66785,415],[2.16,-2.16,6.835663,427],[2.16,-2.16,6.986596,437],[2.16,-2.16,7.122135,447],[2.16,-2.16,7.243635,456],[2.16,-2.16,7.352322,464],[2.16,-2.16,7.449314,471],[2.16,-2.16,7.535627,477],[2.16,-2.16,7.612184,482],[2.16,-2.16,7.679824,487],[2.16,-2.16,7.739312,492],[2.16,-2.16,7.791341,495],[2.16,-2.16,7.836546,499],[2.16,-2.16,7.8755,502],[2.16,-2.16,7.908728,504],[2.16,-2.16,7.936709,506],[2.16,-2.16,7.959876,508],[2.16,-2.16,7.978627,509],[2.16,-2.16,7.993323,511],[1.89,-1.89,8.004295,512],[1.62,-1.62,7.890822,512],[1.35,-1.35,7.66428,505],[1.08,-1.08,7.334998,491],[0.81,-0.81,6.912365,469],[0.54,-0.54,6.404907,442],[0.27,-0.27,5.820377,410],[0.0,-0.0,5.165818,373],[0.0,-0.0,4.447633,331],[0.0,-0.0,3.793448,285],[0.0,-0.0,3.19735,243],[0.0,-0.0,2.653979,205]],"first":{"IMU":null,"Pitot":null,"Barometer":null,"Compass":null,"GNSS":null,"Power":null},"edges":987,"maxShiftNs":0,"sha":"b229e0266575959f9ebf972c50ce0c2c448be3ffa3805e4270a39199942a2291"},"grid_tie":{"shift":0,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.27,-1.443325,-92],[0.54,-0.54,-1.33585,-92],[0.81,-0.81,-1.121724,-85],[1.08,-1.08,-0.810566,-72],[1.35,-1.35,-0.411127,-52],[1.62,-1.62,0.068633,-26],[1.89,-1.89,0.621468,4],[2.16,-2.16,1.240785,40],[2.16,-2.16,1.920585,79],[2.16,-2.16,2.53744,123],[2.16,-2.16,3.097058,162],[2.16,-2.16,3.604621,198],[2.16,-2.16,4.06484,231],[2.16,-2.16,4.48199,260],[2.16,-2.16,4.859958,287],[2.16,-2.16,5.202272,311],[2.16,-2.16,5.512139,333],[2.16,-2.16,5.792471,353],[2.16,-2.16,6.045912,371],[2.16,-2.16,6.274867,387],[2.16,-2.16,6.481518,402],[2.16,-2.16,6.66785,415],[2.16,-2.16,6.835663,427],[2.16,-2.16,6.986596,437],[2.16,-2.16,7.122135,447],[2.16,-2.16,7.243635,456],[2.16,-2.16,7.352322,464],[2.16,-2.16,7.449314,471],[2.16,-2.16,7.535627,477],[2.16,-2.16,7.612184,482],[2.16,-2.16,7.679824,487],[2.16,-2.16,7.739312,492],[2.16,-2.16,7.791341,495],[2.16,-2.16,7.836546,499],[2.16,-2.16,7.8755,502],[2.16,-2.16,7.908728,504],[2.16,-2.16,7.936709,506],[2.16,-2.16,7.959876,508],[2.16,-2.16,7.978627,509],[2.16,-2.16,7.993323,511],[1.89,-1.89,8.004295,512],[1.62,-1.62,7.890822,512],[1.35,-1.35,7.66428,505],[1.08,-1.08,7.334998,491],[0.81,-0.81,6.912365,469],[0.54,-0.54,6.404907,442],[0.27,-0.27,5.820377,410],[0.0,-0.0,5.165818,373],[0.0,-0.0,4.447633,331],[0.0,-0.0,3.793448,285],[0.0,-0.0,3.19735,243],[0.0,-0.0,2.653979,205]],"first":{"IMU":null,"Pitot":null,"Barometer":null,"Compass":null,"GNSS":null,"Power":null},"edges":987,"maxShiftNs":0,"sha":"b229e0266575959f9ebf972c50ce0c2c448be3ffa3805e4270a39199942a2291"},"grid_late":{"shift":1,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.0,-1.443325,-92],[0.54,-0.27,-1.39446,-92],[0.81,-0.54,-1.233608,-89],[1.08,-0.81,-0.970872,-79],[1.35,-1.08,-0.615442,-62],[1.62,-1.35,-0.175679,-39],[1.89,-1.62,0.340811,-11],[2.16,-1.89,0.927104,22],[2.16,-2.16,1.576902,59],[2.16,-2.16,2.225486,101],[2.16,-2.16,2.813948,142],[2.16,-2.16,3.347739,180],[2.16,-2.16,3.831806,214],[2.16,-2.16,4.270647,245],[2.16,-2.16,4.668346,273],[2.16,-2.16,5.028613,299],[2.16,-2.16,5.354817,322],[2.16,-2.16,5.650019,343],[2.16,-2.16,5.917,362],[2.16,-2.16,6.158286,379],[2.16,-2.16,6.376171,394],[2.16,-2.16,6.572739,408],[2.16,-2.16,6.749884,421],[2.16,-2.16,6.909328,432],[2.16,-2.16,7.052632,442],[2.16,-2.16,7.181218,451],[2.16,-2.16,7.296377,460],[2.16,-2.16,7.399281,467],[2.16,-2.16,7.490999,474],[2.16,-2.16,7.572498,479],[2.16,-2.16,7.644662,485],[2.16,-2.16,7.708292,489],[2.16,-2.16,7.764117,493],[2.16,-2.16,7.812801,497],[2.16,-2.16,7.854949,500],[2.16,-2.16,7.89111,503],[2.16,-2.16,7.921785,505],[2.16,-2.16,7.947431,507],[2.16,-2.16,7.968463,509],[2.16,-2.16,7.985261,510],[1.89,-1.89,7.99817,511],[1.62,-1.62,7.886486,512],[1.35,-1.35,7.661595,505],[1.08,-1.08,7.333841,490],[0.81,-0.81,6.912622,469],[0.54,-0.54,6.406474,442],[0.27,-0.27,5.823157,410],[0.0,-0.0,5.169724,373],[0.0,-0.0,4.452585,331],[0.0,-0.0,3.799371,285],[0.0,-0.0,3.204176,243],[0.0,-0.0,2.661644,205]],"first":{"IMU":203,"Pitot":536,"Barometer":814,"Compass":218,"GNSS":344,"Power":null},"edges":987,"maxShiftNs":123677,"sha":"1c4eb3eb43de126dfc9140813dc94edacaa667369bfd42b5d0fbb6c4b455ec1c"},"grid_lost":{"shift":null,"rows":[[0.0,-0.0,-1.394677,-89],[0.0,-0.0,-1.404376,-89],[0.0,-0.0,-1.414097,-90],[0.0,-0.0,-1.423833,-91],[0.0,-0.0,-1.433578,-91],[0.27,-0.0,-1.443325,-92],[0.54,-0.0,-1.39446,-92],[0.81,-0.0,-1.292264,-89],[1.08,-0.0,-1.141545,-83],[1.35,-0.27,-0.946674,-73],[1.62,-0.54,-0.652834,-61],[1.89,-0.81,-0.268959,-42],[2.16,-1.08,0.196823,-17],[2.16,-1.35,0.737118,13],[2.16,-1.62,1.286214,47],[2.16,-1.89,1.843327,82],[2.16,-2.16,2.40774,118],[2.16,-2.16,2.978795,154],[2.16,-2.16,3.49672,191],[2.16,-2.16,3.966328,224],[2.16,-2.16,4.391989,254],[2.16,-2.16,4.777675,281],[2.16,-2.16,5.126992,306],[2.16,-2.16,5.443214,328],[2.16,-2.16,5.729317,348],[2.16,-2.16,5.988003,367],[2.16,-2.16,6.221727,383],[2.16,-2.16,6.432718,398],[2.16,-2.16,6.623002,412],[2.16,-2.16,6.794418,424],[2.16,-2.16,6.948639,435],[2.16,-2.16,7.087183,445],[2.16,-2.16,7.21143,454],[2.16,-2.16,7.322634,462],[2.16,-2.16,7.421935,469],[2.16,-2.16,7.510369,475],[2.16,-2.16,7.588879,481],[2.16,-2.16,7.658319,486],[2.16,-2.16,7.71947,490],[2.16,-2.16,7.77304,494],[2.16,-2.16,7.819673,497],[2.16,-2.16,7.859957,500],[2.16,-2.16,7.894424,503],[2.16,-2.16,7.923563,505],[2.16,-2.16,7.947815,507],[1.89,-1.89,7.967586,509],[1.62,-1.62,7.862222,510],[1.35,-1.35,7.64316,503],[1.08,-1.08,7.320785,489],[0.81,-0.81,6.904534,469],[0.54,-0.54,6.402979,442],[0.27,-0.27,5.823913,410],[0.0,-0.0,5.174416,373],[0.0,-0.0,4.460924,331],[0.0,-0.0,3.811094,285],[0.0,-0.0,3.21904,244],[0.0,-0.0,2.679425,206]],"first":{"IMU":203,"Pitot":384,"Barometer":450,"Compass":210,"GNSS":344,"Power":null},"edges":987,"maxShiftNs":496455,"sha":"99cf8368fd06ab47934623edfae630d8a164fdf0d94b9d46115f1b8f159117f2"}}};
+const $=id=>document.getElementById(id);
+let mode='late';
+function active(id,chosen){for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.mode===chosen))}
+function tab(bus){
+  $('flight').hidden=bus;$('bus').hidden=!bus;
+  $('servo').setAttribute('aria-pressed',String(!bus));$('i2c').setAttribute('aria-pressed',String(bus));
+  if(!bus)show();
+}
+$('servo').onclick=()=>tab(false);$('i2c').onclick=()=>tab(true);
+function show(){
+  if($('flight').hidden)return;
+  const t=+$('cursor').value, i=t-196, k=+$('channel').value, grid=$('policy').value;
+  const base=data.cases.tie, run=data.cases[grid+mode], v=run.rows[i];
+  active('pulses',mode);
+  $('time').textContent='Tick '+t+' · '+(t/200).toFixed(3)+' s';
+  $('arrival').textContent=mode==='lost'?'Next pulse at 1.020 s':((1000000+run.shift)/1e6).toFixed(6)+' s';
+  const gyro=r=>(r.rows[i][3]/64).toFixed(6)+' °/s';
+  $('cards').innerHTML=[['On-time gyro',gyro(base),'a'],['Selected gyro',gyro(run),'b'],['Right travel',v[1].toFixed(6)+'°','b']].map(([label,val,c])=>'<div class="card"><span>'+label+'</span><b class="'+c+'">'+val+'</b></div>').join('');
+  $('source').textContent='The gyro reports tick '+(t-1)+'. Current body roll rate is '+v[2].toFixed(5)+' °/s. '+(mode==='lost'?'The right servo holds its previous target for one frame.':mode==='late'?(grid?'Rounding adds 4,999 µs to the delay.':'The servo has 4,999 µs to move in the first interval.'):'Both ailerons receive 1,560 µs pulses.');
+  $('changes').innerHTML=Object.entries(run.first).map(([name,n])=>'<tr><td>'+(name==='Power'?'Battery':name)+'</td><td>'+(name==='GNSS'?'Serial':name==='IMU'?'SPI':'I²C')+'</td><td>'+(n===null?'Same':(n/200).toFixed(3)+' s')+'</td></tr>').join('');
+  $('shaft').textContent='Separate shaft input · '+run.edges+' estimated rising edges in 10 s, one per revolution. Largest timing shift from the on-time flight is '+(run.maxShiftNs/1000).toFixed(3)+' µs.';
+  const plot=$('plot'),w=plot.clientWidth,h=plot.clientHeight,d=devicePixelRatio;
+  plot.width=w*d;plot.height=h*d;
+  const c=plot.getContext('2d');c.scale(d,d);
+  const a=[base,run].map(s=>s.rows.map(r=>k===3?r[k]/64:r[k]));
+  const lo=Math.min(0,...a.flat()),hi=Math.max(0,...a.flat());
+  const x=j=>44+(w-52)*j/56,y=n=>17+(h-44)*(hi-n)/(hi-lo||1);
+  c.font='11px monospace';c.textAlign='right';
+  for(let j=0;j<=4;j++){
+    const n=lo+(hi-lo)*j/4;
+    c.fillStyle='#bad2d9';c.fillText(n.toFixed(1),39,y(n)+4);
+    c.fillStyle='#34535f';c.fillRect(44,y(n),w-52,1);
+  }
+  c.fillStyle='#83a1a9';c.fillRect(44,y(0),w-52,1);c.fillRect(x(i),9,1,h-30);
+  c.textAlign='left';c.fillText('0.980 s',44,h-4);c.textAlign='right';c.fillText('1.260 s',w-8,h-4);
+  a.forEach((s,l)=>{
+    c.strokeStyle=c.fillStyle=l?'#ffaf7c':'#81e7cd';c.lineWidth=l?2.5:3;c.setLineDash(l?[5,4]:[]);
+    c.beginPath();s.forEach((n,j)=>c.lineTo(x(j),y(n)));c.stroke();
+    c.beginPath();c.arc(x(i),y(s[i]),l?4:7,0,Math.PI*2);c.fill();
+  });
+}
+for(const b of $('pulses').children)b.onclick=()=>{mode=b.dataset.mode;show()};
+for(const key of ['policy','channel','cursor'])$(key).oninput=show;
+function jump(t){$('cursor').value=t;show()}
+$('jump').onclick=()=>jump(207);$('prev').onclick=()=>jump(+$('cursor').value-1);$('next').onclick=()=>jump(+$('cursor').value+1);
+$('plot').onclick=e=>jump(196+Math.round(56*(e.offsetX-44)/($('plot').clientWidth-52)));
+window.onresize=show;
+function timing(which){
+  const bus=data.bus[which],failed=!bus.count;
+  active('modes',which);
+  const us=p=>(p/1e6).toFixed(2);
+  $('limit').textContent='Timeout '+(which==='extended'?'163.84':'40.96')+' µs';
+  $('edges').innerHTML=Array.from('10100100A',(bit,i)=>{
+    const empty=i>=bus.address.length,abort=failed&&i===4;
+    return '<div class="'+(empty?'empty':abort?'abort':'')+'">'+(empty?'—':abort?'Release':i===8?'ACK':bit)+'<span>'+(empty?'·':us(bus.address[i]))+'</span></div>'
+  }).join('');
+  $('why').textContent=failed?'After four regular rises the controller times out. Releasing the line creates a fifth rise only 5.97 µs after the fourth. The byte never completes.':'All eight bits cross, then the stock device acknowledges the address on the ninth clock.';
+  $('total').textContent=us(bus.elapsed)+' µs to '+(failed?'failure':'completion');
+  $('reads').innerHTML=['Pitot · 3 B','Barometer · 4 B','Compass · 7 B','Battery · 5 B'].map((name,i)=>'<tr><td>'+name+'</td><td>'+(failed?(i?'Skipped':'Timeout'):us(bus.lengths[i])+' µs')+'</td></tr>').join('');
+  $('count').textContent=bus.count+' completed bytes including addresses and pointers. Elapsed time includes the gaps between reads.';
+}
+for(const b of $('modes').children)b.onclick=()=>timing(b.dataset.mode);
+show();timing('slow');
+</script>
+</html>

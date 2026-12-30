@@ -1,10 +1,10 @@
 # ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--one-sample-behind). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--one-microsecond-late). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
-- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Keep the aircraft interface open until Abdullah reviews the design.
+- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Preserve the [approved logical connections](harness.md#agreed-wiring-direction). Keep device details and startup and failure policies open for review.
 - Maximum **one** subagent. The recovery work was completed in the main session. No background report is pending.
 - Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. No later level gate has agreed criteria. Propose its numbers and obtain agreement before implementing it.
 - The old polling cutoff and unpaced transport experiment are historical. The current [protocol](level0.md) and [scorer](../tools/level0.py) supersede them. Preserve old evidence.
@@ -181,11 +181,19 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - `./tools/cloud-test.sh` passed all seven portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 17/17. Chromium exercised all six axes and navigation at 320, 375 and 1,150 pixels. Native display, audio and a new Level 0 pair were outside this study.
 - Next review how the ready level reaches Abdullah’s programmable logic and which device semantics to retain. The host initiator always reads on schedule. No ARM guest, interrupt delivery, aircraft software, new RTL or Level 1 verdict.
 
+## Round 5 · One microsecond late
+
+- Abdullah selected one shared I²C bus for pressure, compass and battery, GNSS serial, a separate shaft pulse input and five independent outputs for elevator, left and right ailerons, rudder and motor. The dedicated SPI IMU and separate DRDY remain. [Wiring and reproduction](harness.md) distinguish those decisions from the provisional device behaviours.
+- In [the replay](evidence/harness.html) select **At falling edge**. The initial rounded schedule inflated a 1 µs delay to 5 ms and reversed the gyro sign at tick 207. Resolving travel inside the interval removes that artifact. Omitting the pulse changes the sign in both models. JSBSim still steps at 200 Hz with a single differential roll input. The symmetric tape matched the original roll flight field for field.
+- **I²C timing** uses two fresh stock SystemC processes per case. The first attempt stopped at a device timer. The probe now resumes after draining due callbacks. The 100 kHz control with reset timeout shows four regular clock rises and a fifth on release. The byte count remains zero. At 400 kHz with reset timeout or 100 kHz with extended timeout, all 31 bytes complete. No Tern sensor was attached.
+- At `runs/harness.Cxlg9Wjm`, `diff -qr` matched the live and portable captures, including all eight pairs of flights and three bus traces. `./tools/cloud-test.sh` passed eight portable CTests, the archive, comparison and scorer checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 21/21. Chromium checked both tabs, the chart, step controls, both scheduling choices, four pulse cases and three bus modes at 320, 375 and 1,150 pixels.
+- Next prototype the world-side pressure device with shared-line failure and recovery controls. GNSS framing, shaft pulse details, motor arming and persistent loss remain open. No aircraft-side code, new RTL, Level 1 verdict, native display or audio run, or fresh full Level 0 pair.
+
 ## Next independent work
 
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
 - Check the Tern model against independent airfoil, propeller and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. A recorded event should eventually select a particular sensor sample and its observed AXI response. Maintain a strict separation between private truth and the board-facing process.
-- Using the proposed airframe, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries before selecting buses. Then propose the Level 1 acceptance criteria.
+- Using the proposed airframe, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries for the selected connections. Then propose the Level 1 acceptance criteria.
 
 Generated output directories are ignored by Git. Only the private ALBATROSS work branch is authorized for these backups.

@@ -71,6 +71,8 @@ foreach(key nominal_v capacity_ah efficiency hotel_w)
 endforeach()
 if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)
+  add_test(NAME dynamics.harness COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/harness.py" "$<TARGET_FILE:tern-bench>")
   add_test(NAME imu.stream COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/imu_stream.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME imu.replay COMMAND Python3::Interpreter

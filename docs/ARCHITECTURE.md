@@ -36,6 +36,8 @@ The [IMU bench](imu.md) passes only six quantized codes per conversion to a sepa
 
 The [streaming experiment](imu-stream.md) holds each new Tern measurement for one 5 ms step. The observer verifies the previous measurement at the pins and on AXI before granting another world step. Only the isolated SPI fixture can suspend its clock between fixed requests. The ARM clock coordinator is separate.
 
+The [wiring study](harness.md) uses an offline five-channel pulse tape. The bench consumes the entire schedule before emitting any aircraft state. It preserves independent aileron travel and applies the differential component to the existing aerodynamic model. Only servo motion resolves the pulse time inside each 5 ms step. A separate [I²C probe](../board/i2c_timing.cpp) measures the lab's stock register device with fixed AXI requests. The two experiments share a viewer and run independently.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.
