@@ -4,6 +4,8 @@ Open [the captured IMU replay](evidence/imu.html) locally. Start with **Across u
 
 Now select **Miss update**. Read 2 repeats the earlier sample and its status changes. This is the distinction between an old but coherent conversion and a new one. The [earlier split reading](avionics.md) shows what can happen when the two bytes are selected independently.
 
+The [ten-second follow-up](imu-stream.md) steps the aircraft and SPI controller together. It follows 2,000 reads from power-up through a missed conversion and recovery.
+
 ## What ran
 
 The [runner](../tools/imu.py) verifies two fresh JSBSim Tern roll recordings, applies the [instrument quantization](../tools/avionics.py) and extracts the adjacent conversions at the first positive roll-rate crossing after the pulse. Only the six signed measurement codes for each admitted conversion enter the separate test process. No position, attitude, exact time of acquisition, sequence ID, fault mask or observer history appears in the device payload.

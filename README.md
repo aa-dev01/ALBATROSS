@@ -6,6 +6,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Watch the gyro miss a reversal
+
+Open [One sample behind](docs/evidence/stream.html) locally at **Read 207**. One missed conversion leaves the gyro reporting left roll while the fresh sample shows right roll. Step forward once to see them agree again. The [ten-second experiment](docs/imu-stream.md) checks 2,000 reads as Tern and the SPI controller advance together.
+
 ## Follow an IMU conversion through the SPI controller
 
 Open [the IMU replay](docs/evidence/imu.html) locally. Start on **Across update**. The first six bits of byte 4 arrive before the update and the last two after it. Switch to **Read 2** to see the new pitch value. The [device guide](docs/imu.md) follows all six axes through the stock Virtual ZedBoard SPI model and its AXI-Lite responses.

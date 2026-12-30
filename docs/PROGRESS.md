@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--six-axes-one-conversion). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--one-sample-behind). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -172,6 +172,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Reproduction](imu.md#reproduce) uses two verified Tern roll processes and five pairs of fresh SystemC processes per report. All ten raw CSVs from `runs/imu-release.D4Y2TK3g/report` matched `runs/imu-check.e4DKR74r/report`. Chromium checked all 130 byte selections at 320, 375 and 1,150 pixels. The narrow layout now wraps the bit labels to avoid overflow.
 - `./tools/cloud-test.sh` passed six portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed all 15 tests without skips. The offline audit rejects a changed bit even when the serial log, AXI and host agree on the wrong byte.
 - Next agree on device-specific semantics and how Abdullah wants to bring the ready level into his PL design. No interrupt or guest sees this bench. The stock SPI model is driven by fixed test requests, separate from the flight clock coordinator. Native display, audio and a full Level 0 pair were outside this study. No Level 1 verdict.
+
+## Round 5 · One sample behind
+
+- Open [the replay](evidence/stream.html) at **Read 207**. Suppressing acquisition 206 changes the measured roll rate from +0.06250°/s to −0.40625°/s. A valid repeat arrives at the same simulated time as the fresh sample. DRDY stays low and status changes from 0x03 to 0x01. The other 1,999 reads match.
+- [Reproduction and timing](imu-stream.md) cover the separate stepped Tern and SystemC processes. The paired study at `runs/imu-stream.NFMEPVhd/final` passed live and offline verification. Repeated traces matched exactly. A 210-step continuous clock control matched the accelerated version through recovery. Only the isolated SPI fixture used the shortcut. Each ten-second run had p99 above 5 ms.
+- The initial bench parser accepted `1EMPTY` without a separator. It now requires canonical messages. Tests also reject missing, reordered and malformed requests, changed pin or bus events and an incorrect final boundary.
+- `./tools/cloud-test.sh` passed all seven portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 17/17. Chromium exercised all six axes and navigation at 320, 375 and 1,150 pixels. Native display, audio and a new Level 0 pair were outside this study.
+- Next review how the ready level reaches Abdullah’s programmable logic and which device semantics to retain. The host initiator always reads on schedule. No ARM guest, interrupt delivery, aircraft software, new RTL or Level 1 verdict.
 
 ## Next independent work
 

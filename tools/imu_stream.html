@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBATROSS · One sample behind</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f3f1;color:#153846;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(920px,100%);margin:auto;padding:24px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #becac9;padding-bottom:15px;font:600 12px monospace;letter-spacing:.12em}
+header b,.warn{color:#ab411b}
+h1{font-size:clamp(35px,6vw,56px);line-height:1.04;letter-spacing:-.05em;margin:26px 0 12px}
+h2{font-size:18px;margin:0}p{margin:0;color:#415f69}small,footer{font-size:13px;color:#516b72}
+section{margin:16px 0;background:white;border-radius:12px;padding:20px 24px}
+.dark{color:white;background:#102f3c}.dark small{color:#b4d2d7}
+button,select{cursor:pointer;background:#fff;border:1px solid #afbec1;color:#173b47;border-radius:6px;padding:8px 12px;font:600 14px system-ui}
+button:hover,select:hover{border-color:#b04a27}button:disabled{opacity:.5;cursor:default}
+.dark button,.dark select{background:#204651;color:#f1f8f6;border-color:#48737d}
+.dark button[aria-pressed=true]{color:#102f3c;background:#99e5d7}
+#cursor{accent-color:#ffae7e;width:100%;margin:0 0 14px;cursor:ew-resize}
+#time{font:600 17px monospace;color:#ffd2af}
+#plot{display:block;width:100%;height:220px;cursor:crosshair}
+nav{justify-content:flex-start;gap:6px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+article{background:#e8f4f1;border-radius:8px;padding:14px}
+article+article{background:#fff0e5}
+article strong{display:block;font:600 clamp(18px,3vw,26px)/1.7 monospace}
+article span{font-size:14px;display:block}
+code{font:600 15px/1.7 monospace;letter-spacing:.02em;display:block;margin:4px 0}
+#why{font-weight:550;color:#193947}
+footer{padding-bottom:10px}
+@media(max-width:680px){
+main{padding:16px 12px}section{padding:14px}header{font-size:10px}
+button,select{font-size:12px;padding:8px}#time{font-size:14px}
+.cards{grid-template-columns:1fr}h2{font-size:16px}article{padding:10px 12px}code{font-size:13px}
+}
+</style>
+<main>
+<header>ALBATROSS / TERN A1 <b>05 &nbsp; IMU STREAM</b></header>
+<h1>One sample behind</h1>
+<p>One conversion goes missing as the roll rate crosses zero. Both SPI reads finish at the same simulated instant. Only one reports the new direction.</p>
+<section class="dark">
+<div class="row"><select id="axis" aria-label="Measurement"><option>Roll rate</option><option>Pitch rate</option><option>Yaw rate</option><option>Forward force / mass</option><option>Right force / mass</option><option>Down force / mass</option></select><output id="time"></output></div>
+<svg id="plot" role="img" aria-label="Two measured traces aligned by SPI read time"></svg>
+<input type="range" min="1" max="2000" value="207" id="cursor" aria-label="Read number">
+<div class="row"><nav><button id="prev" aria-label="Previous read">←</button><button id="jump">Read 207</button><button id="next" aria-label="Next read">→</button></nav><button id="zoom" aria-pressed="false">Full 10 s</button></div>
+</section>
+<section>
+<div class="row"><h2>Returned words</h2><small>Flags · Gyro XYZ · Specific force XYZ</small></div>
+<div class="cards">
+<article id="clean"></article>
+<article id="missed"></article>
+</div>
+<p id="why" aria-live="polite"></p>
+</section>
+<footer>200 Hz · Fixed roll input · JSBSim and stock Virtual ZedBoard SPI model. Every read was checked at the pins and on AXI. Times refer to the 5 ms boundary before each read. Sensor ages come from the observer. No guest or flight controller participated.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),bar=$('cursor'),plot=$('plot');
+let full=false;
+const hex=(n,size)=>(n&65535).toString(16).toUpperCase().padStart(size,'0');
+function draw(){
+ const t=+bar.value,k=$('axis').selectedIndex+1,last=data.words.length,miss=data.changed;
+ const div=k<=3?64:256,unit=k<=3?'°/s':'m/s²';
+ const get=(i,fault)=>fault&&i===miss?data.replacement:data.words[i-1];
+ const value=(i,fault)=>get(i,fault)[k]/div;
+ const a=full?1:Math.max(1,Math.min(last-12,t-6)),b=full?last:a+12;
+ const w=plot.clientWidth,x=i=>45+(i-a)*(w-59)/(b-a);
+ const ticks=Array.from({length:b-a+1},(_,i)=>a+i).filter(i=>get(i,false)[0]);
+ const values=ticks.flatMap(i=>[value(i,false),value(i,true)]);
+ const lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1/div;
+ const y=v=>172-(v-lo)*140/span;
+ const txt=(u,v,str,color,anchor='middle')=>'<text x="'+u+'" y="'+v+'" font-size="11" font-family="monospace" text-anchor="'+anchor+'" fill="'+color+'">'+str+'</text>';
+ let g=txt(4,13,unit,'#a8c9ce','start');
+ for(let i=0;i<3;i++){
+  const n=lo+i*span/2;
+  g+='<path d="M45 '+y(n)+'H'+(w-14)+'" stroke="#35535f"/>'+txt(39,y(n)+4,n.toFixed(2),'#bfd1d6','end');
+ }
+ if(lo<0&&hi>0)g+='<path d="M45 '+y(0)+'H'+(w-14)+'" stroke="#bacacc" stroke-dasharray="3 5"/>';
+ for(const i of [a,Math.round((a+b)/2),b])g+=txt(x(i),207,(i/200).toFixed(3)+' s','#c8dce2',i===b?'end':i===a?'start':'middle');
+ g+='<path d="M'+x(t)+' 17V185" stroke="#d6e0e3" stroke-dasharray="3 3"/>';
+ for(const fault of [false,true]){
+  const color=fault?'#ffad79':'#85e2d4';
+  const points=ticks.map(i=>x(i)+','+y(value(i,fault))).join(' ');
+  g+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="'+(fault?2:3)+'" stroke-dasharray="'+(fault?'5 5':'none')+'"/>';
+  if(get(t,fault)[0])g+='<circle cx="'+x(t)+'" cy="'+y(value(t,fault))+'" r="'+(fault?4:6)+'" fill="'+color+'"/>';
+  const r=get(t,fault),ok=r[0]&1,fresh=r[0]&2,age=fresh?5:10;
+  const words=hex(r[0],2)+' · '+r.slice(1).map(n=>hex(n,4)).join(' ');
+  const number=ok?value(t,fault).toFixed(k<=3?5:8)+' '+unit:'Unavailable';
+  const state=ok?'Sample #'+(t-age/5)+' · '+age+' ms old · '+(fresh?'new':'repeat'):'No completed conversion';
+  $(fault?'missed':'clean').innerHTML='<b class="'+(fault?'warn':'')+'">'+(fault?'Dashed · Drop #206':'Solid · All conversions')+'</b><strong>'+number+'</strong><span>'+state+'</span><code>'+words+'</code>';
+ }
+ plot.innerHTML=g;
+ plot.onpointerdown=e=>{const f=(e.clientX-plot.getBoundingClientRect().left-45)/(w-59);bar.value=Math.round(a+Math.min(1,Math.max(0,f))*(b-a));draw()};
+ $('time').textContent='Read '+t+' · '+(t/200).toFixed(3)+' s';
+ $('prev').disabled=t===1;$('next').disabled=t===last;
+ $('zoom').setAttribute('aria-pressed',String(full));$('zoom').textContent=full?'60 ms detail':'Full 10 s';
+ $('why').textContent=t===1?'Both devices are waiting for the first conversion. The zero words are invalid.':
+ t===miss?'The flag changes from 03 to 01. The repeated burst is valid but carries the previous six axes.':
+ t===miss+1?'Both reads now return sample #207. The missed conversion never reached the bus.':
+ 'The two bursts agree. Read 207 is the only difference in the flight.';
+}
+bar.oninput=$('axis').onchange=draw;
+$('prev').onclick=()=>{bar.stepDown();draw()};$('next').onclick=()=>{bar.stepUp();draw()};
+$('jump').onclick=()=>{bar.value=data.changed;full=false;draw()};
+$('zoom').onclick=()=>{full=!full;draw()};
+window.addEventListener('resize',draw);draw();
+</script>
+</html>

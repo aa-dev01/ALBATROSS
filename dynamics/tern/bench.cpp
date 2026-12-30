@@ -5,14 +5,16 @@
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 int main(int argc, char** argv) try {
     using namespace albatross;
-    const bool sources = argc == 3 && std::string_view(argv[2]) == "--sources";
+    const bool stepped = argc == 3 && std::string_view(argv[2]) == "--step-sources";
+    const bool sources = stepped || (argc == 3 && std::string_view(argv[2]) == "--sources");
     const std::string_view test = argc == 2 || sources ? argv[1] : "";
     if (test!="neutral" && test!="roll" && test!="pitch" && test!="yaw" && test!="cut")
-        throw std::invalid_argument("tern-bench neutral|roll|pitch|yaw|cut [--sources]");
+        throw std::invalid_argument("tern-bench neutral|roll|pitch|yaw|cut [--sources|--step-sources]");
     constexpr double dt = .005;
     Dynamics aircraft(dt, Dynamics::Model::tern);
     if (std::abs(aircraft.spanMetres()-2.4) > 1e-5) throw std::runtime_error("Wrong airframe");
@@ -21,10 +23,17 @@ int main(int argc, char** argv) try {
     std::cout << std::setprecision(15)
               << "tick,seconds,pitch,roll,yaw,throttle,agl_m,tas_mps,bank_rad,pitch_rad,heading_rad,"
                  "p_rad_s,q_rad_s,r_rad_s,rpm,thrust_n,shaft_w,remaining_wh,advance_ratio,prop_load_w";
-    // Private offline instrument inputs. Never route the truth CSV to a board.
+    // Private instrument inputs. Never route the truth CSV to a board.
     if (sources) std::cout << ",ax,ay,az,total_pa,static_pa,lat_deg,lon_deg,asl_m,vn,ve,vd";
     std::cout << '\n';
+    if (stepped) std::cout.flush();
     for (int tick=1; tick<=2000; ++tick) {
+        if (stepped) {
+            std::string request;
+            if (!std::getline(std::cin,request)) throw std::runtime_error("Missing world request");
+            if (request=="STOP") return 0;
+            if (request!="STEP "+std::to_string(tick)) throw std::runtime_error("Wrong world request");
+        }
         const double pulse = tick>200 && tick<=240 ? .12 : 0.;
         auto move = [](double& pos, double target, double rate) {
             pos += std::clamp(target-pos, -rate*dt, rate*dt);
@@ -54,6 +63,7 @@ int main(int argc, char** argv) try {
                       << ',' << t.east_mps << ',' << t.down_mps;
         }
         std::cout << '\n';
+        if (stepped) std::cout.flush();
     }
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

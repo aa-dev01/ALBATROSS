@@ -34,6 +34,8 @@ The separate [Tern bench](../dynamics/tern/bench.cpp) advances JSBSim with fixed
 
 The [IMU bench](imu.md) passes only six quantized codes per conversion to a separate SystemC process. A host test initiator drives the stock SPI controller through AXI-Lite. A world-side device plugin returns one frozen conversion per selection. The data-ready level is separate from the serial pins. The tests compare serial samples to observed AXI completions. No guest or flight-control path is attached.
 
+The [streaming experiment](imu-stream.md) holds each new Tern measurement for one 5 ms step. The observer verifies the previous measurement at the pins and on AXI before granting another world step. Only the isolated SPI fixture can suspend its clock between fixed requests. The ARM clock coordinator is separate.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

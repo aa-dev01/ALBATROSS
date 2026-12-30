@@ -105,5 +105,8 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   add_dependencies(imu-bench tern-imu)
   add_test(NAME board.imu COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tools/imu.py" --build "${CMAKE_BINARY_DIR}" --lab-build "${out}")
+  add_test(NAME board.imu-stream COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/imu_stream.py" "${CMAKE_BINARY_DIR}" "${out}")
+  set_tests_properties(board.imu-stream PROPERTIES TIMEOUT 90)
   set_tests_properties(board.imu PROPERTIES TIMEOUT 90)
 endif()
