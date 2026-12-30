@@ -70,6 +70,8 @@ foreach(key nominal_v capacity_ah efficiency hotel_w)
   target_compile_definitions(tern-bench PRIVATE "TERN_${key}=${value}")
 endforeach()
 if(BUILD_TESTING)
+  string(JSON propeller GET "${design}" propeller)
   add_test(NAME dynamics.tern COMMAND Python3::Interpreter
-    "${PROJECT_SOURCE_DIR}/tests/tern.py" "$<TARGET_FILE:tern-bench>")
+    "${PROJECT_SOURCE_DIR}/tests/tern.py" "$<TARGET_FILE:tern-bench>"
+    "${jsbsim_SOURCE_DIR}/engine/${propeller}.xml")
 endif()

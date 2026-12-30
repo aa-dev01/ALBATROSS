@@ -96,6 +96,13 @@ double Dynamics::motorWatts() const {
     return impl_->fdm.GetPropulsion()->GetEngine(0)->GetPowerAvailable() * (745.7 / 550.);
 }
 
+double Dynamics::advanceRatio() const {
+    return impl_->fdm.GetPropertyValue("propulsion/engine/advance-ratio");
+}
+double Dynamics::propellerLoadWatts() const {
+    return impl_->fdm.GetPropertyValue("propulsion/engine/propeller-power-ftlbps") * (745.7 / 550.);
+}
+
 Aerodynamics Dynamics::aerodynamics() const {
     const auto& aero = *impl_->fdm.GetAerodynamics();
     const auto& transform = impl_->fdm.GetAuxiliary()->GetTw2b();

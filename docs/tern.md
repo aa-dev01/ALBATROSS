@@ -2,7 +2,9 @@
 
 ![Tern A1 with an offset pitot, high wing, tail boom and fixed tricycle gear](evidence/Tern-A1.jpg)
 
-**Cut the power. Watch the propeller.** Open [the flight study](evidence/tern.html) locally with both JPEGs beside it. Choose **Motor cut** and **0 W · 1.24 s**. At tick 248 the shaft input has reached zero. The propeller still turns at **5,196 rpm** and the model reports **6.16 N** of forward thrust. The rotating assembly stores energy. By ten seconds the airflow keeps the prop turning at 2,066 rpm, with thrust close to zero.
+**Cut the power. Watch the propeller.** Open [the flight study](evidence/tern.html) locally with both JPEGs beside it. Choose **Motor cut** and **0 W · 1.24 s**. At tick 248 the shaft input has reached zero. The propeller still turns at **5,196 rpm** and the model reports **6.16 N** of forward thrust. Select **Propeller load** at that same tick. The propeller absorbs 179 W from the slowing rotor. A spinning propeller alone cannot tell you whether the motor is powered.
+
+**Select Table limit · 1.860 s**, focus the time slider and press the left arrow once. Advance ratio drops from 0.58686 to 0.58646. That one step crosses the edge of the available data. The shaded region marks where the motor-cut result depends on the table boundary.
 
 This is an original electric UAV concept for ALBATROSS. It runs in a separate JSBSim bench. The existing deck and recordings still fly the Cub. No board, automatic trim or feedback controller participates.
 
@@ -27,7 +29,7 @@ I chose a high wing and a conventional tail so the pitch, roll and yaw experimen
 
 ## Five ten-second experiments
 
-Start pointed west over Tempelhof, 300 m above flat ground, 18 m/s true airspeed, 2° angle of attack, 5,200 rpm and 30% throttle. No wind. Each run integrates 2,000 steps of 5 ms. The viewer takes every eighth sample. CSV files retain every tick.
+Start pointed west over Tempelhof, 300 m above flat ground, 18 m/s true airspeed, 2° angle of attack, 5,200 rpm and 30% throttle. No wind. Each run integrates 2,000 steps of 5 ms. The viewer and CSV files retain every tick. The viewer rounds the plotted values.
 
 - **Neutral** keeps all surfaces centred. At ten seconds height is 300.31 m, bank is 13.79° left and heading is about 239°. Looking at height alone would miss a turn of more than 30°.
 - **Motor cut** follows the same first second and then ramps to zero over 48 ticks. At ten seconds the aircraft is at 269.25 m, about 31 m below the powered case.
@@ -41,7 +43,13 @@ The [generator](../dynamics/tern/generate.py) builds a temporary copy of the pin
 
 The 36 km/h stall-speed input is an assumption. The drag estimate includes a 0.0258 baseline, 0.004 fixed gear increment and 0.0377 induced factor. Check low-Reynolds-number lift, drag and pitching moments against airfoil data and test the complete aircraft across speed and centre-of-gravity changes before interpreting stability. Ground reactions, landing loads and structural limits are absent.
 
-The pinned JSBSim file `engine/APC_18x8E.xml` supplies advance-ratio tables and rpm corrections. Verify with thrust, torque, rpm and current measurements across airspeed. Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant 12 W. This ignores voltage sag, temperature and reserves. The brief runs do not establish endurance or physical flight safety.
+### Why the last 2,066 rpm need a warning
+
+Advance ratio J is local axial airspeed divided by the product of propeller diameter and revolutions per second. It rises as the propeller slows. The [pinned 18 × 8 tables](https://github.com/JSBSim-Team/jsbsim/blob/66f7fafc07fe13e7ede9db20873030fed2881713/engine/APC_18x8E.xml) end at J = 0.5867. [FGTable](https://github.com/JSBSim-Team/jsbsim/blob/66f7fafc07fe13e7ede9db20873030fed2881713/src/math/FGTable.cpp) holds the endpoint outside the range. Separate rpm corrections still apply. [FGPropeller](https://github.com/JSBSim-Team/jsbsim/blob/66f7fafc07fe13e7ede9db20873030fed2881713/src/models/propulsion/FGPropeller.cpp) evaluates J and load before updating rpm. The CSV records those actual evaluations alongside the resulting shaft speed.
+
+All four powered scenarios remain in range. Only the cut exceeds it, from tick 372 through tick 2,000. At ten seconds J = 1.4311. The model still absorbs 4.01 W at zero input. The table contains only positive power coefficients, so it cannot establish a windmilling equilibrium driven by the airflow. The later speed, thrust and trajectory are conditional on that limitation. Extending the model needs thrust and torque data at high J, including the zero-torque crossing, plus electrical measurements across airspeed.
+
+Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant 12 W. This ignores voltage sag, temperature and reserves. The brief runs do not establish endurance or physical flight safety.
 
 ## Proposed board boundary for discussion
 

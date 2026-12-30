@@ -32,8 +32,10 @@ def main():
             raise ValueError('Missing design sample')
         def extract(r):
             return [round(float(r[k]),4) for k in ('agl_m','tas_mps','rpm','shaft_w','remaining_wh')] + [
-                round(degrees(float(r[k])),4) for k in ('bank_rad','pitch_rad','heading_rad')]
-        cases[mode] = dict(sha256=sha256(raw).hexdigest(), samples=[extract(r) for r in rows[7::8]])
+                round(degrees(float(r[k])),4) for k in ('bank_rad','pitch_rad','heading_rad')] + [
+                round(float(r['advance_ratio']),6),round(float(r['prop_load_w']),3),
+                round(float(r['thrust_n']),4)]
+        cases[mode] = dict(sha256=sha256(raw).hexdigest(), samples=[extract(r) for r in rows])
     for jpg in ['Tern-A1.jpg','Tern-plan.jpg']:
         shutil.copyfile(ROOT/'docs/evidence'/jpg, out/jpg)
     template = Path(__file__).with_suffix('.html').read_text()

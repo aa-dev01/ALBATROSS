@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 29 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--tern-a1). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--propeller-table-audit). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -149,6 +149,13 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - `./tools/cloud-test.sh` passed three portable CTests, the archive, comparison and scoring checks, four exact replay pairs and all five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 11/11 including live clock tests, also after workspace restart. No native SDL, audio or new full Level 0 campaign.
 - All five fresh process pairs and complete reports agreed byte for byte between both builds in `runs/tern-review.ypMNdorg`. Regenerating the XML matched the tracked model in `runs/tern-check.je49iESx`. Blender 4.3.2 exported the scene and GLB in `runs/tern-study.TwUw5nPL/release`. Reimport gave 220 meshes and 1.56 m length. Chromium exercised both views, all four comparisons, eight quantities and time controls at 375 and 1,150 pixels.
 - Review the [proposed boundary](tern.md#proposed-board-boundary-for-discussion) with Abdullah. Keep the cockpit, observer and aircraft separated. Ground handling and measured aerodynamic and propulsion data are still missing.
+
+## Round 5 · Propeller table audit
+
+- The initial study incorrectly attributed the residual 2,066 rpm to airflow sustaining the propeller. The [audit](tern.md#why-the-last-2066-rpm-need-a-warning) found positive absorbed power throughout. The propeller coasts down and reaches the table boundary at tick 372. The model cannot establish equilibrium beyond that boundary. No force coefficients or pilot inputs changed.
+- `runs/tern-power.K25Tnaxa` holds five paired flights per build. Every original CSV field matched the previous study. Both fresh reports matched, including two new JSBSim diagnostics. The regression checks both pinned tables, all 1,629 out-of-range ticks and four in-range controls. Chromium exercised eleven quantities, both views, all pilot choices and the transition between ticks 371 and 372 at 375 and 1,150 pixels.
+- After adding the diagnostics, `./tools/cloud-test.sh` again passed all three portable CTests and five reference comparisons. All 11 headless board-build tests passed without skips.
+- The [viewer](evidence/tern.html) now retains all 2,000 samples per run. Use **Motor cut** then **Table limit**. Level 1 and the board interface remain open.
 
 ## Next independent work
 

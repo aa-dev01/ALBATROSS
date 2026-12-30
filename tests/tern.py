@@ -33,6 +33,13 @@ for gain in xml.findall('flight_control/channel/*'):
           'Unexpected input to manual surface travel')
 
 exe = sys.argv[1]
+propeller = ET.parse(sys.argv[2])
+for name in ['C_THRUST','C_POWER']:
+    table = propeller.findtext(f"table[@name='{name}']/tableData")
+    points = [list(map(float,line.split())) for line in table.strip().splitlines()]
+    check((points[0][0],points[-1][0]) == (0.,.5867), 'Review the plotted propeller limits')
+    if name == 'C_POWER':
+        check(all(cp>0 for _,cp in points), 'Review the coasting power interpretation')
 runs = {}
 for mode in ('neutral','pitch','roll','yaw','cut'):
     first,second = [subprocess.check_output([exe,mode]) for _ in range(2)]
@@ -46,11 +53,17 @@ for mode in ('neutral','pitch','roll','yaw','cut'):
         check(isclose(r['shaft_w'],design['motor_w']*r['throttle'],abs_tol=1e-8),'Power mismatch')
         energy -= (r['shaft_w']/pack['efficiency']+pack['hotel_w'])/720000
         check(isclose(energy,r['remaining_wh']),'Energy mismatch')
+    outside = [i for i,r in enumerate(rows,1) if not 0 <= r['advance_ratio'] <= .5867]
+    check(outside == (list(range(372,2001)) if mode=='cut' else []),
+          'Unexpected propeller table coverage in '+mode)
+    check(all(r['prop_load_w'] > 0 for r in rows), 'Expected a positive propeller load')
     runs[mode] = rows
     check(rows[:200] == runs['neutral'][:200],'Changed before pilot input')
 for mode,rate in [('pitch','q_rad_s'),('roll','p_rad_s'),('yaw','r_rad_s')]:
     check(runs[mode][239][rate]>runs['neutral'][239][rate], 'Reversed '+mode+' response')
-check(runs['cut'][247]['shaft_w'] == 0 and runs['cut'][247]['rpm']>0,'Expected a windmilling propeller')
+check(runs['cut'][247]['shaft_w'] == 0 and runs['cut'][247]['rpm']>0,'Expected a coasting propeller')
+check(runs['cut'][247]['thrust_n']>0 and runs['cut'][247]['rpm']<runs['cut'][246]['rpm'],
+      'Expected residual thrust while losing shaft speed')
 check(runs['cut'][-1]['remaining_wh']>runs['neutral'][-1]['remaining_wh'],'Motor cut did not save energy')
 check(subprocess.run([exe,'invalid'],capture_output=True).returncode != 0,'Unexpected scenario')
 print('Tern A1 geometry, five replay pairs, energy, control signs and motor cut checked')

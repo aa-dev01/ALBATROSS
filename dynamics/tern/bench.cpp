@@ -19,7 +19,7 @@ int main(int argc, char** argv) try {
     double remaining = TERN_nominal_v * TERN_capacity_ah;
     std::cout << std::setprecision(15)
               << "tick,seconds,pitch,roll,yaw,throttle,agl_m,tas_mps,bank_rad,pitch_rad,heading_rad,"
-                 "p_rad_s,q_rad_s,r_rad_s,rpm,thrust_n,shaft_w,remaining_wh\n";
+                 "p_rad_s,q_rad_s,r_rad_s,rpm,thrust_n,shaft_w,remaining_wh,advance_ratio,prop_load_w\n";
     for (int tick=1; tick<=2000; ++tick) {
         const double pulse = tick>200 && tick<=240 ? .12 : 0.;
         auto move = [](double& pos, double target, double rate) {
@@ -40,7 +40,8 @@ int main(int argc, char** argv) try {
                   << ',' << u.throttle << ',' << t.agl_m << ',' << t.airspeed_mps << ','
                   << t.roll_rad << ',' << t.pitch_rad << ',' << t.heading_rad << ','
                   << t.p_rad_s << ',' << t.q_rad_s << ',' << t.r_rad_s << ',' << aircraft.rpm()
-                  << ',' << aircraft.thrustN() << ',' << watts << ',' << remaining << '\n';
+                  << ',' << aircraft.thrustN() << ',' << watts << ',' << remaining
+                  << ',' << aircraft.advanceRatio() << ',' << aircraft.propellerLoadWatts() << '\n';
     }
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
