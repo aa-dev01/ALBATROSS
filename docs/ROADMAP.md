@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 5 is in design review.** Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 5 is in design review.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 

@@ -1,5 +1,7 @@
 # ALBATROSS
 
+[Remaining work](TODO.md) · [Progress](docs/PROGRESS.md) · [Roadmap](docs/ROADMAP.md)
+
 **[Tern A1 · Round 5 design study](docs/tern.md)**
 
 ![Tern A1 high-wing electric UAV](docs/evidence/Tern-A1.jpg)
