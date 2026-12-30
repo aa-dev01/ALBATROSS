@@ -4,6 +4,8 @@ Open [avionics.html](evidence/avionics.html) locally. It works offline as a sing
 
 The [Tern A1](tern.md) is responding to the same recorded aileron pulse in both cases. This is a deliberately vulnerable instrument model beside a control. The timings and encodings are experiments for the design review. No ZedBoard or commercial sensor produced this fault.
 
+The follow-up [six-axis IMU bench](imu.md) exercises the actual simulated SPI controller. It latches the whole conversion at chip select. The two-byte experiment below remains a separate counterexample.
+
 ## A read across the world boundary
 
 The pilot requests 12% right roll at 1 s. The aircraft is still rolling slightly left. The rate changes sign between the next two samples shown below. One count is 1/64 °/s, stored as a signed 16-bit integer.
@@ -82,11 +84,11 @@ A candidate bench stimulus is a 20 ms frame with 1–2 ms pulses and 1.5 ms surf
 
 The [pinned platform](https://github.com/aa-dev01/Virtual_ZedBoard_Lab/blob/141b98a1194f454abf54e057d19d16ea11561d5f/src/arm/platform.cpp) has optional SPI and I²C paths. Its SPI engine binds reset, chip select, serial clock, MOSI and MISO. The I²C engine resolves open-drain clock and data. The SPI fixture has no dedicated data-ready input in that binding. A separate path is needed for an interrupt. The existing model can keep select asserted between byte requests. The 100 ns gaps are specific to this prefix of the stock transaction. Other workloads may change them.
 
-On the rootless cloud build, 20 stock adapter checks and both stock single-guest integrations passed. They exercised the existing lab devices. The Tern bench never opened a board connection. There is no verified flight-device mapping through the [lockstep host](lockstep.md) yet.
+On the rootless cloud build, 20 stock adapter checks and both stock single-guest integrations passed. They exercised the existing lab devices. The original split-reading study never opened a board connection. There is no verified flight-device mapping through the [lockstep host](lockstep.md) yet.
 
 ## Next review and test
 
-1. Decide whether the IMU holds a whole six-axis conversion across a burst, and whether it exposes a ready line, an overrun indication or a FIFO. I suggest a coherent burst plus a separate ready edge for the first experiment. Choose a real device before claiming those semantics for hardware.
+1. Use the approved dedicated SPI IMU with a separate ready signal and a coherent six-axis burst. The [test device](imu.md) uses a ready level and an overlap bit. Choose a real part before assuming those semantics for hardware.
 2. Agree on the slow sensors, actuator channels, startup and loss behaviour. Actual device observations and agreed status bits are the only inputs to the aircraft. Keep raw source rows, sample indices, truth, clipping provenance, simulated fault switches and observer timestamps private.
 3. With agreed signals and Abdullah's implementation, record a transfer across a 5 ms hold. Compare selection, clock edges, actual bytes and the observed AXI completion. Test before, at and after publication. If the board stops, retain the last settled boundary and unfinished transaction, report the halt and never synthesize an answer. Distinguish late simulated responses from a host timeout.
 4. Review Level 1 numerical targets separately before implementing its verdict.

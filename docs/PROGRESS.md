@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--the-split-reading). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--six-axes-one-conversion). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -164,6 +164,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The pinned rootless lab passed all 20 SPI/I²C adapter tests and both stock Linux single-guest integrations at `runs/tern-rack.mtxVp5m7`. The [SPI prefix](evidence/tern-spi.log) preserves the first three bytes of clock activity. Only the timing enters the offline experiment. The 25 MHz clock and 100 ns gaps give a 420 ns interval for mixed reads, versus 8 µs for the initial 1 MHz example. No Tern device was attached to these guests.
 - `./tools/cloud-test.sh` passed four portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed 12/12. Chromium exercised both schedules, time selection, instrument ages and independent switches at 320, 375 and 1,150 pixels. Native display, audio and a fresh full Level 0 pair were outside this study.
 - Next review whether the IMU should latch a six-axis burst and expose a separate ready edge, then settle the sensor and actuator choices with Abdullah. A live test must inspect actual select, serial and AXI events. The offline sweep says nothing about meeting a flight deadline.
+
+## Round 5 · Six axes, one conversion
+
+- Abdullah agreed to dedicated SPI, separate data ready and a coherent six-axis IMU burst. The [prototype contract](imu.md) records the remaining assumptions. The new device and test initiator are host-side. The lab, VHDL and guest are unchanged.
+- Open [the captured replay](evidence/imu.html) at **Across update**, byte 4. Six old bits have already crossed when the next conversion is admitted. AXI returns 0x17 at +130 ns. Read 2 carries 0x18. DRDY stays high across both selections until the second completes. Compare Before, Exact tie, After and Miss update. A ready level can cover multiple conversions.
+- [Reproduction](imu.md#reproduce) uses two verified Tern roll processes and five pairs of fresh SystemC processes per report. All ten raw CSVs from `runs/imu-release.D4Y2TK3g/report` matched `runs/imu-check.e4DKR74r/report`. Chromium checked all 130 byte selections at 320, 375 and 1,150 pixels. The narrow layout now wraps the bit labels to avoid overflow.
+- `./tools/cloud-test.sh` passed six portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed all 15 tests without skips. The offline audit rejects a changed bit even when the serial log, AXI and host agree on the wrong byte.
+- Next agree on device-specific semantics and how Abdullah wants to bring the ready level into his PL design. No interrupt or guest sees this bench. The stock SPI model is driven by fixed test requests, separate from the flight clock coordinator. Native display, audio and a full Level 0 pair were outside this study. No Level 1 verdict.
 
 ## Next independent work
 

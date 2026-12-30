@@ -94,3 +94,16 @@ if(BUILD_TESTING)
     target_compile_definitions(${target} PRIVATE ALB_COSTS)
   endforeach()
 endif()
+
+# World-side instrument and host-only bench against the stock SPI controller.
+add_library(tern-imu MODULE imu/plugin.cpp)
+target_include_directories(tern-imu SYSTEM PRIVATE "${lab}/include")
+target_compile_options(tern-imu PRIVATE -Wall -Wextra -Wpedantic -Werror -fvisibility=hidden)
+if(BUILD_TESTING AND ALBATROSS_WORLD)
+  add_executable(imu-bench imu/bench.cpp)
+  target_link_libraries(imu-bench PRIVATE lab-clock-deps)
+  add_dependencies(imu-bench tern-imu)
+  add_test(NAME board.imu COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tools/imu.py" --build "${CMAKE_BINARY_DIR}" --lab-build "${out}")
+  set_tests_properties(board.imu PROPERTIES TIMEOUT 90)
+endif()

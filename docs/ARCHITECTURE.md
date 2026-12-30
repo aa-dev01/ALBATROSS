@@ -30,7 +30,9 @@ The desktop never boots QEMU. The timing study uses existing guest diagnostics a
 
 ### Tern A1 design bench
 
-The separate [Tern bench](../dynamics/tern/bench.cpp) advances JSBSim with fixed pilot inputs. Its optional `--sources` CSV is observer-private. The [instrument study](avionics.md) schedules conversions from those rows, then compares two byte-selection policies. A saved SPI prefix supplies timing for a second offline sweep. There is no live path from these rows to the board. The native Cub and its tape format are unchanged.
+The separate [Tern bench](../dynamics/tern/bench.cpp) advances JSBSim with fixed pilot inputs. Its optional `--sources` CSV is observer-private. The [instrument study](avionics.md) schedules conversions from those rows, then compares two byte-selection policies. A saved SPI prefix supplies timing for a second offline sweep. The native Cub and its tape format are unchanged.
+
+The [IMU bench](imu.md) passes only six quantized codes per conversion to a separate SystemC process. A host test initiator drives the stock SPI controller through AXI-Lite. A world-side device plugin returns one frozen conversion per selection. The data-ready level is separate from the serial pins. The tests compare serial samples to observed AXI completions. No guest or flight-control path is attached.
 
 ## One tick in the world
 

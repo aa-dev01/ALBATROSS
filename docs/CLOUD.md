@@ -43,7 +43,7 @@ This deliberately small task tests whether the session can use the project and r
 | Check | Expected evidence |
 |---|---|
 | Inputs | Pinned JSBSim SHA-256 and all four assets pass. The clock archive manifest checks 12 historical files. |
-| CTest | `world.components`, `world.tapes`, [`dynamics.tern`](tern.md) and [`dynamics.avionics`](avionics.md) pass. Avionics checks source timing, missing updates and two byte schedules. Tern checks geometry, five pairs of fresh processes, control signs and motor cut. The tape suite exercises corrupt recordings and board-window protocol errors without a live board. |
+| CTest | `world.components`, `world.tapes`, [`dynamics.tern`](tern.md), [`dynamics.avionics`](avionics.md), [`imu.pins` and `imu.replay`](imu.md) pass. Avionics checks source timing, missing updates and two byte schedules. Tern checks geometry, five pairs of fresh processes, control signs and motor cut. The tape suite exercises corrupt recordings and board-window protocol errors without a live board. |
 | Diagnostic contracts | [Archived clock mutations](../tests/clock_contract.py) are rejected. [Capture comparisons](../tests/clock_diff.py) locate changed events and flag missing evidence. [Scorer tests](../tests/gate.py) check the existing Level 0 rules. |
 | Fresh processes | [Replay check](../tests/cloud_replay.py) generates Tempelhof, Berlin, Tempest and Ocean twice each at seed 26061948. Every same-build pair must match byte for byte. `--check` reintegrates each flight. |
 | Instrument history | Two all-fault Tempest exports match. All 96,000 rows must be ordered. The blocked pitot is valid at tick 2,500 with sample 2,496 and origin 1,799. |

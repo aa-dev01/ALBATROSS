@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALBATROSS · Six axes, one conversion</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f3f2;color:#102f3c;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,100%);margin:auto;padding:24px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{border-bottom:1px solid #b2c3c6;letter-spacing:.1em;font:600 12px monospace;padding-bottom:16px}
+header b{color:#a84218}h1{font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.05em;margin:24px 0 12px}
+h2{font-size:18px;margin:0}p{color:#445d66;margin:0}nav{justify-content:flex-start;margin:20px 0 12px;gap:6px}
+button{color:#183843;background:white;border:1px solid #b4c7cc;border-radius:6px;font:600 14px system-ui;cursor:pointer;padding:9px 13px}
+button:hover{border-color:#b44e1f}button[aria-pressed=true]{background:#153645;color:white}
+section{padding:21px 24px;background:white;border-radius:12px;margin:12px 0}
+.dark{color:white;background:#102e3c}.dark p{color:#c3d6dd;font-size:14px}
+small{font-size:13px;color:#516c76}.dark small{color:#8ce4d4}
+svg{display:block;width:100%;height:166px}
+#frames{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#frames button{text-align:left;padding:13px;line-height:1.6}
+#frames span{display:block;font:600 17px/1.7 monospace;white-space:pre}
+#frames button[aria-pressed=true],#bytes button[aria-pressed=true]{color:#102f3c;background:#d9f6ec;border-color:#25937a}
+#bytes{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin:12px 0}
+#bytes button{padding:6px 0;font:600 16px monospace}
+#bytes span{font-size:11px;display:block;margin-bottom:3px;color:#50626b}
+#bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:12px 0}
+#bits div{text-align:center;background:#e6f0f4;color:#235369;border-radius:5px;padding:8px 0}
+#bits .later{background:#ffeadc;color:#9f3a12}
+#bits b{display:block;font:600 23px monospace}
+#bits span{font:13px monospace}
+#readout{font-weight:600;color:#163b49}
+footer{font-size:12px;color:#546970}
+@media(max-width:720px){
+main{padding:16px 12px}header{font-size:10px}section{padding:14px}
+button{font-size:12px;padding:8px}
+#frames{grid-template-columns:1fr;gap:6px}#frames button{padding:8px}
+#frames span{font-size:14px}#bytes{grid-template-columns:repeat(7,1fr)}
+#bits{gap:2px}#bits span{font-size:10px}#bits b{font-size:18px}
+h2{font-size:16px}#readout{font-size:13px}
+}
+@media(max-width:440px){#bits{grid-template-columns:repeat(4,1fr);gap:4px}#bits span{font-size:12px}}
+</style>
+<main>
+<header>ALBATROSS / TERN A1 <b>05 &nbsp; SPI + IMU</b></header>
+<h1>Six axes, one conversion</h1>
+<p>Inspect two reads from the Virtual ZedBoard SPI model. Move the first read across a gyro update or suppress that update entirely.</p>
+<nav aria-label="First read timing">
+<button data-key="before">Before</button><button data-key="during">Across update</button><button data-key="at">Exact tie</button><button data-key="after">After</button><button data-key="missed">Miss update</button>
+</nav>
+<section class="dark">
+<div class="row"><h2>Data ready and chip select</h2><small id="edge"></small></div>
+<svg id="plot" role="img" aria-label="Recorded DRDY and active-low chip select around the world boundary"></svg>
+<p id="note"></p>
+</section>
+<section>
+<div class="row"><h2>What did the bus return?</h2><small>Gyro X Y Z · Acceleration X Y Z</small></div>
+<div id="frames"><button></button><button></button></div>
+<div class="row"><h2 id="focus"></h2><small>Signed 16-bit axes, high byte first</small></div>
+<div id="bytes"></div>
+<div class="row"><b id="pins"></b><small>Rising edges · ns from boundary</small></div>
+<div id="bits"></div>
+<p id="readout" aria-live="polite"></p>
+</section>
+<footer>Captured with the stock Verilated SPI controller and a simulated Tern IMU. The AXI requests came from a SystemC test bench. DRDY is a separate bench signal. No ARM guest, aircraft firmware or physical board participated.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),chart=$('plot');
+const trials=[...document.querySelectorAll('nav button')],frames=[...document.querySelectorAll('#frames button')];
+const names=['Flags','GX H','GX L','GY H','GY L','GZ H','GZ L','AX H','AX L','AY H','AY L','AZ H','AZ L'];
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const notes={
+ during:'Sample #206 arrives while #205 is being read. DRDY stays high. The second read collects #206 without another rising edge.',
+ before:'The first read finishes before #206 arrives. DRDY goes low and rises again when the next conversion is ready.',
+ at:'The device receives #206 before the select edge at the same simulated time. The unread #205 is replaced.',
+ after:'The first read starts after #206 has replaced #205. The second read repeats #206 with the unread flag clear.',
+ missed:'The second conversion never arrives. DRDY drops after read 1. Read 2 returns #205 again, with the unread flag clear.'
+};
+let mode='during',burst=0,index=4;
+function draw(){
+ const events=data.runs[mode].events;
+ const find=key=>events.filter(r=>r[1]===key);
+ const ns=t=>(t-data.edge)/1000;
+ const signed=n=>(n>0?'+':'')+n;
+ const w=chart.clientWidth, left=48, x=t=>left+(w-left-6)*(t+8000)/25000;
+ let svg='';
+ const label=(u,v,str,color,anchor='middle')=>'<text x="'+u+'" y="'+v+'" fill="'+color+'" font-family="monospace" font-size="12" text-anchor="'+anchor+'">'+str+'</text>';
+ for(let n=-5;n<=15;n+=5){
+  if(w<420 && (n===5||n===15))continue;
+  const u=x(n*1000);
+  svg+='<path d="M'+u+' 24V139" stroke="'+(n===0?'#ffa876':'#365763')+'"/>'+label(u,157,n+' µs','#c1d7de');
+ }
+ svg+=label(x(0),16,mode==='missed'?'No update':'#206 ready','#ffb18a');
+ for(const [key,name,y,invert,color] of [['drdy','DRDY',46,false,'#81eed5'],['select','CS_n',106,true,'#a8ceff']]){
+  let v=0,d='';
+  const height=()=>y+(invert?v:1-v)*22;
+  for(const [t,,bit] of find(key)){
+   if(ns(t)<-8000){v=bit;continue}
+   if(!d)d='M'+left+' '+height();
+   d+='H'+x(ns(t));v=bit;d+='V'+height();
+  }
+  if(!d)d='M'+left+' '+height();
+  svg+=label(0,y+14,name,color,'start')+'<path d="'+d+'H'+x(17000)+'" stroke="'+color+'" stroke-width="2.5" fill="none"/>';
+ }
+ const cs=find('select'),rise=find('sample'),rx=find('rx_response');
+ const p=x(ns(cs[burst*2][0])),q=x(ns(cs[burst*2+1][0]));
+ svg+='<rect x="'+p+'" width="'+(q-p)+'" y="88" height="48" rx="4" fill="#9cc5ff" opacity=".14"/>';
+ const n=burst*13+index;
+ svg+='<rect x="'+x(ns(rise[n*8][0]))+'" y="95" height="34" fill="#ffb182" width="'+Math.max(3,x(280)-x(0))+'"/>';
+ chart.innerHTML=svg;
+ $('edge').textContent='World time '+(1.035).toFixed(3)+' s';
+ $('note').textContent=notes[mode];
+ trials.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===mode)));
+ frames.forEach((b,j)=>{
+  const bytes=rx.slice(j*13,j*13+13).map(r=>r[2]);
+  const words=data.codes.map(c=>c.map(v=>hex((v>>8)&255)+hex(v&255)).join(' '));
+  const shown=bytes.slice(1).map(hex).join('').match(/..../g).join(' ');
+  const flags=bytes[0],source=205+words.indexOf(shown);
+  b.innerHTML='Read '+(j+1)+' · #'+source+' · '+(flags&2?'unread':'repeat')+(flags&4?' · overlap':'')+'<span>'+shown+'</span>';
+  b.setAttribute('aria-pressed',String(burst===j));
+ });
+ $('focus').textContent='Read '+(burst+1)+' · byte '+index;
+ $('bytes').replaceChildren(...names.map((name,i)=>{
+  const b=document.createElement('button');b.innerHTML='<span>'+name+'</span>'+hex(rx[13*burst+i][2]);
+  b.setAttribute('aria-pressed',String(i===index));b.onclick=()=>{index=i;draw();$('bytes').children[i].focus()};return b;
+ }));
+ $('pins').textContent='MISO · '+names[index];
+ $('bits').replaceChildren(...rise.slice(8*n,8*n+8).map(([t,,v])=>{
+  const box=document.createElement('div');box.className=t>=data.edge?'later':'';
+  box.innerHTML='<b>'+(v&1)+'</b><span>'+signed(ns(t))+'</span>';return box;
+ }));
+ $('readout').textContent='AXI returned 0x'+hex(rx[n][2])+' at '+signed(ns(rx[n][0]))+' ns. '+(index===0?'Bit 0 valid · bit 1 unread · bit 2 overlap.':'Blue bits preceded the boundary. Orange bits followed it.');
+}
+trials.forEach(b=>b.onclick=()=>{mode=b.dataset.key;draw()});
+frames.forEach((b,j)=>b.onclick=()=>{burst=j;draw()});
+window.addEventListener('resize',draw);draw();
+</script>
+</html>

@@ -6,6 +6,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Follow an IMU conversion through the SPI controller
+
+Open [the IMU replay](docs/evidence/imu.html) locally. Start on **Across update**. The first six bits of byte 4 arrive before the update and the last two after it. Switch to **Read 2** to see the new pitch value. The [device guide](docs/imu.md) follows all six axes through the stock Virtual ZedBoard SPI model and its AXI-Lite responses.
+
 ## Catch a split gyro reading
 
 Open [the offline avionics replay](docs/evidence/avionics.html) locally and press **Hold both bytes**. The roll rate changes without another flight. Switch to **25 MHz · lab trace** to reuse the byte timing captured during a stock Virtual ZedBoard boot. The [wiring proposal and experiment](docs/avionics.md) explain what is simulated and what the lab actually measured.
