@@ -7,13 +7,20 @@ namespace albatross::pressure {
 // Each instance sees the same resolved lines and owns its own conversion.
 class Sensor {
 public:
-    static constexpr unsigned pitot = 0x28, barometer = 0x76;
+    static constexpr unsigned pitot = 0x28, barometer = 0x76, compass = 0x1e, battery = 0x40;
+    static constexpr unsigned width(unsigned address) {
+        return address==pitot ? 2 : address==barometer ? 3 : address==compass ? 6 : 4;
+    }
+    static bool accepts(unsigned address,int64_t code) {
+        if (address==pitot) return code>=-32768 && code<=32767;
+        if (address==barometer) return code>=0 && code<=0xfffff;
+        return (address==compass || address==battery) && code>=0 && code<(int64_t{1}<<(8*width(address)));
+    }
     explicit Sensor(unsigned address) : address_(address) {}
 
-    bool publish(int code) {
-        const bool differential = address_==pitot;
-        if (differential ? code<-32768 || code>32767 : code<0 || code>0xfffff) return false;
-        latest_ = differential ? static_cast<uint16_t>(code) : static_cast<unsigned>(code);
+    bool publish(int64_t code) {
+        if (!accepts(address_,code)) return false;
+        latest_ = address_==pitot ? static_cast<uint16_t>(code) : static_cast<uint64_t>(code);
         valid_ = true;
         return true;
     }
@@ -85,7 +92,7 @@ public:
             case State::advance:
                 state_ = next_;
                 bits_ = 0;
-                if (index_<4) ++index_;
+                if (index_<width(address_)+1) ++index_;
                 low_ = state_==State::send && zero();
                 break;
             default: break;
@@ -96,14 +103,15 @@ public:
 
 private:
     bool zero() const {
-        const unsigned width = address_==pitot ? 2 : 3;
-        if (index_>width) return false; // No wrapping past the last byte.
-        const unsigned byte = index_ ? snapshot_>>(8*(width-index_)) : unsigned(ready_);
+        const unsigned size = width(address_);
+        if (index_>size) return false; // No wrapping past the last byte.
+        const unsigned byte = index_ ? snapshot_>>(8*(size-index_)) : unsigned(ready_);
         return !(byte & (0x80u>>bits_));
     }
     enum class State { idle,address,pointer,offer,ack,accepted,send,release,listen,advance };
     State state_{}, next_{};
-    unsigned address_, latest_{}, snapshot_{}, bits_{}, shift_{}, index_{};
+    uint64_t latest_{}, snapshot_{};
+    unsigned address_, bits_{}, shift_{}, index_{};
     bool clock_{true}, data_{true}, low_{}, ack_{}, valid_{}, ready_{}, silent_{}, hold_{};
 };
 

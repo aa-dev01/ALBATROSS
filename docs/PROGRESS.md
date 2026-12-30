@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 30 December 2026
 
-**Round 5 in design review.** See the [latest checkpoint](#round-5--the-borrowed-clock). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** See the [latest checkpoint](#round-5--four-instruments-one-clock). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -196,6 +196,13 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The eight CSVs in `runs/pressure.jGNmhv0n/live` matched the event records embedded in the final HTML byte for byte. That directory’s earlier viewer predates the clock release zoom. The live CTest repeated all eight processes with the final template. The portable checks sweep 56 publication positions and reject a mixed word even when pin data, AXI and host agree.
 - `./tools/cloud-test.sh` passed 10 portable CTests, the archive, comparison and scorer checks, exact replays and all five laptop hashes. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure` passed all 24 tests. Chromium checked all four modes and 12 selections at 320, 375 and 1,150 pixels, including command zoom and the release view.
 - Next add the compass and battery monitor to the shared bus. Keep the synthetic device addresses and status conventions open for review. The experiment uses a short recorded flight window and fixed host stimulus. No ARM guest, aircraft firmware, new RTL, flight verdict, native display or audio test, or fresh Level 0 pair.
+
+## Round 5 · Four instruments, one clock
+
+- The [shared I²C bench](shared.md) now connects all four agreed devices to the stock controller. Select **read 11** in [the replay](evidence/shared.html). The last three compass bytes cross AXI after the 2.010 s update. The earlier vector stays intact. Read 15 gets the new vector. A 10.7 ms pitot hold blocks seven requests. The final four reads match healthy data and timing.
+- The eight CSVs in `runs/shared.yRc4gn5a/first` match the event data in the retained viewer. The first directory contains an early data-only export. The live test regenerated and verified the full report. Chromium checked all 17 selections in four modes at 320, 375 and 1,150 pixels.
+- `./tools/cloud-test.sh` passed 11 portable tests, archive and comparison checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure -j2` passed 26/26, including the original pressure campaign. Rebuilt and repeated the extended signed pin checks and shared replay in both builds. No new Level 0 pair, native deck, audio, guest, RTL or Level 1 verdict.
+- Next prototype GNSS serial framing and shaft edge delivery separately. Keep sensor encodings, startup, electrical assumptions and actuator loss behaviour provisional. The full I²C experiment is a fixed host schedule with synthetic sensors.
 
 ## Next independent work
 

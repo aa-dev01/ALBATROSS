@@ -1,9 +1,10 @@
-// Fixed host stimulus. Two independent plugin instances share the stock
+// Fixed host stimulus. Independent plugin instances share the stock
 // controller's resolved I2C lines. The guest and aircraft PL are absent.
 #include "port.hpp"
 #include "sensor.hpp"
 #include "i2c/engine.hpp"
 #include <array>
+#include <vector>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -16,7 +17,7 @@ using namespace albatross::pressure;
 void require(bool ok,const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
-void log_event(const char* key,unsigned value) {
+void log_event(const char* key,uint64_t value) {
     std::cout << sc_time_stamp().value() << ',' << key << ',' << value << '\n';
 }
 
@@ -26,9 +27,13 @@ struct Bench : sc_module {
     vzlab::i2c::Engine bus;
     tlm_utils::simple_initiator_socket<Bench> host{"host"};
     const Port* port{};
-    std::array<void*,2> device{};
+    std::array<void*,4> device{};
     std::string_view mode;
-    std::array<int,6> codes{};
+    bool shared{};
+    struct Conversion { unsigned us,slot; int64_t code{}; };
+    std::vector<Conversion> tape;
+    static constexpr unsigned addresses[]{Sensor::pitot,Sensor::barometer,Sensor::compass,Sensor::battery};
+    static constexpr const char* names[]{"pitot","static","compass","battery"};
     bool done{}, receiving{};
     unsigned received{};
 
@@ -40,20 +45,30 @@ struct Bench : sc_module {
         host.bind(bus.bridge.tgt_socket);
         // The lab graph is ordered SCL, RESET_n, SDA. Its default device is the pitot.
         constexpr auto rights = VZLAB_READ|VZLAB_SUBSCRIBE|VZLAB_DRIVE;
-        const auto id = bus.devices.add(plugin,"barometer",{
-            {"reset_n",vzlab::NetId::reset_n,VZLAB_READ|VZLAB_SUBSCRIBE},
-            {"scl",static_cast<vzlab::NetId>(0),rights,VZLAB_OPEN_DRAIN},
-            {"sda",static_cast<vzlab::NetId>(2),rights,VZLAB_OPEN_DRAIN}});
+        shared = mode.starts_with("shared-");
+        if (shared) mode.remove_prefix(7);
+        require(mode=="clean" || mode=="silent" || mode=="stretch" || mode=="held","Unknown trial");
+        const char* configs[]{"","barometer","compass","battery"};
+        device[0] = bus.devices.instance(0);
+        for (unsigned i=1;i<(shared ? 4u : 2u);++i) {
+            const auto id = bus.devices.add(plugin,configs[i],{
+                {"reset_n",vzlab::NetId::reset_n,VZLAB_READ|VZLAB_SUBSCRIBE},
+                {"scl",static_cast<vzlab::NetId>(0),rights,VZLAB_OPEN_DRAIN},
+                {"sda",static_cast<vzlab::NetId>(2),rights,VZLAB_OPEN_DRAIN}});
+            require(id==i,"Device slot mismatch");
+            device[i] = bus.devices.instance(id);
+        }
         port = static_cast<const Port*>(bus.devices.library(0).extension(port_id));
-        device = {bus.devices.instance(0),bus.devices.instance(id)};
-        require(port && id==1 && device[0]!=device[1],"Pressure devices unavailable");
+        require(port,"Device port missing");
+        if (shared) tape = {{900,0},{900,1},{900,2},{900,3},{2000,0},{12000,1},{12000,2},{12000,3}};
+        else tape = {{500,0},{500,1},{2000,0},{12000,1},{22000,0},{32000,1}};
         std::string line,expected;
         require(bool(std::getline(std::cin,line)) && std::cin.peek()==EOF,"Expected one conversion tape");
         std::istringstream input(line);
-        for (unsigned i=0;i<codes.size();++i) {
-            int& code = codes[i];
+        for (unsigned i=0;i<tape.size();++i) {
+            auto& code = tape[i].code;
             require(bool(input>>code),"Missing conversion");
-            require(i%2 ? code>=0 && code<=0xfffff : code>=-32768 && code<=32767,"Invalid code");
+            require(Sensor::accepts(addresses[tape[i].slot],code),"Invalid code");
             if (i) expected += ' ';
             expected += std::to_string(code);
         }
@@ -89,12 +104,14 @@ struct Bench : sc_module {
         wait(target-sc_time_stamp());
     }
     void conversions() {
-        // Local zero is flight time 1.998 s. Preload the two prior conversions
-        // after checking the empty power-up response. Later updates are 10 ms apart.
-        for (unsigned i=0;i<codes.size();++i) {
-            if (i!=1) at(i==0 ? 500 : 2000+(i-2)*10000);
-            require(bus.devices.idle() && port->publish(device[i%2],codes[i]),"Invalid conversion");
-            log_event(i%2 ? "static" : "pitot",i%2 ? codes[i] : uint16_t(codes[i]));
+        // Local zero is flight time 1.998 s. Publish simultaneous conversions
+        // in one evaluation before the next fabric edge.
+        unsigned last = 0;
+        for (auto [us,slot,code] : tape) {
+            if (us!=last) at(us);
+            last = us;
+            require(bus.devices.idle() && port->publish(device[slot],code),"Invalid conversion");
+            log_event(names[slot],slot ? code : uint16_t(code));
         }
     }
     uint32_t access(tlm::tlm_command op,unsigned reg,uint32_t word=0) {
@@ -136,7 +153,7 @@ struct Bench : sc_module {
         if (auto e = write(0)) return e;
         if (auto e = command(I2C_START)) return e;
         if (auto e = write((address<<1)|1)) return e;
-        const unsigned n = address==Sensor::pitot ? 3 : 4;
+        const unsigned n = 1+Sensor::width(address);
         for (unsigned i=0;i<n;++i) {
             if (auto e = command(i+1==n ? I2C_READ_NACK : I2C_READ_ACK)) return e;
             const unsigned before = received;
@@ -164,20 +181,40 @@ struct Bench : sc_module {
         require(get(I2C_DIVIDER)==124 && bus.scl.binary() && bus.sda.binary(),"Bad idle");
         read(10,pitot);
         read(210,baro);
-        read(560,baro);
-        read(800,pitot);
+        if (shared) {
+            read(420,Sensor::compass);
+            read(680,Sensor::battery);
+            read(1000,Sensor::compass);
+            read(1300,Sensor::battery);
+        } else {
+            read(560,baro);
+            read(800,pitot);
+        }
         const bool held = mode=="held", silent = mode=="silent";
         const unsigned delay = held ? 10700 : mode=="stretch" ? 15 : 0;
         require(port->fault(device[0],silent,uint64_t(delay)*1000000),"Could not arm fault");
         read(1880,pitot,held ? I2C_ERR_TIMEOUT : silent ? I2C_ERR_NACK : 0);
-        read(2100,baro,held ? I2C_ERR_TIMEOUT : 0);
-        read(12100,baro,held ? I2C_ERR_TIMEOUT : 0);
+        const auto blocked = held ? I2C_ERR_TIMEOUT : 0;
+        read(2100,baro,blocked);
+        if (shared) {
+            read(2300,Sensor::compass,blocked);
+            read(2600,Sensor::battery,blocked);
+            read(11830,Sensor::compass,blocked);
+        }
+        read(12100,baro,blocked);
+        if (shared) read(12300,Sensor::battery,blocked);
         read(13000,baro);
         require(port->fault(device[0],false,0),"Fault still active");
-        read(13400,pitot);
-        read(22100,pitot);
-        read(31857,baro);
-        read(32100,baro);
+        if (shared) {
+            read(13200,Sensor::compass);
+            read(13500,Sensor::battery);
+            read(13750,pitot);
+        } else {
+            read(13400,pitot);
+            read(22100,pitot);
+            read(31857,baro);
+            read(32100,baro);
+        }
         require(!bus.devices.timer_count() && !receiving,"Incomplete final window");
         done = true;
         sc_pause();
@@ -186,9 +223,8 @@ struct Bench : sc_module {
 }
 
 int sc_main(int argc,char** argv) try {
-    require(argc==4,"pressure-bench MODEL PLUGIN clean|silent|stretch|held");
+    require(argc==4,"pressure-bench MODEL PLUGIN [shared-]clean|silent|stretch|held");
     const std::string_view mode = argv[3];
-    require(mode=="clean" || mode=="silent" || mode=="stretch" || mode=="held","Unknown trial");
     sc_set_time_resolution(1,SC_PS);
     Bench bench("pressure",argv[1],argv[2],mode);
     std::cout << "ps,event,value\n";

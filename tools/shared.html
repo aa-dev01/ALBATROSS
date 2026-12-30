@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four instruments, one clock · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:970px;padding:24px clamp(12px,4vw,36px);background:#eff3ef;color:#103343;font:16px/1.48 system-ui,sans-serif}
+header,nav,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+header{border-bottom:1px solid #b2c9c7;padding-bottom:15px}
+small,strong,output,code{font:600 14px/1.5 ui-monospace,monospace}
+small{font-size:12px;letter-spacing:1.4px}
+h1{font-size:clamp(34px,6vw,57px);line-height:1.05;letter-spacing:-.05em;margin:28px 0 12px}
+h2{font-size:19px;margin:0}
+p,footer{max-width:78ch;color:#466372;margin:10px 0 16px}
+button{color:inherit;background:white;cursor:pointer;border:1px solid #bbd0d0;border-radius:8px;font:600 14px system-ui;min-height:42px;padding:8px}
+nav button{flex:1}
+button[aria-pressed=true]{color:white;background:#103343;border-color:#103343}
+button:hover{border-color:#128c83}
+section{margin:15px 0;background:white;border-radius:16px;padding:clamp(13px,3vw,23px)}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:16px 0}
+#grid button{font:600 13px ui-monospace,monospace;background:#e6f4f1;border-color:transparent}
+#grid .fail{background:#ffeadc;color:#943500}
+#grid .empty{color:#486175;background:#eff1f2}
+#grid button[aria-pressed=true]{outline:2px solid currentColor;color:#102f40}
+#grid span{display:block;font:600 14px system-ui;margin-top:3px}
+#panel{background:#102f3c;color:white}
+#panel p{color:#c4d7df}
+#value{font-size:clamp(19px,3vw,25px);font-weight:650;margin:10px 0;color:#83e5cf}
+output{color:#ffb586}
+#bytes{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#bytes div{flex:1;text-align:center;padding:11px 6px;background:#224755;border-radius:8px;min-width:78px}
+#bytes code{display:block;font-size:21px;color:#83e5cf}
+#bytes .after code{color:#ffb586}
+#bytes span{font:12px monospace}
+footer,#legend{font-size:14px}section p:last-child{margin-bottom:0}
+@media(max-width:620px){#grid{grid-template-columns:repeat(3,1fr)} nav button{flex-basis:44%}body{font-size:15px} #bytes div{flex-basis:27%}}
+</style>
+<header><small>ALBATROSS / TERN A1</small><small>05 · SHARED I²C</small></header>
+<h1>Four instruments, one clock</h1>
+<p>Three sensors publish together at 2.010 s, during a compass read. Compare the bytes before and after the update. Then hold the pitot clock low and see which instruments the controller can still reach.</p>
+<nav id="modes" aria-label="Pitot fault"><button data-mode="clean">Healthy</button><button data-mode="silent">Silent pitot</button><button data-mode="stretch">Hold 15 µs</button><button data-mode="held">Hold 10.7 ms</button></nav>
+<section>
+<div class="row"><h2>Scheduled reads</h2><strong id="summary"></strong></div>
+<div id="grid"></div>
+<p id="legend">– Startup &nbsp; ✓ Valid &nbsp; × Failed &nbsp; · &nbsp; Select a read to inspect its response.</p>
+</section>
+<section id="panel" aria-live="polite">
+<div class="row"><h2 id="title"></h2><output id="time"></output></div>
+<div id="value"></div>
+<p id="why"></p>
+<div id="bytes"></div>
+<p id="key"></p>
+</section>
+<section><h2>After the clock is free</h2><p id="recovery"></p></section>
+<footer>Stock Virtual ZedBoard I²C controller · 400 kHz · four simulated devices · fixed host requests. Only the pressure, body field and battery measurements enter the devices. The timestamp and fault labels belong to the observer.</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const names={40:'Pitot',118:'Barometer',30:'Compass',64:'Battery'};
+const hex=v=>v.toString(16).toUpperCase().padStart(2,'0');
+const fmt=t=>(t/1000).toFixed(2);
+let mode='clean',pick=10;
+function value(r){
+ if(r.error)return r.error===1?'Address NACK':'Clock timeout';
+ if(!r.rx[0][1])return 'No valid sample';
+ const buf=new DataView(Uint8Array.from(r.rx.slice(1).map(pair=>pair[1])).buffer);
+ if(r.address===30)return [0,2,4].map(i=>(buf.getInt16(i)/100).toFixed(2)).join('  /  ')+' µT';
+ if(r.address===64)return (buf.getUint16(0)/1000).toFixed(3)+' V  /  '+(buf.getInt16(2)/100).toFixed(2)+' A';
+ return ((r.address===40?buf.getInt16(0):buf.getUint8(0)*65536+buf.getUint16(1))/4).toFixed(2)+' Pa';
+}
+function show(){
+ const reads=data[mode].reads,r=reads[pick],ref=12000000;
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ $('summary').textContent=reads.filter(r=>r.error).length+' failed · '+reads.at(-1).count+' bus bytes';
+ $('grid').replaceChildren(...reads.map((x,i)=>{
+  const b=document.createElement('button'),bad=x.error,empty=!bad&&!x.rx[0][1];
+  b.className=bad?'fail':empty?'empty':'';
+  b.innerHTML=(i+1)+' '+(bad?'×':empty?'–':'✓')+'<span>'+names[x.address]+'</span>';
+  b.setAttribute('aria-pressed',String(i===pick));b.onclick=()=>{pick=i;show()};return b;
+ }));
+ $('title').textContent='Read '+(pick+1)+' · '+names[r.address]+' · 0x'+hex(r.address);
+ $('time').textContent=(1.998+r.start/1e9).toFixed(6)+' s · '+fmt(r.end-r.start)+' µs';
+ $('value').textContent=value(r);
+ let why={30:'Magnetic field along the forward, right and down body axes.',64:'Nominal pack voltage and simulated current. Shaft speed has its own pulse input.',40:'Differential pressure from the pitot.',118:'Absolute static pressure.'}[r.address];
+ if(pick===10)why='The read latches the earlier vector. Its last three bytes arrive after publication. Select read 15 for the new vector.';
+ if(pick===6)why='The pressure changes during this burst. Read 17 returns the new sample.';
+ if(pick===12)why='A fresh battery conversion has the same codes as read 6. Identical bytes alone cannot establish freshness.';
+ if(r.error)why=r.error===1?'The pitot ignores its own address. The other three devices remain reachable.':pick===6?'The pitot holds SCL after acknowledging its address. The register pointer write times out.':'SCL stays low through START. No address reaches the device. The healthy case returns '+value(data.clean.reads[pick])+'.';
+ else if(!r.rx[0][1])why='The device acknowledges its address before the first conversion. The validity bit is clear.';
+ $('why').textContent=why;
+ $('bytes').innerHTML=r.rx.map(([t,v])=>'<div class="'+(t>=ref?'after':'')+'"><code>'+hex(v)+'</code><span>'+(t>=ref?'+':'')+fmt(t-ref)+'</span></div>').join('');
+ $('key').textContent=r.error?'No receive bytes.':'Status first, then data. Times in µs relative to the 2.010 s update at the AXI receive handshake.';
+ $('recovery').textContent=(mode==='held'?'The pitot releases SCL at 2.01060513 s. ':'')+'Reads 14–17 complete without a controller reset. '+reads.slice(13).map(x=>names[x.address]+' · '+value(x)).join('  |  ');
+}
+for(const b of $('modes').children)b.onclick=()=>{mode=b.dataset.mode;show()};
+show();
+</script>
+</html>

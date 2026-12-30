@@ -40,6 +40,8 @@ The [wiring study](harness.md) uses an offline five-channel pulse tape. The benc
 
 The [pressure bench](pressure.md) loads two instances of the same world-side device plugin into the I²C engine. They have separate drivers, protocol state and conversions. Both subscribe to the same open-drain nets. A one-shot pitot timer can hold SCL beyond the controller timeout while the barometer continues to convert. The observer checks actual pin changes and AXI receive handshakes against a repeated open-loop flight. This is a fixed capture window with no guest.
 
+The [four-device configuration](shared.md) adds compass and battery instances on the same nets. The host extension accepts one packed measurement per device, up to 48 bits. The battery carries voltage and current only. The original two-device mode remains the default. Both modes use the same auditor to compare pin traffic and controller responses with fresh Tern conversions.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

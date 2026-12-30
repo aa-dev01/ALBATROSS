@@ -25,9 +25,12 @@ vzlab_status create(const vzlab_host_v1* h,const vzlab_instance_v1* d,void** out
     if (!out || !h || !d || h->header.abi_major!=1 || d->header.abi_major!=1 ||
         h->header.struct_bytes<VZLAB_HOST_REQUIRED_BYTES || d->header.struct_bytes<sizeof(*d) ||
         !d->configuration) return VZLAB_E_ABI;
-    const bool barometer = std::strcmp(d->configuration,"barometer")==0;
-    if (!barometer && *d->configuration) return VZLAB_E_ARGUMENT;
-    *out = new(std::nothrow) Device{h,Sensor(barometer ? Sensor::barometer : Sensor::pitot)};
+    unsigned address = Sensor::pitot;
+    if (!std::strcmp(d->configuration,"barometer")) address = Sensor::barometer;
+    else if (!std::strcmp(d->configuration,"compass")) address = Sensor::compass;
+    else if (!std::strcmp(d->configuration,"battery")) address = Sensor::battery;
+    else if (*d->configuration) return VZLAB_E_ARGUMENT;
+    *out = new(std::nothrow) Device{h,Sensor(address)};
     return *out ? VZLAB_OK : VZLAB_E_CAPACITY;
 }
 
@@ -89,7 +92,7 @@ vzlab_status dispatch(void* instance,const vzlab_batch_v1* batch) {
     return d.drive(d.sda,low);
 }
 
-bool publish(void* instance,int code) {
+bool publish(void* instance,int64_t code) {
     auto& d = *static_cast<Device*>(instance);
     return d.enabled && d.sensor.publish(code);
 }

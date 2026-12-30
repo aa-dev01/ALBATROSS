@@ -11,7 +11,8 @@ void check(bool value,const char* why) {
 
 // Resolve the two open-drain outputs after every controller transition.
 struct Bus {
-    Sensor p{Sensor::pitot}, b{Sensor::barometer};
+    Sensor p, b;
+    Bus(unsigned first=Sensor::pitot,unsigned second=Sensor::barometer) : p(first), b(second) {}
     bool low{};
     bool line(bool clock,bool data) {
         const bool input = data && !low;
@@ -105,6 +106,13 @@ int main() try {
     check(bus.read(baro,4)==Frame{1,5,239,0},"Short read changed next sample");
     bus.p.reset();
     check(bus.read(pitot,3)==Frame{0,0,0},"Reset kept stale measurement");
+    Bus extra(Sensor::compass,Sensor::battery);
+    check(extra.p.publish(0x8000ffff7fffLL) && extra.b.publish(0xffff8000LL),"Rejected full width");
+    check(!extra.p.publish(1LL<<48) && !extra.b.publish(1LL<<32),"Truncated a long payload");
+    check(extra.read(Sensor::compass,8)==Frame{1,128,0,255,255,127,255,255},"Signed field or overread");
+    check(extra.read(Sensor::battery,5)==Frame{1,255,255,128,0},"Signed battery current");
+    check(extra.b.publish(0x56b805cd) &&
+          extra.read(Sensor::battery,5)==Frame{1,86,184,5,205},"Battery conversion stayed stale");
     std::cout << "Pressure devices, 56 publication positions and isolation checked\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

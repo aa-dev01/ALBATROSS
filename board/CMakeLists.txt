@@ -131,5 +131,8 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   add_dependencies(pressure-bench tern-pressure)
   add_test(NAME board.pressure COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/pressure_replay.py" "${CMAKE_BINARY_DIR}" "${out}")
+  add_test(NAME board.shared COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/shared.py" "${CMAKE_BINARY_DIR}" "${out}")
+  set_tests_properties(board.shared PROPERTIES TIMEOUT 180)
   set_tests_properties(board.pressure PROPERTIES TIMEOUT 240)
 endif()

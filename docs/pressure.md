@@ -25,7 +25,7 @@ The timer starts on the falling edge after the address ACK at 1.99990513 s. The 
 
 ## Prototype sensor contract
 
-The [agreed connections](harness.md#agreed-wiring-direction) place both pressure devices on one bus with the compass and battery monitor. Only the pressure devices are attached here. Addresses, encoding and startup rules are synthetic choices for review.
+The [agreed connections](harness.md#agreed-wiring-direction) place both pressure devices on one bus with the compass and battery monitor. Only the pressure devices are attached here. The [follow-up](shared.md) attaches all four devices. Addresses, encoding and startup rules are synthetic choices for review.
 
 | Property | Differential pitot | Static barometer |
 |---|---|---|
