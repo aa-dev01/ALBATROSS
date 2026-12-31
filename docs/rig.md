@@ -1,0 +1,54 @@
+# Two failures, one flight
+
+Open [the standalone replay](evidence/rig.html) at tick 206. Remove the I²C hold. Compass read 11 comes back, but the sign of the roll rate stays negative. Restore the right aileron pulse. Both ailerons now travel 1.620° and the rate turns positive. The switches select four independently recorded ten-second runs.
+
+| What changed | First difference from the healthy run |
+| --- | --- |
+| Right pulse absent | No rising edge at 0.998440 s on channel 4 |
+| Mechanical response | Tick 201 at 1.005 s. Right travel stays zero instead of moving 0.270° |
+| IMU on SPI | First differing serial sample at 1.015002100 s, read 203 |
+| Visible sign change | Acquisition 206 at 1.030 s. Read 207 carries FF D6 (−0.65625°/s) instead of 00 04 (+0.06250°/s). The low byte crosses AXI at 1.035002290 s |
+| Slow instrument model | The first changed compass conversion publishes at 1.050 s. This timestamp belongs to the observer |
+| I²C hold alone | First changed line event at 1.999906500 s. Reads 7–13 time out. SCL releases at 2.010605130 s. All four final requests complete |
+
+The I²C experiment leaves the entire SPI, discrete pin and aircraft histories identical for either aileron setting. A stuck pressure sensor can hide another instrument without changing the open-loop flight. A future controller may react differently.
+
+## What runs together
+
+1. [The runner](../tools/rig.py) records fixed 50 Hz airborne commands, seed and effects. The [Tern dynamics bench](../dynamics/tern/bench.cpp) advances JSBSim every 5 ms, respecting actuator pulse timing within each interval. Each sensor contributes a conversion only when due. The observer keeps the source rows and provenance private.
+2. [One SystemC kernel](../board/rig.cpp) hosts the stock SPI and I²C engines, fixed AXI test initiators, five world-side device plugins, DRDY, serial and shaft signals and five independent actuator wires. The runner admits only quantized device codes and scheduled levels. The bus fault setting is a host fixture control. No observer timestamps or labels enter a sensor word.
+3. At startup both resets are asserted, DRDY is low, GNSS idles high and the six other discrete lines are low. Both controllers leave reset at 40 ns. The first four I²C reads move to the real start of the tape and return invalid data. IMU read 1 at 5 ms is invalid. Acquisition 1 appears at 10 ms. No fabricated prior conversions are loaded.
+4. The fixed [SPI schedule](imu-stream.md) runs every tick. All four slow devices keep publishing for the full ten seconds. Thirteen further [I²C reads](shared.md) surround 2.000 and 2.010 s. The second update falls inside a compass read and the kernel retains the unfinished transaction across the 5 ms boundary. The last IMU read drains for 10 µs without another world step. The two 100 MHz test clocks park separately between fixed operations after idle checks. The I²C clock stays active throughout the long hold. This shortcut is specific to the fixture.
+5. The auditor checks serial bits against SPI AXI responses and all 17 I²C transactions against resolved line changes, acknowledgements, register counts, AXI bytes and conversions. It checks every [GNSS](gnss.md) and [shaft](shaft.md) transition. The five remaining pins supply observed rising and falling edges. The runner pairs them, rejects off-grid times and incomplete pulses, then integrates a second flight from their measured widths and offsets. All 2,000 private rows must match byte for byte.
+
+This is two-pass open-loop replay. It uses precomputed input histories, including shaft crossings interpolated between successive shaft speeds. It cannot provide causal feedback to a live guest. A guest connection will need an agreed shaft scheduling rule and a live owner for each signal. There is no guest, interrupt handler, UART receiver, shaft counter or aircraft pulse generator in this setup. The rig cannot qualify Level 1.
+
+## Reproduce and branch
+
+With [cloud setup](CLOUD.md) and the configured rootless lab, run from the project root.
+
+```sh
+cmake --build build/cloud-board --target tern-rig tern-bench -j2
+out=$(mktemp -d runs/rig.XXXXXXXX)
+python3 tools/rig.py --output "$out/clean"
+python3 tools/rig.py --replay "$out/clean" --right lost --output "$out/lost"
+python3 tools/rig.py --replay "$out/clean" --bus held --output "$out/held"
+python3 tools/rig.py --replay "$out/lost" --bus held --output "$out/both"
+python3 tools/rig.py --replay "$out/both"
+ctest --test-dir build/cloud-board -R '^board\.rig$' --no-tests=error --output-on-failure
+ctest --test-dir build/cloud -R '^rig\.replay$' --no-tests=error --output-on-failure
+```
+
+A replay regenerates the source, checks stored inputs and observations, reruns the mechanics and verifies the manifest. A branch inherits all settings except explicit changes. It starts fresh, checks the parent first and saves the first different tick and event times in `differences.json`. A null field means equal histories for that stream. Use a fresh destination every time. The [curated evidence](evidence/rig) retains nine SPI windows, a pulse excerpt, I²C events and full trace hashes per trial. Portable tests regenerate the flight, signal inputs and device conversions and check the archived excerpts. Only the lab test regenerates the complete measured logs.
+
+| Independent switch | Fixture assumption |
+| --- | --- |
+| `--right early\|tie\|late\|lost` | Shift both edges of frame 50 by −1, 0, +1 µs or omit the right pulse |
+| `--bus clean\|silent\|stretch\|held` | Existing healthy, NACK, short stretch or long pitot hold |
+| `--blockage` | Trap the total pressure from 1.000 s until 2.400 s. Static pressure changes normally |
+| `--noise`, `--drift`, `--seed N`, `--miss` | [IMU effects](imu-stream.md) and optional loss of acquisition 206 |
+| `--gnss-fault clean\|missing\|short`, `--omit-shaft` | Change message 5 or omit the first pulse at or after 1.240 s |
+| `--lag`, `--jam` | Half right servo travel rate or freeze actual right travel from 1.000 to 1.120 s while targets continue |
+| `--outage` | Interrupt motor input from 1.000 to 1.240 s. Keep ESC motion and avionics supply. No pack sag or brownout model |
+
+Use `--no-jam` and the corresponding negative flags to remove effects. All new effects are synthetic. The fixed airborne tape starts with motor enabled at 30%. That assumption grants no permission to arm hardware.

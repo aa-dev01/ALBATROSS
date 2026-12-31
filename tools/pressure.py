@@ -95,7 +95,7 @@ def check_byte(edges,byte,ack,stretch,nack):
     check(bits==byte*2+int(not ack),f'Wrong serial byte or ACK for {byte:#04x}')
 
 
-def audit(mode,rows,conversions,shared=False):
+def audit(mode,rows,conversions,shared=False,origin=0):
     """Independently check the recorded pin transitions, AXI responses and source words."""
     check(mode in MODES,'Unknown mode')
     keys = {key for _,key,_ in conversions}
@@ -109,7 +109,7 @@ def audit(mode,rows,conversions,shared=False):
         check(observed==[ns,key,value],f'Expected {ns} {key} {value}, got {observed}')
 
     for us,address in (SHARED if shared else READS):
-        start = ns = us*1000
+        start = ns = us*1000 + (origin if us>=1000 else 0)
         expect(start,'read',address)
         name,width = FIELDS[address]
         prior = [code for at,key,code in conversions if at<=start and key==name]
@@ -170,7 +170,7 @@ def audit(mode,rows,conversions,shared=False):
         result.append(dict(start=start,end=ns,address=address,error=error,count=count,rx=returned))
         if mode=='held' and us==(12300 if shared else 12100):
             # Release occurs outside a request, 10.7 ms after the address ACK.
-            expect(12_605_130,'wire',3)
+            expect(origin+12_605_130,'wire',3)
             wire = 3
     check(next(events,None) is None and wire==3,'Trailing events or unfinished transaction')
     return result

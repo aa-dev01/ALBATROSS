@@ -71,6 +71,8 @@ foreach(key nominal_v capacity_ah efficiency hotel_w)
 endforeach()
 if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)
+  add_test(NAME rig.replay COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/rig_replay.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME gnss.replay COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/gnss_replay.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME shaft.replay COMMAND Python3::Interpreter

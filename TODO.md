@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Resume here — Round 5, First Breath.** Next bring the separate instrument and actuator benches onto one Tern simulation clock. Start with a repeatable open-loop recording and compare every signal against its isolated control.
+**Resume here — Round 5, First Breath.** Next bring Tern into the native deck and compare the replay to the combined bench. The aircraft connection needs Abdullah’s implementation.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--the-silent-shaft) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-5--two-failures-one-flight) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -15,21 +15,22 @@
 - [x] Replay [GNSS serial](docs/gnss.md) across a 5 ms boundary with valid, missing, incomplete and no-fix messages. Verify recovery.
 - [x] Replay [shaft pulses](docs/shaft.md) alongside GNSS. Compare motor cut, a missed turn, a stopped shaft and signal loss.
 
-GNSS and shaft share an isolated fixture. The remaining benches run separately. **Level 1 is open.** No integrated aircraft controller has flown. For the last verified test results and GitHub handoff, see [Progress](docs/PROGRESS.md).
+The [combined rig](docs/rig.md) now checks the open-loop signal paths together. **Level 1 is open.** No integrated aircraft controller has flown. For the last verified test results and GitHub handoff, see [Progress](docs/PROGRESS.md).
 
 ## Codex — world and simulation
 
 ### Integrate the aircraft
 
-- [ ] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
-- [ ] Bring the instrument models and mechanical outputs onto one Tern simulation clock. Keep existing isolated benches as regression controls.
-- [ ] Expose the simulated SPI pins and DRDY, shared I²C nets, GNSS receive line and shaft input to the agreed board boundary. Verify reset and startup ordering.
-- [ ] Accept observed pulse edges for elevator, independent left and right ailerons, rudder and motor. Preserve sub-step timing and compare actual travel against the recorded controls.
+- [x] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
+- [x] Bring the instrument models and mechanical outputs onto one Tern simulation clock. Keep existing isolated benches as regression controls.
+- [x] Verify controller reset, invalid startup and signal ordering on the combined fixture.
+- [ ] Bind SPI and DRDY, shared I²C, GNSS, shaft and five output signals to Abdullah’s real aircraft logic. Verify reset and startup ordering again there.
+- [x] Accept observed pulse edges for elevator, independent left and right ailerons, rudder and motor. Preserve sub-step timing and compare actual travel against the recorded controls.
 - [ ] Connect the [lockstep host](docs/lockstep.md) to the aircraft workload when Abdullah’s implementation is available. Preserve outstanding transactions across holds. Report stalls, disconnects and late responses without inventing replies.
 - [ ] Demonstrate one complete path from a sensor conversion through observed bus activity and Abdullah’s output to a mechanical response. Confirm that only agreed observations reach the aircraft.
-- [ ] Make noise, drift, lag, blocked pressure lines, bus faults, dropped pulses, servo jams and power faults independently switchable. Record seed, inputs and fault timing.
+- [x] Make noise, drift, lag, blocked pressure lines, bus faults, dropped pulses, servo jams and power faults independently switchable. Record seed, inputs and fault timing.
 - [ ] Bring Tern into the native manual deck and replay system. Preserve Cub recordings. Link a selected flight event to the sensor sample, pin edges, AXI response and actuator motion.
-- [ ] Replay and branch the integrated recording. Verify identical histories before the changed input and identify the first divergence afterward.
+- [x] Replay and branch the integrated recording. Verify identical histories before the changed input and identify the first divergence afterward.
 
 ### Timing and physical validation
 

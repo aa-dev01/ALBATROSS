@@ -145,3 +145,12 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   add_test(NAME board.shaft COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/shaft_replay.py" "${CMAKE_BINARY_DIR}" --systemc)
 endif()
+
+if(BUILD_TESTING AND ALBATROSS_WORLD)
+  add_executable(tern-rig rig.cpp)
+  target_link_libraries(tern-rig PRIVATE lab-clock-deps)
+  add_dependencies(tern-rig tern-imu tern-pressure)
+  add_test(NAME board.rig COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/rig_replay.py" "${CMAKE_BINARY_DIR}" "${out}")
+  set_tests_properties(board.rig PROPERTIES TIMEOUT 480)
+endif()

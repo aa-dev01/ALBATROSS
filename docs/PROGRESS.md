@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--the-silent-shaft). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--two-failures-one-flight). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -216,6 +216,13 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Reproduction and assumptions](shaft.md) cover eight paired SystemC cases. The final live and portable reports matched exactly at `runs/signals.wk9fPYvr/shaft-final` and `shaft-portable`. The two recorded flights carry GNSS simultaneously. The two synthetic ramps isolate the shaft. Chromium checked motion, omission, time selection and the trace hash at 320, 375 and 1,150 pixels.
 - `./tools/cloud-test.sh` passed 13 portable tests, archive and comparison checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure -j2` passed 30/30. Repeated the shaft tests in both builds after clarifying the speed labels. No native display, audio, fresh Level 0 pair, aircraft firmware, new RTL or Level 1 verdict.
 - Next use one open-loop Tern timeline to compare the instrument and mechanical outputs with their isolated controls. The signal fixture uses preloaded edges. No board UART or shaft counter sees them yet. Pulse properties, electrical failure states and the serial format remain provisional.
+
+## Round 5 · Two failures, one flight
+
+- Open [the combined replay](evidence/rig.html) at tick 206. Restoring the missing right pulse changes the SPI roll reading from −0.65625 to +0.06250°/s. A 10.7 ms I²C hold blocks seven requests while leaving all 2,000 SPI reads and every flight row identical.
+- [Reproduction and assumptions](rig.md) cover one SystemC timeline and a second JSBSim flight derived from measured PWM edges. The four combinations at `runs/breath.LwqqI9ov` verified. Repeated clean and held folders matched byte for byte. The combined noise, drift, lost conversion, blockage, short stretch, lag, jam, motor interruption, late pulse, cut GNSS and missed shaft trial also passed its signal checks.
+- Chromium exercised 17 reads and 12 mechanical ticks in all four cases at 320, 375 and 1,150 pixels. `./tools/cloud-test.sh` passed 14 tests and five laptop matches. The full lab suite passed 31 of 32 initially. The new comparison used tuples for pin edges against JSON lists. Normalizing the excerpt to lists fixed it. `board.rig` then passed all four cases with unchanged hashes.
+- Next bring the paired recordings to the native deck. The combined bench precomputes the inputs. No closed-loop aircraft execution, native display or audio check in this checkpoint, fresh Level 0 pair or Level 1 verdict.
 
 ## Next independent work
 

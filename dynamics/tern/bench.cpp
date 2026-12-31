@@ -38,6 +38,17 @@ Tape readTape() {
 
 int main(int argc, char** argv) try {
     using namespace albatross;
+    bool lag=false, jam=false, outage=false;
+    if (argc>3 && std::string_view(argv[1])=="pulses" && std::string_view(argv[2])=="--sources") {
+        for (int i=3;i<argc;++i) {
+            const std::string_view opt = argv[i];
+            if (opt=="--lag" && !lag) lag=true;
+            else if (opt=="--jam" && !jam) jam=true;
+            else if (opt=="--outage" && !outage) outage=true;
+            else throw std::invalid_argument("Invalid actuator effect");
+        }
+        argc=3;
+    }
     const bool stepped = argc == 3 && std::string_view(argv[2]) == "--step-sources";
     const bool sources = stepped || (argc == 3 && std::string_view(argv[2]) == "--sources");
     const std::string_view test = argc == 2 || sources ? argv[1] : "";
@@ -78,7 +89,10 @@ int main(int argc, char** argv) try {
             for (unsigned i=0;i<actual.size();++i) {
                 const auto [offset,width] = tape[tick-1][i];
                 auto travel = [&](int us) {
-                    const int limit = us*rates[i];
+                    // Independent world-side fixture effects. A jam holds the
+                    // actual travel, even when commanded widths keep changing.
+                    if (jam && i==2 && tick>200 && tick<=224) return;
+                    const int limit = us*rates[i]/(lag && i==2 ? 2 : 1);
                     actual[i] += std::clamp(target[i]-actual[i],-limit,limit);
                 };
                 travel(offset);
@@ -96,6 +110,8 @@ int main(int argc, char** argv) try {
             // Count ticks to avoid a residual positive command on tick 248.
             if (test=="cut" && tick>200) u.throttle = .3*std::max(248-tick,0)/48;
         }
+        // Open the motor feed after ESC travel. The avionics stay powered.
+        if (outage && tick>200 && tick<=248) u.throttle=0;
         auto t = aircraft.step(u);
         const double watts = aircraft.motorWatts();
         remaining -= (watts/TERN_efficiency + TERN_hotel_w)*dt/3600;

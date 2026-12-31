@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two failures, one flight · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;background:#eff3ef;color:#103344;padding:24px clamp(12px,4vw,36px);font:16px/1.5 system-ui,sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid #b6c8c8}
+small,code,output{font:600 14px/1.5 ui-monospace,monospace}
+small{font-size:12px;letter-spacing:1.6px}
+h1{font-size:clamp(38px,6.3vw,60px);letter-spacing:-.05em;line-height:1.05;margin:27px 0 12px}
+h2{font-size:19px;margin:0}p,footer{max-width:76ch;color:#466372;margin:9px 0 16px}
+section{margin:14px 0;background:white;border-radius:16px;padding:clamp(13px,3vw,23px)}
+button,select{cursor:pointer;background:white;color:inherit;font:600 14px system-ui;min-height:42px;padding:8px 12px;border:1px solid #b9cdcd;border-radius:8px}
+nav button{flex:1}
+button:hover,select:hover{border-color:#168372}
+button[aria-pressed=true]{color:white;background:#103344;border-color:#103344}
+input{accent-color:#147365;vertical-align:middle}
+label{cursor:pointer;font-size:15px}
+nav{margin:14px 0}
+.dark{color:white;background:#102f3c}
+.dark p{color:#c6d9db}
+output{color:#ffb586}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{background:#edf4f2;display:flex;align-items:center;padding:12px;border-radius:10px;gap:8px;font-weight:600}
+input[type=checkbox]{height:18px;width:18px;flex-shrink:0}
+#bar{width:100%;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid>div{border-radius:8px;background:#234958;padding:12px}
+strong{font-variant-numeric:tabular-nums;display:block;font-size:clamp(18px,3vw,26px);color:#89efd8}
+#bus{display:flex;gap:4px;margin:12px 0}
+#bus button{flex:1;padding:2px;color:#0f6355;background:#d7f0e9;border-color:transparent}
+#bus .err{color:#892a12;background:#ffe0cd}
+#bus [aria-pressed=true]{border:2px solid currentColor}
+svg{display:block;width:100%;margin-top:15px}
+summary{cursor:pointer}
+#detail{overflow-wrap:anywhere;display:block;margin-top:12px}
+@media(max-width:620px){.buttons,.grid{grid-template-columns:1fr}.grid>div{display:flex;align-items:center;justify-content:space-between;padding:8px 12px}#bus{display:grid;grid-template-columns:repeat(6,1fr)}}
+</style>
+<header><small>ALBATROSS / TERN A1</small><small>05 · ONE CLOCK</small></header>
+<h1>Two failures, one flight</h1>
+<p>Lose a right aileron pulse. Then let a pitot sensor hold the shared clock low. Which fault changes the roll rate? Which one can hide a healthy compass?</p>
+<section class="buttons">
+<label><input id="lost" type="checkbox" checked> Omit right pulse · frame 50</label>
+<label><input id="held" type="checkbox" checked> Hold I²C clock · 10.7 ms</label>
+</section>
+<section class="dark">
+<div class="row"><h2>Follow the ailerons</h2><output id="time"></output></div>
+<svg viewBox="0 0 760 145" id="chart" role="img" aria-label="Measured left and right aileron travel over 50 milliseconds"></svg>
+<div class="row"><code style="color:#89efd8">Left · down</code><code style="color:#ffb586">Right · up</code></div>
+<input type="range" min="0" max="11" value="6" id="bar" aria-label="Mechanical tick after one second">
+<div class="grid"><div>Left travel<strong id="left"></strong></div><div>Right travel<strong id="right"></strong></div><div>Read 207 · roll<strong id="gyro"></strong></div></div>
+<p id="motion"></p>
+<details><summary>Inspect SPI and AXI · 1.035 s</summary><code id="detail"></code></details>
+</section>
+<section>
+<div class="row"><h2>Shared I²C · 17 reads</h2><code id="errors"></code></div>
+<div id="bus" aria-label="Read requests"></div>
+<h2 id="read"></h2>
+<p id="explain"></p>
+<code id="parallel"></code>
+</section>
+<footer>Four recorded 10 s trials · stock SPI and I²C controllers, host test stimulus, ideal serial and shaft signals. Aileron angles are model travel. The gyro is a quantized measurement. No flight controller or guest ran.</footer>
+<script>
+const data=/*DATA*/,el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v
+const names='Pitot,Static,Compass,Battery,Compass,Battery,Pitot,Static,Compass,Battery,Compass,Static,Battery,Static,Compass,Battery,Pitot'.split(',')
+const hex=n=>Number(n).toString(16).padStart(2,'0').toUpperCase()
+let selection=11
+function draw(){
+ const lost=el('lost').checked, held=el('held').checked,d=data[lost?(held?'both':'lost'):(held?'held':'clean')]
+ const i=+el('bar').value,x=j=>8+j*67.5,y=a=>133-a*54
+ put('time','Tick '+(200+i)+' · '+(1+i*.005).toFixed(3)+' s')
+ put('left',d.travel[i][0].toFixed(3)+'°')
+ put('right',d.travel[i][1].toFixed(3)+'°')
+ put('gyro',(d.gyro[207]/64).toFixed(5)+'°/s')
+ const trace=(k,c)=>'<polyline points="'+d.travel.map((v,j)=>x(j)+','+y(v[k])).join(' ')+'" stroke="'+c+'" stroke-width="'+(k?4:9)+'" fill="none" />'
+ el('chart').innerHTML=d.travel.map((v,j)=>'<path d="M'+x(j)+' 0v145" stroke="'+(j===i?'white':'#2e5664')+'" stroke-width="'+(j===i?3:1)+'"/>').join('')+trace(0,'#89efd8')+trace(1,'#ffb586')
+ put('motion',lost?'The right pulse never rises at 0.998440 s. Travel first differs at tick 201. The next complete pulse ends at 1.020 s. By acquisition 206, the roll rate still has the opposite sign.':'Both pulses finish at 1.000 s. The ailerons move together. Acquisition 206 reaches the IMU at 1.035 s.')
+ const events=d.spi.split(' ',3)[2].split(';').map(r=>r.split(',')), rx=events.filter(r=>r[1]==='rx_response')
+ const bits=events.filter(r=>r[1]==='sample').slice(8,24).map(r=>r[2]&1).join('')
+ put('detail','Gyro X on MISO · '+bits+' → '+hex(rx[1][2])+' '+hex(rx[2][2])+' · low byte on AXI at '+(+rx[2][0]/1e12).toFixed(9)+' s. Status and six axes · '+rx.map(r=>hex(r[2])).join(' '))
+ put('errors',d.errors.length+' timeouts')
+ el('bus').replaceChildren()
+ names.forEach((name,j)=>{
+  const b=document.createElement('button'),n=j+1
+  b.textContent=n;b.className=d.errors.includes(n)?'err':''
+  b.setAttribute('aria-pressed',n===selection);b.setAttribute('aria-label',name+' '+n+(b.className?' timeout':' complete'))
+  b.onclick=()=>{selection=n;draw();el('bus').children[j].focus()};el('bus').append(b)
+ })
+ const failed=d.errors.includes(selection),name=names[selection-1]
+ put('read',name+' · '+(failed?'timeout':selection<=4?'invalid at startup':'complete'))
+ const compass=d.compass[[3,5,9,11,15].indexOf(selection)]
+ put('explain',failed?'The pitot holds SCL low until 2.010605130 s. No data bytes return on this request. Select read 15 to inspect the recovered compass.':
+ selection<=4?'The device acknowledges its address. No conversion has finished yet. Status and data are zero.':
+ compass?'Status and compass bytes on AXI · '+compass.map(v=>hex(v[1])).join(' ')+(selection===11?'. Three bytes arrive after the update at 2.010 s. The original vector stays intact.':''):
+ 'The address, data bytes, acknowledgements and STOP all completed.')
+ put('parallel','Independent SPI · reads 400–402 · '+[400,401,402].map(n=>(d.gyro[n]/64).toFixed(5)).join(' / ')+' °/s')
+}
+for(const id of ['bar','lost','held'])el(id).oninput=draw
+draw()
+</script>
+</html>

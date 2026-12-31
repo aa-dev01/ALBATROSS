@@ -44,6 +44,8 @@ The [four-device configuration](shared.md) adds compass and battery instances on
 
 The [signal bench](../board/signal_bench.cpp) preloads time, pin and level triples and records changes on two isolated SystemC signals. At equal times serial precedes shaft in the log. A transition at the right boundary belongs to the next window. The [GNSS study](gnss.md) keeps the sampled waveform separate from private acquisition and availability times. The [shaft study](shaft.md) combines both lines from the same recorded flight and separately compares two synthetic ramps. This fixture has no board peripheral or feedback path.
 
+The [combined rig](rig.md) uses the same SPI and I²C fixture classes on one SystemC timeline. Serial, shaft and all five PWM lines share that timeline. A second fresh JSBSim process must reproduce the source flight from measured PWM edges. Fault settings stay in host test equipment. This two-pass check cannot close a controller loop. The live coordinator and the combined fixture remain separate.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

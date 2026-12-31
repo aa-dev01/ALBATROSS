@@ -8,6 +8,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## Two failures, one flight
+
+Open [the combined replay](docs/evidence/rig.html) locally. Restore the right aileron pulse and watch gyro X change sign. Release the pitot clock and watch the compass return. The [integrated bench](docs/rig.md) traces both events through one ten-second recording.
+
 ## The silent shaft
 
 Open [the shaft replay](docs/evidence/shaft.html) locally. Clear the omission to watch the apparent speed jump from 2,590 to 5,165 rpm. Compare **Bench stop** and **Bench loss** for two different motions with identical input traces. The [pulse study](docs/shaft.md) explains the ambiguity.
