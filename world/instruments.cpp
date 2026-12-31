@@ -1,5 +1,6 @@
 #include "instruments.hpp"
 #include "environment.hpp"
+#include "first_breath.hpp"
 #include <algorithm>
 #include <array>
 
@@ -129,7 +130,11 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
     if (f.power.tern && !flow && !track && flight.ghost().empty()) {
         const float y=r.y+74;
         const bool captured=flight.paused && flight.index()==206 && flight.hasTernTrace();
-        c.box({left,y,248,captured?120.f:55.f},glass,8);
+        // The compass rounds to whole degrees. Preserve the crossing on
+        // either side of the heading limit when stepping a one-minute tape.
+        const bool review=flight.paused && flight.replaying() &&
+                          flight.tape().rows.size()==first_breath::sampleCount;
+        c.box({left,y,248,(captured || review)?120.f:55.f},glass,8);
         c.num(left+12,y+16,"AILERON TRAVEL   /   L      R",13,label);
         c.num(left+12,y+38,std::format("Down {:.3f}°   Up {:.3f}°",18*f.left,18*f.right),15,ink);
         if (captured) {
@@ -140,6 +145,14 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
             c.num(left+12,y+62,"ARCHIVE    SPI 207    /    AXI",13,label);
             c.num(left+12,y+84,std::format("MISO {:04X}   {:+.5f}°/s",word,rate),15,lost?amber:cyan);
             c.num(left+12,y+104,std::format("AXI low    {:.9f} s",time*1e-12),14,ink);
+        } else if (review) {
+            const double heading=first_breath::degrees(t.heading_rad);
+            const double error=first_breath::westError(heading);
+            const bool outside=std::abs(error)>first_breath::headingLimit;
+            c.num(left+12,y+62,std::format("PILOT REPLAY   /   TICK {}",f.tick),13,label);
+            c.num(left+12,y+84,std::format("Heading   {:.6f}°",heading),15,ink);
+            c.num(left+12,y+104,std::format("West {:+.6f}°   {}",error,outside?"OUTSIDE":"INSIDE"),
+                  14,outside?amber:cyan);
         }
     }
     if (flow) {

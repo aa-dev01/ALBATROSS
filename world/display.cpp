@@ -721,7 +721,7 @@ void inspector(const Canvas& c, Session& f, Rect r) {
     c.card(r);
     c.icon(Icon::sliders, r.x + 29, r.y + 28, 21, orange);
     c.title(r.x + 51, r.y + 28, "World & faults", 20);
-    const int active = std::popcount(f.pilot.hazards);
+    const int active = std::popcount(f.pilot.hazards & ~motorEnable);
     c.box({r.right() - 98, r.y + 15, 80, 26}, active ? rgb(0x392820) : soft, 13);
     c.text(r.right() - 58, r.y + 28, std::format("{} active", active), 15, active ? amber : label, .5);
     c.line(r.x + 20, r.y + 55, r.right() - 20, r.y + 55, edge);

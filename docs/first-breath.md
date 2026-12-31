@@ -78,12 +78,14 @@ These bounds separate a small attitude correction from a sustained turn or climb
 
 ## Watch the first crossing
 
-Open [the one-second excerpt](evidence/first-breath.html) locally and click **Last inside**, then **+5 ms**. Or run `./fly first-breath` to open the full flight paused at the first issue. Use comma and period to step. The fixed pilot holds the surfaces centred and the motor input at 30%. With a growing left bank the aircraft turns south of west.
+Open [the one-second excerpt](evidence/first-breath.html) locally and click **Last inside**, then **+5 ms**. Or run `./fly first-breath` to open the full flight paused at the first issue. Use comma and period to step. The compass reads 265° in both frames. In the paused chase view, read the six-decimal heading and signed west error below the aileron travel. **Inside** and **outside** refer only to the heading bound. The fixed pilot holds the surfaces centred and the motor input at 30%. With a growing left bank the aircraft turns south of west.
 
 | Tick | Time | Heading | Deviation from west | Bank | Pitch | ASL change | True airspeed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 805 | 4.025 s | 265.006457° | −4.993543° | −5.656° | −4.279° | −6.428 m | 23.369 m/s |
 | 806 | 4.030 s | 264.993582° | −5.006418° | −5.662° | −4.267° | −6.436 m | 23.373 m/s |
+
+![Paused native replay with the precise west error at tick 806](evidence/first-breath.png)
 
 All 12,000 samples were reviewed. Heading crossed first. **INELIGIBLE** describes the pilot source regardless of how well it flies. An exact replay is required before review. A successful command exit means the report completed. No recording can request board eligibility.
 

@@ -34,6 +34,9 @@ struct Result {
 };
 
 inline double degrees(double angle) { return angle*(180./std::numbers::pi); }
+inline constexpr uint64_t sampleCount=60*hz;
+inline constexpr double headingLimit=5;
+inline double westError(double heading) { return std::remainder(heading-270.,360.); }
 inline Start initial(const Frame& f) {
     return {f.truth.agl_m,f.truth.altitude_m,degrees(f.truth.heading_rad),f.truth.airspeed_mps,
             f.wind.north_mps==0 && f.wind.east_mps==0 && f.wind.down_mps==0};
@@ -47,7 +50,7 @@ inline Sample observe(const Frame& f,uint64_t boundaryNs,bool ok,bool injectedFa
 }
 
 class Scorer {
-    static constexpr uint64_t count=12000, period=5000000;
+    static constexpr uint64_t count=sampleCount, period=5000000;
     Source source;
     double datum;
     Finding first{};
@@ -59,7 +62,7 @@ public:
     Scorer(Source origin,Start s):source(origin),datum(s.asl) {
         // Only initialization gets an allowance for JSBSim's unit round-trip.
         if (!s.stillAir || !std::isfinite(s.asl) || !(std::abs(s.agl-300)<=1e-6) ||
-            !(std::abs(s.tas-18)<=1e-6) || !(std::abs(std::remainder(s.heading-270.,360.))<=1e-6))
+            !(std::abs(s.tas-18)<=1e-6) || !(std::abs(westError(s.heading))<=1e-6))
             fail("initial conditions");
     }
     void sample(Sample s,Reply reply={}) {
@@ -76,8 +79,8 @@ public:
         if (!std::isfinite(s.asl) || !std::isfinite(s.heading) || !std::isfinite(s.bank) ||
             !std::isfinite(s.pitch) || !std::isfinite(s.tas)) return fail("nonfinite reading");
         if (std::abs(s.asl-datum)>10) return fail("altitude deviation (m)",s.asl-datum);
-        const auto error=std::remainder(s.heading-270.,360.);
-        if (std::abs(error)>5) return fail("heading error (deg)",error);
+        const auto error=westError(s.heading);
+        if (std::abs(error)>headingLimit) return fail("heading error (deg)",error);
         if (std::abs(s.bank)>10) return fail("bank (deg)",s.bank);
         if (std::abs(s.pitch)>10) return fail("pitch (deg)",s.pitch);
         if (s.tas<14 || s.tas>24) return fail("true airspeed (m/s)",s.tas);
