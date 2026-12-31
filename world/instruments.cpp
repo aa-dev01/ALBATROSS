@@ -1,3 +1,4 @@
+#include "tern_observer.hpp"
 #include "instruments.hpp"
 #include "environment.hpp"
 #include "first_breath.hpp"
@@ -129,7 +130,8 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
     const float left = r.x+18, top = r.bottom()-161;
     if (f.power.tern && !flow && !track && flight.ghost().empty()) {
         const float y=r.y+74;
-        const bool captured=flight.paused && flight.index()==206 && flight.hasTernTrace();
+        const auto capture=flight.paused ? spiObservation(flight.tape()) : std::nullopt;
+        const bool captured=capture && flight.index()==capture->acquisition;
         // The compass rounds to whole degrees. Preserve the crossing on
         // either side of the heading limit when stepping a one-minute tape.
         const bool review=flight.paused && flight.replaying() &&
@@ -138,12 +140,10 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
         c.num(left+12,y+16,"AILERON TRAVEL   /   L      R",13,label);
         c.num(left+12,y+38,std::format("Down {:.3f}°   Up {:.3f}°",18*f.left,18*f.right),15,ink);
         if (captured) {
-            const bool lost=flight.tape().rows[200].input.hazards & missRight;
-            const unsigned word=lost?TERN_lost_WORD:TERN_clean_WORD;
-            const auto time=lost?TERN_lost_PS:TERN_clean_PS;
+            const auto [word,time]=capture->gyroX;
             const double rate=(word>=32768?int(word)-65536:int(word))/64.;
-            c.num(left+12,y+62,"ARCHIVE    SPI 207    /    AXI",13,label);
-            c.num(left+12,y+84,std::format("MISO {:04X}   {:+.5f}°/s",word,rate),15,lost?amber:cyan);
+            c.num(left+12,y+62,std::format("ARCHIVE    SPI {}    /    AXI",capture->read),13,label);
+            c.num(left+12,y+84,std::format("MISO {:04X}   {:+.5f}°/s",word,rate),15,capture->missedPulse?amber:cyan);
             c.num(left+12,y+104,std::format("AXI low    {:.9f} s",time*1e-12),14,ink);
         } else if (review) {
             const double heading=first_breath::degrees(t.heading_rad);

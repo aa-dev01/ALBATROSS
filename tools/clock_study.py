@@ -94,12 +94,13 @@ def release_cpu(stack, monitor, sim, deadline, *, stepped=False):
 
 def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
            stretch=False, work='irq', loop=None, period=0, step=None, pins=False, direct=None,
-           all_edges=False, profile=False, shared_cpu=None, entry=None):
+           all_edges=False, profile=False, shared_cpu=None, entry=None, rtl_lto=False):
     """The stock entry runs indefinitely. The new one ends on a blocked request."""
     # A slow host can spend over 45 s servicing a 20 ms continuous polling run.
     # Extend host waits only. The guest horizon and every window stay fixed.
     host_wait = int(os.environ.get('ALBATROSS_CLOCK_TIMEOUT', '0'))
     check(host_wait >= 0, 'ALBATROSS_CLOCK_TIMEOUT must be nonnegative seconds')
+    check(not rtl_lto or direct, "LTO comparison requires direct mode")
     launcher = []
     if shared_cpu is not None:
         check(not direct and not stock and shared_cpu in os.sched_getaffinity(0), 'Invalid shared CPU')
@@ -151,7 +152,8 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
         qlog = log('qemu.log')
         if direct:
             check(not stock and not stretch and pins, 'Unsupported direct run')
-            env.update(ALB_DIRECT_PATH=str(direct.resolve()), ALB_MODEL=str(RTL),
+            model = BUILD / "board/libclock-rtl-lto.so" if rtl_lto else RTL
+            env.update(ALB_DIRECT_PATH=str(direct.resolve()), ALB_MODEL=str(model),
                        ALB_LOG_DIR=str(folder.resolve()))
         sim = start(stack, cmd, stdout=qlog, stderr=qlog, env=env,
                     stdin=channel if direct else subprocess.DEVNULL)

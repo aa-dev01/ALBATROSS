@@ -108,6 +108,7 @@ int sc_main(int argc,char** argv) try {
     sc_set_time_resolution(1,SC_PS);
     Imu fast("fast",argv[1],argv[2],0,2000,true);
     Bus slow("slow",argv[3],argv[4],argv[5],true);
+    const bool boundary = slow.mode=="boundary";
     Lines lines("discrete");
     std::vector<Frame> frames(2000);
     for (unsigned i=0;i<frames.size();++i) frames[i].load(i+1);
@@ -127,12 +128,17 @@ int sc_main(int argc,char** argv) try {
             if (sc_time_stamp()<end) {
                 // A device timer paused the simulation inside this grant.
                 while (sc_pending_activity_at_current_time()) sc_start(SC_ZERO_TIME);
-                slow.bus.devices.drain_due();
+                const bool fired=slow.bus.devices.drain_due();
+                if (boundary && fired)
+                    std::cerr << "DRAIN ps=" << sc_time_stamp().value() << " seen=" << lines.seen << '\n';
             }
         }
         const auto n = lines.seen;
         require(sc_time_stamp()==end && (!n || lines.edges[n-1].ns*1000<end.value()) &&
                 (n==lines.edges.size() || lines.edges[n].ns*1000>=end.value()),"Bad grant");
+        if (boundary && tick==399)
+            std::cerr << "HOLD ps=" << end.value() << " seen=" << n
+                      << " due=" << slow.bus.devices.next_deadline() << '\n';
         fast.check_idle();
         require(slow.reset_n.read() && fast.samples==104*tick && fast.rx_edges==13*tick,
                 "Invalid read count");
@@ -140,6 +146,9 @@ int sc_main(int argc,char** argv) try {
         else std::cout << "SPI " << tick << ' ' << end.value() << ' ' << fast.events.str() << '\n';
         fast.events.str("");
     }
+    if (boundary)
+        std::cerr << "SPI bursts=" << fast.bursts << " min_ps=" << fast.min_hold_ps
+                  << " max_ps=" << fast.max_hold_ps << '\n';
     require(slow.done && fast.done && lines.seen==lines.edges.size(),"Unfinished trial");
     return 0;
 } catch (const std::exception& e) {

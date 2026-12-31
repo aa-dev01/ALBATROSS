@@ -103,6 +103,8 @@ The default Iron Bird bench enables only the blockage. The cloud regression enab
 | [Lockstep](lockstep.md) | [Coordinator](../tools/lockstep.py) holds the live board processes, requests one numbered 5 ms step and checks the reply. | [Timing summary](evidence/lockstep.json). An unfinished read can span an intermediate hold. A final stop requires a settled boundary. |
 | [Direct experiment](direct.md) | [Private driver](../board/clock/direct.cpp) evaluates the lab model in QEMU. [Comparison](../tools/accelerate.py) audits against the SystemC runs. | [Summary](evidence/direct.json). Reset-only shortcuts cannot be assumed safe on active logic. |
 
+The [host boundary review](host-bridge.md) compares active model builds and maps the first live reader connection. The [loaded battery proposal](tern.md#one-pack-for-the-bench-and-deck) follows voltage from the two current callers to the private sampler and I²C monitor.
+
 QEMU instruction time, SystemC picoseconds, world ticks and wall time are distinct. In the paired clock study, one modeled nanosecond per guest instruction plus measured virtual bus waits and idle time accounts for virtual time. Report host speed, ARM instruction throughput and release latency separately. A [clock patch](../tools/build-clock.sh) belongs to a private host build. Keep the upstream checkout intact.
 
 ## Where to make changes

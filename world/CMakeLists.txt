@@ -35,6 +35,7 @@ if(ALBATROSS_DISPLAY)
     ALBATROSS_SHADER="${CMAKE_CURRENT_SOURCE_DIR}/scene/scene.glsl")
   target_compile_options(instruments PRIVATE -Wall -Wextra -Wpedantic -Werror)
   target_link_libraries(instruments PUBLIC instruments_imgui world OpenGL::GL)
+  target_sources(instruments PRIVATE tern_observer.cpp)
   # Observer-only excerpts. Never link the rig evidence into the world model.
   foreach(variant clean lost)
     set(log "${PROJECT_SOURCE_DIR}/docs/evidence/rig/${variant}.json")
@@ -47,7 +48,7 @@ if(ALBATROSS_DISPLAY)
     string(REGEX REPLACE ".*," "" msb "${high}")
     string(REGEX REPLACE ".*," "" lsb "${low}")
     string(REGEX REPLACE ",.*" "" time_ps "${low}")
-    target_compile_definitions(instruments PRIVATE
+    set_property(SOURCE tern_observer.cpp APPEND PROPERTY COMPILE_DEFINITIONS
       "TERN_${variant}_WORD=(${msb}*256+${lsb})" "TERN_${variant}_PS=${time_ps}LL")
   endforeach()
   target_link_libraries(albatross PRIVATE instruments)

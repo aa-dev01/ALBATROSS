@@ -16,6 +16,9 @@ public:
     void advance(unsigned i,int offset_us,int width_us,bool stuck=false,bool slow=false,int duration_us=5000) {
         auto travel = [&](int us) {
             if (stuck) return;
+            // Slow applies only to the 300-unit ailerons. At odd rates
+            // (ESC 125), halving per segment would lose half a unit on
+            // odd microseconds. Carry the remainder before extending slow.
             const int limit = us*rates[i]/(slow ? 2 : 1);
             actual[i] += std::clamp(target[i]-actual[i],-limit,limit);
         };

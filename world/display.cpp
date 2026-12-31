@@ -1,3 +1,4 @@
+#include "tern_observer.hpp"
 #include <bit>
 #include <unistd.h>
 #include "instruments.hpp"
@@ -324,7 +325,7 @@ struct Console {
         focus=clean=false;
         mode=0;
         if (flight.tape().drive==Drive::tern) {
-            if (flight.hasTernTrace()) flight.seek(206);
+            if (auto capture=spiObservation(flight.tape())) flight.seek(capture->acquisition);
             else notify("SPI capture available on Tern demo and Tern loss replays");
             return;
         }

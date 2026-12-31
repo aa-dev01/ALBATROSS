@@ -153,4 +153,30 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   add_test(NAME board.rig COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/rig_replay.py" "${CMAKE_BINARY_DIR}" "${out}")
   set_tests_properties(board.rig PROPERTIES TIMEOUT 480)
+  add_test(NAME board.rig-boundary COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/rig_boundary.py" "${CMAKE_BINARY_DIR}" "${out}")
+  set_tests_properties(board.rig-boundary PROPERTIES TIMEOUT 180)
+endif()
+
+# Optional host experiment. Reuse the pinned diagnostic's generated C++,
+# without changing its RTL, the lab build, or the default simulation route.
+if(BUILD_TESTING AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  set(axil_dir "${out}/CMakeFiles/vzlab_arm_native.dir/Vlab_axil.dir")
+  if(EXISTS "${axil_dir}/Vlab_axil.cmake")
+    function(add_axil_experiment)
+      include("${axil_dir}/Vlab_axil.cmake")
+      set(vinc "${lab}/.deps/install/verilator/share/verilator/include")
+      add_library(clock-rtl-lto MODULE EXCLUDE_FROM_ALL
+        "${lab}/src/arm/model.cpp" ${Vlab_axil_CLASSES_FAST} ${Vlab_axil_CLASSES_SLOW}
+        ${Vlab_axil_SUPPORT_FAST} ${Vlab_axil_SUPPORT_SLOW} ${Vlab_axil_GLOBAL})
+      target_include_directories(clock-rtl-lto PRIVATE "${lab}/src" "${axil_dir}" "${vinc}" "${vinc}/vltstd")
+      target_compile_definitions(clock-rtl-lto PRIVATE VM_COVERAGE=0 VM_SC=0 VM_TRACE=0
+        VM_TRACE_FST=0 VM_TRACE_SAIF=0 VM_TRACE_VCD=0)
+      set_target_properties(clock-rtl-lto PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE
+        CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+      target_link_options(clock-rtl-lto PRIVATE "-Wl,--version-script=${lab}/src/arm/exports.map")
+      target_link_libraries(clock-rtl-lto PRIVATE pthread atomic)
+    endfunction()
+    add_axil_experiment()
+  endif()
 endif()

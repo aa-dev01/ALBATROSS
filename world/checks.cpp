@@ -1,3 +1,4 @@
+#include "tern_observer.hpp"
 #include "session.hpp"
 #include "environment.hpp"
 #include "sound.hpp"
@@ -540,7 +541,19 @@ int main() try {
         tern.pilot.hazards=i==200?unsigned(missRight):0u;
         tern.step();
     }
-    require(tern.hasTernTrace(),"Unrecognized loss prefix");
+    auto capture=[](const Tape& tape){ return panel::matchArchive(tape,{1,2},{3,4}); };
+    const auto lost=capture(tern.tape());
+    require(lost && lost->missedPulse && lost->gyroX.code==3 && lost->gyroX.axiLowPs==4 &&
+            lost->acquisition==206 && lost->read==207,"Unrecognized loss prefix");
+    auto candidate=tern.tape();
+    candidate.rows[200].input.hazards=0;
+    const auto clean=capture(candidate);
+    require(clean && !clean->missedPulse && clean->gyroX.code==1,"Unrecognized clean prefix");
+    candidate.seed++;
+    require(!capture(candidate),"Matched another seed");
+    candidate.seed--;
+    candidate.rows[205].input.command.yaw=.01;
+    require(!capture(candidate),"Matched a different final input");
     tern.seek(201);
     require(tern.frame().right==0 && tern.frame().left==.015,"Missing pulse did not hold target");
     tern.takeOver();
@@ -552,7 +565,7 @@ int main() try {
     tern.takeOver();
     tern.pilot.command.roll=-.12;
     tern.step();
-    require(tern.frame().right<0 && !tern.hasTernTrace(),"Tern branch did not diverge");
+    require(tern.frame().right<0 && !capture(tern.tape()),"Tern branch did not diverge");
     Session session({987,{}});
     session.pilot.hazards=gust|noise|delay|drift|dropout;
     for (int i=0;i<800;++i) session.step();

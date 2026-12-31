@@ -26,7 +26,7 @@ The data-ready line is a separate SystemC signal. The stock SPI graph has no int
 
 ## Bench contract for review
 
-Dedicated SPI, a separate ready signal and one coherent six-axis burst are the agreed direction. The remaining details below are **prototype choices** for a synthetic peripheral. They may change with a real part selection. The stock controller runs at 100 MHz fabric clock and 25 MHz serial clock in these captures. Electrical levels, board pins and maximum supported hardware frequency remain open.
+The [approved simulation contract](first-breath.md#approved-simulation-contract) uses dedicated SPI, a separate ready signal and one coherent six-axis burst. The details below describe the synthetic peripheral. The stock controller runs at 100 MHz fabric clock and 25 MHz serial clock in these captures. Electrical levels, board pins and maximum supported hardware frequency remain open.
 
 | Signal | Direction at the sensor | Behaviour |
 |---|---|---|
@@ -48,6 +48,17 @@ Axis words are signed 16-bit two's complement, high byte first. The provisional 
 The [device](../board/imu/sensor.hpp) has a latest conversion and an immutable read snapshot. **Overlap** means that a conversion arrived while another was unread. It cannot count lost samples. Even an identical new six-tuple sets ready. Rising CS_n acknowledges the selected sample only after exactly 104 rising clocks, the final falling edge and a valid command. A newer conversion remains pending. With no newer conversion the valid bit stays set, unread and overlap clear, and a repeated read returns the same axes. An unsupported command returns status then zeros. A short or long read consumes nothing.
 
 **A rising edge alone cannot count conversions.** In the crossing case DRDY never drops between the two bursts. In **Before**, the first burst finishes early and DRDY rises a second time. Compare both waveforms before deciding how the aircraft should handle the line.
+
+### The final falling edge must be visible while selected
+
+**Keep CS_n low through the last SCLK fall. Release it in a later settled input snapshot with SCLK still low.** After rising sample 104 the [sensor](../board/imu/sensor.hpp) remembers a high clock. Its deselect branch checks `!clock_ && !sclk` before updating anything. The prior and current clock levels must both be low. For a valid 0x80 burst with no intervening publication, these are the two possible endings.
+
+| Settled (CS_n, SCLK) after the last sample | Result starting at status 0x03 |
+|---|---|
+| (0,1) → (0,0) → (1,0) | Acknowledged. DRDY drops. The next selection sees 0x01. |
+| (0,1) → (1,0) | All 13 bytes can look right. MISO releases but DRDY stays high. An ordered retry still sees 0x03. If another conversion arrives first, it sees 0x07 and the newer axes. |
+
+The [pin test](../tests/imu.cpp) checks both retry and replacement. The [stock controller monitor](../board/imu/fixture.hpp) counts 104 falls per burst and measures from the last fall to deselect. In the [boundary run](rig.md#an-exact-5-ms-tie), **2,000 of 2,000 holds were 70 ns**, seven 100 MHz cycles at this setting. That is measured simulation separation. The device requires event ordering and specifies no minimum time in ns. A same-update transition can collapse to one snapshot. Check the resolved pins when binding the reader.
 
 ## Evidence at the hold
 

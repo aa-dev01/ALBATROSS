@@ -23,6 +23,20 @@ The I²C experiment leaves the entire SPI, discrete pin and aircraft histories i
 
 This is two-pass open-loop replay. It uses precomputed input histories, including shaft crossings interpolated between successive shaft speeds. It cannot provide causal feedback to a live guest. A guest connection will need an agreed shaft scheduling rule and a live owner for each signal. There is no guest, interrupt handler, UART receiver, shaft counter or aircraft pulse generator in this setup. The rig cannot qualify Level 1.
 
+## An exact 5 ms tie
+
+Run `ctest --test-dir build/cloud-board -R '^board\.rig-boundary$' -V`. This [synthetic control](../tests/rig_boundary.py) uses the combined stock engines. It shortens only the test SCL hold to 94,870 ns from 1.999905130 s. The transaction times out at 1.999946220 s. The device timer now expires at **2.000000000 s**, exactly 400 grants from boot. Synthetic pin edges bracket it by 1 ns, with three more on the boundary and one later. They test event routing only.
+
+| Observer point | What the test requires |
+|---|---|
+| End of [1.995, 2.000) s | One edge seen, timer still due at 2,000,000,000,000 ps. |
+| Resume at 2.000 s | Frame 400 publishes. DRDY rises. At the timer drain the three coincident edges have also arrived, bringing the count to four. Both I²C lines return high exactly once at this timestamp. |
+| End of [2.000, 2.005) s | Six edges total, in order, and the next SPI record owns the boundary publication. |
+
+Keep `last < end <= next` in [the runner](../board/rig.cpp). On this kernel `SC_RUN_TO_TIME` reaches the endpoint before executing the events due there. The timer pause occurs **on resume**, when the new grant has a later end. The runner settles current deltas and drains the device at the original timestamp. Allowing `last <= end` would hide early consumption. The check makes no claim about callback order across unrelated same-time signals. A different scheduler must pass this test before using the same rule.
+
+See the [live runner plan](host-bridge.md) for what must change before a reader can drive the bus.
+
 ## Reproduce and branch
 
 With [cloud setup](CLOUD.md) and the configured rootless lab, run from the project root.

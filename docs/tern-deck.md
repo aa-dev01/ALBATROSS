@@ -6,6 +6,8 @@ Start with `./fly tern-loss` after the [native build](../README.md#native-flight
 
 The **Archive** panel deliberately looks forward from acquisition to the recorded bus response. In the loss case, the two gyro bytes are FF D6. The AXI low byte arrives at 1.035002290 s. In the reference, 00 04 arrives at exactly the same instant. The native build extracts both words and timestamps from the [combined rig captures](evidence/rig). The panel requires the recorded input prefix through tick 206 and a paused cursor there. A different prefix has no archived bus result. For arbitrary flights the deck displays simulated travel and aircraft instruments. It never fabricates a live board response.
 
+The [observer](../world/tern_observer.hpp) returns an optional acquisition, read number, gyro word, AXI time and pulse-loss label. Only its [native binding](../world/tern_observer.cpp) receives the two compiled excerpts. The jump and readout share this lookup. The archive requires the demo seed, Tern, no front offset and matching commands and hazards through acquisition. A changed input after that prefix cannot rewrite it. A future [trace provider](host-bridge.md) should match run identity and recorded transactions, and return no observation when evidence is incomplete. Keep these records outside the aircraft and flight state.
+
 ## Three more recordings
 
 - `./fly first-breath` reviews 60 s of fixed pilot input and jumps to the first limit crossing. Press comma and period to compare ticks 805 and 806. See [the precise values](first-breath.md#watch-the-first-crossing).

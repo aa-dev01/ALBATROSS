@@ -20,7 +20,6 @@ public:
     const std::vector<Entry>& ghost() const { return ghost_; }
     bool replaying() const { return replay_; }
     size_t index() const { return index_; }
-    bool hasTernTrace() const;
     void seek(size_t at);
     void takeOver();
     void toggle();

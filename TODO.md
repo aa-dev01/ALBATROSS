@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Round 8 delivered the [offline Prism replay](docs/prism.md#try-it-without-a-build) and [repository tour](README.md).** The goal is a compelling simulation with reproducible experiments. The next independent work is to test how power integration handles a loss and restart inside one 5 ms step. Abdullah can work on simulated aircraft SPI and DRDY acquisition in parallel.
+**Round 9 checked the [host boundary](docs/host-bridge.md).** Next, isolate QEMU dispatch and timer overhead on the pinned polling boot. When Abdullah’s SPI reader is available, start with a single live conversion and observed read. Flight feedback and Level 1 remain open.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-8--one-pilot-nine-flights) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-9--host-boundary-review) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -26,6 +26,9 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Verify controller reset, invalid startup and signal ordering on the combined fixture.
 - [x] Apply [the 45 ms interlock](docs/rig.md#motor-interlock) in the rig and deck. Compare one missed frame, timeout, restored pulses and explicit restart.
 - [x] Implement the private [First Breath scorer](docs/first-breath.md#watch-the-first-crossing). Test the boundaries and replay the first issue from an ineligible 60 s control.
+- [x] Measure [final SCLK to CS_n hold](docs/imu.md#the-final-falling-edge-must-be-visible-while-selected) and test same-edge retry. Verify [simultaneous timer and pin events](docs/rig.md#an-exact-5-ms-tie) on the combined fixture.
+- [x] Separate the [deck archive lookup](docs/tern-deck.md) from session state. Match seed and admitted input history.
+- [ ] Attach the [reader alone](docs/host-bridge.md#minimal-live-runner-plan). Trace startup, mid-burst updates, loss, retry and recovery. Replace the fixed archive provider only when verified read traces exist.
 - [ ] Bind SPI and DRDY, shared I²C, GNSS, shaft and five output signals to Abdullah’s real aircraft logic. Verify reset and startup ordering again there.
 - [x] Accept observed pulse edges for elevator, independent left and right ailerons, rudder and motor. Preserve sub-step timing and compare actual travel against the recorded controls.
 - [ ] Connect the [lockstep host](docs/lockstep.md) to the aircraft workload when Abdullah’s implementation is available. Preserve outstanding transactions across holds. Report stalls, disconnects and late responses without inventing replies.
@@ -39,7 +42,11 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Publish a simulation tour on the private work branch. Connect the nine-flight view to its generating code, independent distance checks and native controls.
 
 - [x] Check timeout priority across half-open grants and all five channels. Quantify energy and rpm errors against [finer integration](docs/interlock-audit.md#a-finer-control).
+- [x] Compare direct and LTO model builds with the [stepped SystemC reference](docs/host-bridge.md#active-rtl-experiment). Retain the default driver.
+- [ ] Measure GP0 setup, timer restart and translated execution exits in a separate [QEMU profile](docs/host-bridge.md#next-performance-experiment). Preserve both IRQ schedules.
+- [x] Propose a [shared Tern pack](docs/tern.md#one-pack-for-the-bench-and-deck) and trace its path through the battery monitor.
 - [ ] Evaluate power integration through off-grid losses and restarts. Check force, moment, energy and recorded electrical timing before revising the versioned model.
+- [ ] Verify a nominal compatibility path for both callers before adding a switchable loaded pack and checking 0x40 against terminal voltage and current.
 - [x] Restore the Tern wing gradient, preserve old tapes and measure the paired gust response. Flag out-of-range propeller lookups.
 - [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).
 - [ ] Investigate the [guest-visible interrupt timing split](docs/clock.md). Separate active RTL cost, CPU dispatch, synchronization and logging. Preserve continuous and stepped references.

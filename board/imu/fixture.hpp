@@ -39,7 +39,8 @@ struct Bench : sc_module {
     void* device;
     unsigned start_ns;
     bool done{};
-    unsigned rx_edges{}, samples{};
+    unsigned rx_edges{}, samples{}, falls{}, bursts{};
+    uint64_t last_fall_ps{}, min_hold_ps=UINT64_MAX, max_hold_ps{};
     bool receiving{};
 
     SC_HAS_PROCESS(Bench);
@@ -106,12 +107,23 @@ struct Bench : sc_module {
     void observe_pins() {
         if (!reset_n.read()) return;
         if (spi.cs.binary()) {
+            const auto ps=sc_time_stamp().value();
+            require(falls==Sensor::frame_bits && !spi.sclk.binary() && ps>last_fall_ps,
+                    "Expected final SCLK fall before deselect");
+            const auto hold=ps-last_fall_ps;
+            if (hold<min_hold_ps) min_hold_ps=hold;
+            if (hold>max_hold_ps) max_hold_ps=hold;
+            ++bursts;
             record("select",0);
         } else if (spi.sclk.binary()) {
             ++samples;
             record("sample",2*spi.mosi.binary()+spi.miso.binary());
         } else if (spi.cs.changed_event().triggered()) {
+            falls=0;
             record("select",1);
+        } else {
+            ++falls;
+            last_fall_ps=sc_time_stamp().value();
         }
     }
     void observe_axi() {

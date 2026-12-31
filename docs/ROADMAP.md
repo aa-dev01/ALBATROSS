@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 8 opens with a playable simulation replay. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 9 tests the host boundary before live acquisition. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -63,6 +63,10 @@ Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS seria
 ## Round 8 · One pilot, nine flights
 
 Abdullah wants a simulation people can explore and inspect on GitHub. Start at [the front page](../README.md), open [Prism offline](prism.md#try-it-without-a-build) and follow each result to the code and independent check. The [gallery](GALLERY.md) preserves the full experiment guides. Real aircraft deployment is outside the project goal. Model limitations remain part of the evidence.
+
+## Round 9 · Host boundary review
+
+The [active RTL study](host-bridge.md) retains the original clock path after an inconclusive optimization. The stock SPI controller gives 70 ns of deselect hold. The combined fixture checks a device timer and three edges at an exact grant boundary. Next isolate QEMU dispatch. Bind the first reader when available, then progress from acquisition to observed output and mechanical feedback. The [pack proposal](tern.md#one-pack-for-the-bench-and-deck) preserves the reference path.
 
 ## Flight qualification
 

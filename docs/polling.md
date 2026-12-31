@@ -46,6 +46,8 @@ The readiness loop ran 663,058 times by default and 228,333 times on one CPU. El
 
 The private profile build [adds timing scopes](../board/clock/profile_platform.py) to a build-tree copy of the exact pinned host source and rejects another source hash. GCC 14 diagnoses a possible uninitialized SystemC FIFO temporary in that generated translation unit. Its upstream build uses no fatal warnings. Here that one diagnostic stays visible and nonfatal only on that generated unit with GCC 14. Production builds and the sibling checkout are unchanged.
 
+The [active RTL follow-up](host-bridge.md#active-rtl-experiment) tests link-time optimization on the same polling boot and checks two interrupt schedules.
+
 ## Reproduce
 
 On this prepared host with both emulators, `taskset` and testing enabled, use a fresh directory. Allow roughly 1 GB of capture space plus the pilot recordings.

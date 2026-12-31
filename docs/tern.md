@@ -51,6 +51,28 @@ All four powered scenarios remain in range. Only the cut exceeds it, from tick 3
 
 Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant 12 W. This ignores voltage sag, temperature and reserves. The brief runs do not establish endurance or physical flight safety.
 
+## One pack for the bench and deck
+
+**Proposal only.** Today the [deck](../world/tempest.cpp) holds Tern at 22.2 V even when empty, limits draw by remaining energy and accumulates used Wh. The [bench](../dynamics/tern/bench.cpp) subtracts Wh after the motor step and stops at depletion. The [instrument exporter](../tools/avionics.py) reconstructs nominal volts and amps from shaft power. Changing the deck alone would leave the battery monitor blind to sag.
+
+### Preserve the existing recordings
+
+Put one stateful `TernPack` beside the shared actuators. Select a model at construction and record it independently of the wing version. Existing tapes and unmarked inputs always select **nominal**. Keep the two legacy arithmetic orders inside the compatibility path. Replacing repeated subtraction with capacity minus accumulated use can change the last bit. Keep the deck’s final partial step and the bench’s stop condition. Check every existing tape, CSV and bus capture byte for byte before enabling another mode.
+
+For **loaded**, use an explicit new tape and private source schema with a parameter-set identifier. Reject missing or unknown parameters. Replay and branch must restore the same pack state. Start both callers from the same charge and feed the same requested shaft power and interval in seconds **before** advancing the aircraft. Apply the delivered power to the motor once. Keep ESC travel, outages and the [receiver interlock](interlock-audit.md) separate. First compare off-grid cut and restart integration against smaller steps. Retain the old sample timing in nominal mode.
+
+### Candidate loaded step
+
+Use the [design](../dynamics/tern/design.json) values of 8 Ah, 12 W hotel load and efficiency η = 0.85. Obtain an open-circuit voltage curve E(q) versus charge fraction q, pack resistance R, current limit Imax and cutoff Vmin from a documented data set before treating them as calibrated. A first study can use labelled synthetic parameters at constant temperature with no regeneration.
+
+1. For a finite positive interval Δt, let P = 12 W + requested shaft watts / η. For R > 0, cap current at the smallest of Imax, q × 8 × 3600 / Δt, E / (2R) and max(0, (E − Vmin) / R). For R = 0 omit the resistance terms. At depletion or below cutoff supply zero. Reject nonfinite or invalid parameters.
+2. Bound P by Icap × (E − R × Icap). Solve the low-current root using I = 2P / (E + √max(0, E² − 4RP)), then V = E − RI. This also handles R = 0 for E > 0. Serve hotel demand first. Return at most η × max(0, VI − 12 W) to the shaft, capped by the request. Record unmet demand privately.
+3. Decrement q by IΔt / (8 × 3600). Account for chemical draw EI, internal heating I²R, terminal power VI, served hotel load and motor losses separately. Integrate watts over seconds and divide by 3600 for Wh. Define an explicit disconnected output of zero volts and amps while retaining E privately. Agree on cutoff recovery and instrument brownout behavior before connecting that case to aircraft logic. Voltage recovery must never synthesize an enable.
+
+Carry actual terminal volts and amps through the new private bench rows into [instrument sampling](../tools/avionics.py) and the [rig](../tools/rig.py). Disallow nominal reconstruction for loaded rows. Preserve [0x40](first-breath.md#approved-simulation-contract) at 20 Hz with 10 ms conversion delay, invalid until 60 ms, unsigned mV and signed 10 mA counts. Shaft pulses stay separate. No state of charge, limit flags or future data enter the payload.
+
+Acceptance checks should include zero resistance, hotel-only draw, a load step and recovery, clipping at each limit, final partial discharge, empty pack, split-step convergence, energy balance, replay and branch equality, and identical bench/deck results for identical demand histories. Decode actual I²C bytes at each publication. A deliberately sagging case must differ from the nominal control at the expected conversion.
+
 ## Proposed board boundary for discussion
 
 Try the [six-instrument prototype and wiring proposal](avionics.md). Abdullah has since chosen the [logical connections](harness.md#agreed-wiring-direction). The [simulation contracts](first-breath.md) now specify timing, encoding and startup. Physical parts and electrical connections remain open. The 200 Hz world clock is independent of sensor conversions.

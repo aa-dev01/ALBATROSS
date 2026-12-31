@@ -17,7 +17,8 @@ void check(bool value,const char* why) {
 }
 
 // Portable pin stimulus. Change a conversion at any half-cycle of a frame.
-Frame transfer(Sensor& s,int change=-1,unsigned count=104,unsigned command=0x80) {
+Frame transfer(Sensor& s,int change=-1,unsigned count=104,unsigned command=0x80,
+               bool simultaneousRelease=false) {
     Frame got{};
     for (unsigned i=0;i<count;++i) {
         const bool mosi = i<8 && ((command>>(7-i))&1);
@@ -28,7 +29,7 @@ Frame transfer(Sensor& s,int change=-1,unsigned count=104,unsigned command=0x80)
         check(s.pins(true,false,true,!mosi)==bit,"MOSI changed stable MISO");
         if (i<104) got[i/8] = (got[i/8]<<1) | unsigned(*bit);
         else check(!*bit,"Trailing data leaked");
-        s.pins(true,false,false,mosi);
+        if (!simultaneousRelease || i+1<count) s.pins(true,false,false,mosi);
     }
     check(!s.pins(true,true,false,false),"MISO not released");
     return got;
@@ -47,6 +48,17 @@ int main() try {
         stale[0] = 1;
         check(transfer(s)==stale && !s.ready(),"Repeated read counted as new");
     }
+    // Final high -> both CS_n high and SCLK low in ONE settled snapshot.
+    // The bits were sampled, but the selected falling edge was never seen.
+    s.publish(first);
+    check(transfer(s,-1,104,Sensor::read,true)==old_frame && s.ready(),
+          "Simultaneous deselect consumed an unread conversion");
+    check(transfer(s)==old_frame && !s.ready(),"Ordered retry did not acknowledge");
+    s.publish(first);
+    transfer(s,-1,104,Sensor::read,true);
+    s.publish(second);
+    check(transfer(s)==new_frame && !s.ready(),"Missed overlap after simultaneous deselect");
+
     for (unsigned length=1;length<104;++length) {
         s.publish(first);
         transfer(s,-1,length);

@@ -9,18 +9,6 @@ Session::Session(Tape source) : tape_(std::move(source)), world_(std::make_uniqu
     pilot.command.throttle=initial_.applied.throttle;
 }
 
-// Match only the fixed, verified input prefix for the two captured runs.
-bool Session::hasTernTrace() const {
-    if (tape_.drive!=Drive::tern || tape_.rows.size()<206 || tape_.frontMetres) return false;
-    for (unsigned i=0;i<206;++i) {
-        const auto& input=tape_.rows[i].input;
-        const auto& u=input.command;
-        if (input.hazards && (i!=200 || input.hazards!=missRight)) return false;
-        if (u.pitch!=0 || u.yaw!=0 || u.throttle!=.3 || u.roll!=(i>=200?.12:0.)) return false;
-    }
-    return true;
-}
-
 void Session::seek(size_t at) {
     paused = true;
     if (tape_.rows.empty()) return;

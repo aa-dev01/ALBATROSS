@@ -55,7 +55,8 @@ struct Bench : sc_module {
         constexpr auto rights = VZLAB_READ|VZLAB_SUBSCRIBE|VZLAB_DRIVE;
         shared = mode.starts_with("shared-");
         if (shared) mode.remove_prefix(7);
-        require(mode=="clean" || mode=="silent" || mode=="stretch" || mode=="held","Unknown trial");
+        require(mode=="clean" || mode=="silent" || mode=="stretch" || mode=="held" ||
+                (integrated && shared && mode=="boundary"),"Unknown trial");
         const char* configs[]{"","barometer","compass","battery"};
         device[0] = bus.devices.instance(0);
         for (unsigned i=1;i<(shared ? 4u : 2u);++i) {
@@ -227,9 +228,12 @@ struct Bench : sc_module {
             read(800,pitot);
         }
         const bool held = mode=="held", silent = mode=="silent";
-        const unsigned delay = held ? 10700 : mode=="stretch" ? 15 : 0;
-        require(port->fault(device[0],silent,uint64_t(delay)*1000000),"Could not arm fault");
-        read(1880,pitot,held ? I2C_ERR_TIMEOUT : silent ? I2C_ERR_NACK : 0);
+        // The combined fixture arms the hold at 1,999,905,130 ns.
+        // The boundary case expires exactly when grant 400 ends.
+        const bool boundary = mode=="boundary";
+        const uint64_t delay_ns = boundary ? 94870 : held ? 10700000 : mode=="stretch" ? 15000 : 0;
+        require(port->fault(device[0],silent,delay_ns*1000),"Could not arm fault");
+        read(1880,pitot,(held || boundary) ? I2C_ERR_TIMEOUT : silent ? I2C_ERR_NACK : 0);
         const auto blocked = held ? I2C_ERR_TIMEOUT : 0;
         read(2100,baro,blocked);
         if (shared) {
