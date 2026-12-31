@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Round 7 hardened the simulated timeout. Keep Tern grounded.** Review [the timing error](docs/interlock-audit.md) and [the propulsion discrepancy](docs/flight-audit.md). The next physical evidence needed is a matched propulsion dataset with uncertainty and hardware identity. In parallel, Abdullah can start the aircraft SPI and DRDY implementation. Codex can then bind the live signals and repeat startup, loss and recovery checks.
+**Round 8 delivered the [offline Prism replay](docs/prism.md#try-it-without-a-build) and [repository tour](README.md).** The goal is a compelling simulation with reproducible experiments. The next independent work is to test how power integration handles a loss and restart inside one 5 ms step. Abdullah can work on simulated aircraft SPI and DRDY acquisition in parallel.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-7--the-last-microsecond) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-8--one-pilot-nine-flights) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -34,14 +34,14 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Bring Tern into the [native manual deck and replay system](docs/tern-deck.md). Preserve Cub recordings. Link a selected flight event to the sensor sample, pin edges, AXI response and actuator motion.
 - [x] Replay and branch the integrated recording. Verify identical histories before the changed input and identify the first divergence afterward.
 
-### Timing and physical validation
+### Model fidelity and timing
+
+- [x] Publish a simulation tour on the private work branch. Connect the nine-flight view to its generating code, independent distance checks and native controls.
 
 - [x] Check timeout priority across half-open grants and all five channels. Quantify energy and rpm errors against [finer integration](docs/interlock-audit.md#a-finer-control).
 - [ ] Evaluate power integration through off-grid losses and restarts. Check force, moment, energy and recorded electrical timing before revising the versioned model.
 - [x] Restore the Tern wing gradient, preserve old tapes and measure the paired gust response. Flag out-of-range propeller lookups.
 - [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).
-- [ ] Obtain configuration-matched ground evidence with traceable calibration and uncertainty. Investigate the load discrepancy and check independent repeats before revising physics.
-
 - [ ] Investigate the [guest-visible interrupt timing split](docs/clock.md). Separate active RTL cost, CPU dispatch, synchronization and logging. Preserve continuous and stepped references.
 - [ ] Measure the active aircraft workload unloaded and under load. Report ARM throughput, simulation rate and tail latency separately. Recheck Level 0 if its execution path changes.
 - [ ] Validate Tern mass, centre of gravity, inertia, low-speed aerodynamics and stability against independent evidence. Check packaging and the avionics power budget.
@@ -87,8 +87,9 @@ For **each** level, Codex proposes measurable criteria and Abdullah explicitly a
 ## Longer-term work
 
 - [ ] Expand ghost flights and failure reconstruction, Berlin weather and ground effects, physical damage, other aircraft and the ground station.
-- [ ] Plan hardware correlation with STM32 and the physical ZedBoard. Keep simulation evidence distinct from real flight safety.
 - [ ] Revisit the [twelve optional experiments](docs/vision.md#twelve-more-experiments) as capacity allows. Keep them separate from flight qualification.
+
+Physical deployment is outside the current scope. Keep [possible hardware correlation and measurement needs](docs/flight-audit.md#ground-evidence-still-needed) as background for interpreting simulation fidelity.
 
 ## At every checkpoint
 

@@ -26,7 +26,7 @@ separate clock study
                                 time and sequence only
 ```
 
-The desktop never boots QEMU. The timing study uses existing guest diagnostics and open-loop pilot inputs. The echo transports a number. The future aircraft connection must deliver only simulated observations to Abdullah's aircraft and take commanded outputs back. No controller or packet layout has been selected.
+The desktop never boots QEMU. The timing study uses existing guest diagnostics and open-loop pilot inputs. The echo transports a number. The future aircraft connection must deliver only simulated observations to Abdullah's aircraft and take commanded outputs back. The [simulation interface](first-breath.md) specifies sample formats. The aircraft controller and its live binding remain open.
 
 ### Tern A1 design bench
 
@@ -51,6 +51,10 @@ The [combined rig](rig.md) uses the same SPI and I²C fixture classes on one Sys
 The [output receiver](../dynamics/include/albatross/tern_outputs.hpp) owns the 45 ms deadlines, last valid widths, motor enable and mechanical motion. The rig supplies measured edges and the native deck supplies widths at the scheduled falling edge. The original isolated single-loss harness is a separate reference. A host enable event is independent of every PWM wire. See [timeout and restart](rig.md#motor-interlock).
 
 The [First Breath observer](../world/first_breath.hpp) consumes private world frames. It takes source identity from the host. A [pilot review](first-breath.md#watch-the-first-crossing) reconstructs the tape and reports the first issue. Only an aircraft connection with settled replies can qualify. No such connection is present yet. Never copy the result or observer fields to a sensor or guest.
+
+## Follow the front page through the code
+
+[Prism](../world/prism.cpp) keeps the reference tape and calls `World::advance` on eight fresh integrations, always passing the corresponding recorded input. The [weather model](../world/ocean.cpp) moves the gust front. At a given tick the nine positions give 36 unordered pairs. The largest distance over all common ticks determines the opening frame. The [portable viewer](prism.md#try-it-without-a-build) independently reconstructs those distances from the exported coordinates before sampling the display history. The native and browser views only read the results.
 
 ## One tick in the world
 

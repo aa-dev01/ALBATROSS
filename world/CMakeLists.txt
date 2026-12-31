@@ -55,6 +55,8 @@ if(ALBATROSS_DISPLAY)
 endif()
 if(BUILD_TESTING)
   FetchContent_GetProperties(jsbsim SOURCE_DIR fdmRoot)
+  add_test(NAME prism.viewer COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/prism_viewer.py" "$<TARGET_FILE:albatross>")
   add_test(NAME tern.audit COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/tern_audit.py" "$<TARGET_FILE:albatross>" "${fdmRoot}")
   add_test(NAME world.tern-deck COMMAND Python3::Interpreter

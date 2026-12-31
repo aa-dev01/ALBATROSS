@@ -4,6 +4,16 @@ One aircraft flies the same minute nine times. Move the gust front by six metres
 
 ![The nine trajectories through the turn](evidence/prism-clean.png)
 
+## Try it without a build
+
+Download [the standalone Prism replay](evidence/prism.html) from GitHub using **Download raw file**. Open it locally. It starts at the same peak as the native app. Select **First 1 m · +24**, press **Play**, then compare **+12 m** and **+24 m** at **Peak spread**. The orange path is the reference. The dashed segment runs from the selected flight to the reference. **Widest pair now** always refers to the whole group.
+
+Drag horizontally to rotate or choose **Overhead** for north up. The symbols follow the projected flight paths. Their sizes and orientations help identify tracks. The numerical bank angle comes from the model. The diagram automatically fits the last five seconds of history and projects a 25 m grid at 300 m ASL. Distances include altitude.
+
+The [generator](../tools/prism.py) reads all 108,000 positions from `--sweep`. For every tick it independently checks all distances to the reference and the maximum of 36 pairs against the CSV. It keeps every tenth tick for a 20 Hz replay, plus the first tick, the +24 m path's first one-metre gap and the peak. Those two events fall between the regular display samples. The exported positions and distances are rounded to millimetres and bank to 0.01°. These display resolutions say nothing about physical uncertainty.
+
+After [portable setup](CLOUD.md), run `python3 tools/prism.py` to recreate the nine flights and compare the page byte for byte. Use `--output runs/new-prism.html` with a fresh name to inspect an alternative. The [viewer test](../tests/prism_viewer.py) checks the landmarks, rejects malformed or inconsistent data and verifies the archive. The native deck below runs the simulation at 200 Hz and lets you branch.
+
 ## Take the controls
 
 Run `./fly prism` in the project root. If necessary this creates `runs/ocean.alb`. The app reconstructs the reference, computes eight alternatives and pauses at the widest spread. **Esc** cancels computation. The default opening tick is 10,753 for the supplied seed.

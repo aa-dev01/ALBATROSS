@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism · ALBATROSS</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a9bccb;--line:#314456;--mint:#7df3d2;--gold:#ffbf73}
+body{margin:0;background:#09121c;color:#f1f6fc;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:24px auto}
+header,footer,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+header,footer,small{font:13px/1.6 ui-monospace,monospace;color:var(--muted)}
+header{border-bottom:1px solid var(--line);padding-bottom:12px}
+header b{letter-spacing:.14em;color:var(--mint)}
+h1{font-size:clamp(27px,4vw,48px);letter-spacing:-.05em;line-height:1.15;margin:22px 0 6px}
+p{margin:0 0 18px;color:var(--muted)}
+article{display:grid;grid-template-columns:1fr 250px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#101d2b}
+.view{position:relative;min-width:0;background:radial-gradient(ellipse at 60% 48%,#193345,#0a1724 75%)}
+#sky{position:absolute;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#sky:active{cursor:grabbing}
+.hud{position:absolute;inset:14px 18px auto;pointer-events:none}
+#time{font:600 clamp(20px,3vw,30px) ui-monospace,monospace}
+#scale{position:absolute;left:18px;bottom:12px;pointer-events:none}
+aside{padding:18px;border-left:1px solid var(--line)}
+#spread{font-size:32px;font-weight:650;letter-spacing:-.03em}
+#flights{display:grid;gap:3px;margin-top:8px}
+button{color:#eaf3ff;background:#182b3d;border:1px solid #405669;border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer;min-height:42px}
+button:hover{background:#294358}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:1px}
+#flights button{position:relative;display:flex;align-items:center;gap:8px;min-height:31px;padding:3px 6px;font-size:14px;border:1px solid transparent;overflow:hidden;background:transparent}
+#flights button:hover,#flights button[aria-pressed=true]{border-color:var(--color);background:#263a4d}
+#flights b{min-width:55px;text-align:left;color:var(--color)}
+#flights span{margin-left:auto}
+#flights i{height:3px;width:var(--length);background:var(--color)}
+section{border-top:1px solid var(--line);grid-column:1/-1;padding:14px 18px}
+#graph{display:block;width:100%;height:50px}
+.seek{position:relative}
+input{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:transparent}
+input::-webkit-slider-thumb{appearance:none;width:8px;height:50px;border-radius:4px;background:white}
+input::-moz-range-thumb{width:7px;height:48px;border:0;border-radius:4px;background:white}
+#play{background:var(--mint);color:#08241f;font-weight:700;min-width:88px}
+#peak{color:var(--gold)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+footer{padding-top:16px}
+#note{margin:14px 0 0;font-size:15px}
+@media(max-width:800px){
+main{margin:12px auto}.view{height:clamp(290px,65vw,400px)}
+article{grid-template-columns:minmax(0,1fr)}
+aside{grid-row:3;border:0;border-top:1px solid var(--line);padding:12px}
+#flights{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#flights button{flex-wrap:wrap;gap:1px;padding:4px 6px;background:#182b3d;font-size:13px}
+#flights b{min-width:0}#flights i{display:none}
+#spread{font-size:24px}section{padding:12px}nav{display:grid;grid-template-columns:1fr 1fr}
+nav button{padding:6px;font-size:14px}.hud{inset:10px 12px auto}#scale{left:12px}
+}
+</style>
+<main>
+<header><b>ALBATROSS &nbsp; / &nbsp; PRISM</b><span>BERLIN · TEMPELHOF &nbsp; / &nbsp; J3 CUB</span></header>
+<h1>One pilot. Nine flights.</h1>
+<p>Same minute of recorded inputs. The gust front moves six metres between runs. Pick a flight or drag the view to turn it.</p>
+<article>
+<div class="view">
+<canvas id="sky" aria-label="Projected five-second trails of nine simulations"></canvas>
+<div class="hud row"><output id="time"></output><small id="tick"></small></div>
+<small id="scale"></small>
+</div>
+<aside>
+<small>WIDEST PAIR NOW</small>
+<div id="spread"></div>
+<div id="pair"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<div class="row"><small>Front shift</small><small>Gap to 0 m</small></div>
+<div id="flights"></div>
+</aside>
+<section>
+<div class="row"><small>0 s</small><small>Largest 3D separation</small><small>60 s</small></div>
+<div class="seek"><canvas id="graph"></canvas><input id="seek" type="range" min="0" aria-label="Flight time"></div>
+<nav><button id="play">Play</button><button id="first">First 1 m · +24</button><button id="peak">Peak spread</button><button id="camera">Overhead</button></nav>
+<p id="note"></p>
+</section>
+</article>
+<footer><span>200 Hz simulation · 20 Hz replay + event samples · 25 m grid</span><span>Local coordinates · synthetic wind · no feedback</span></footer>
+</main>
+<script>
+'use strict';
+const data=/*EVENTS*/;
+const frames=[
+/*FLIGHTS*/
+];
+const el=id=>document.getElementById(id);
+const colors=['#7badec','#7ecaf5','#67ffdc','#a7e6ea','#ffbd6f','#a8beff','#88c1fd','#eba4dc','#c7a1ff'];
+const offset=i=>((i>4?'+':'')+(i-4)*6)+' m';
+const metres=mm=>(mm/1000).toFixed(3)+' m';
+const seek=el('seek'), sky=el('sky');
+const peak=frames.findIndex(f=>f[0]===data.peak);
+seek.max=frames.length-1;
+let index=peak, selected=data.pair[1], yaw=1.25, topView=false, playing=false;
+const buttons=colors.map((color,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<b>'+offset(i)+'</b><i></i><span></span>';
+  b.style.setProperty('--color',color);
+  b.onclick=()=>{selected=i;render()};
+  el('flights').append(b);
+  return b;
+});
+
+function context(canvas){
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==Math.round(w*ratio))canvas.width=Math.round(w*ratio);
+  if(canvas.height!==Math.round(h*ratio))canvas.height=Math.round(h*ratio);
+  const c=canvas.getContext('2d');
+  c.setTransform(ratio,0,0,ratio,0,0);
+  c.clearRect(0,0,w,h);
+  return [c,w,h];
+}
+
+function timeline(){
+  const [c,w,h]=context(el('graph'));
+  c.beginPath();c.moveTo(4,h);
+  for(const [tick,gap] of frames)c.lineTo(4+(w-8)*tick/12000,h-2-(h-5)*gap/frames[peak][1]);
+  c.strokeStyle=colors[2];c.lineWidth=1.5;c.stroke();
+  c.lineTo(w-4,h);c.closePath();c.fillStyle='#56e7cd22';c.fill();
+}
+
+function plot(){
+  const [c,w,h]=context(sky);
+  const [tick,,points]=frames[index];
+  const angle=topView?0:yaw, ca=Math.cos(angle),sa=Math.sin(angle);
+  const elev=topView?Math.PI/2:.74,ce=Math.cos(elev),se=Math.sin(elev);
+  // Orthographic scene. Distances use all three coordinates, independent of camera.
+  const project=([x,y,z])=>[(x*ca+y*sa)/1000,((x*sa-y*ca)*se-z*ce)/1000];
+  let begin=index;
+  while(begin>0 && tick-frames[begin-1][0]<=1000)begin--;
+  const trails=points.map((_,i)=>frames.slice(begin,index+1).map(f=>project(f[2][i])));
+  const all=trails.flat(), xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const left=Math.min(...xs),right=Math.max(...xs),low=Math.min(...ys),high=Math.max(...ys);
+  const scale=Math.min((w-68)/Math.max(90,right-left),(h-140)/Math.max(58,high-low));
+  const xy=([x,y])=>[w/2+(x-(left+right)/2)*scale,h/2+8+(y-(low+high)/2)*scale];
+  const at=p=>xy(project(p));
+  function line(a,b,color,lw=1){
+    c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=lw;c.stroke();
+  }
+  const [east,north]=points[4], grid=25000;
+  const x=Math.floor(east/grid)*grid,y=Math.floor(north/grid)*grid;
+  const size=Math.ceil(Math.max(w,h)/scale/15)+12;
+  const span=size*grid;
+  for(let i=-size;i<=size;++i){
+    const u=x+i*grid,v=y+i*grid;
+    line(at([u,y-span,300000]),at([u,y+span,300000]),'#89b9df17');
+    line(at([x-span,v,300000]),at([x+span,v,300000]),'#89b9df17');
+  }
+  const order=points.map((_,i)=>i).filter(i=>i!==selected).concat(selected);
+  for(const i of order){
+    const trail=trails[i];
+    const focused=i===selected||i===4;
+    c.lineWidth=focused?2.6:1.3;
+    c.strokeStyle=colors[i];c.lineJoin='round';c.beginPath();
+    for(const p of trail)c.lineTo(...xy(p));
+    c.globalAlpha=focused?1:.48;c.stroke();c.globalAlpha=1;
+  }
+  c.setLineDash([4,5]);
+  line(at(points[4]),at(points[selected]),'#fff9');
+  c.setLineDash([]);
+  for(const i of order){
+    const p=points[i], [u,v]=at(p);
+    const prev=frames[Math.max(index-1,0)][2][i];
+    const next=frames[Math.min(index+1,frames.length-1)][2][i];
+    // Symbols show projected direction of travel, not the aircraft attitude or size.
+    const a=at(prev),b=at(next);
+    c.save();c.translate(u,v);c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+    const k=(i===selected?1.15:1)*Math.min(1,w/480+.15);
+    c.scale(k,k);
+    if(i===selected){
+      c.strokeStyle=colors[i];c.beginPath();c.arc(0,0,18,0,Math.PI*2);c.stroke();
+    }
+    c.beginPath();
+    for(const [x,y] of [[13,0],[10,2],[4,2],[1,13],[-2,13],[-1,2],[-9,1],[-11,5],[-13,5],[-12,0],[-13,-5],[-11,-5],[-9,-1],[-1,-2],[-2,-13],[1,-13],[4,-2],[10,-2]])c.lineTo(x,y);
+    c.closePath();c.strokeStyle='#071523';c.lineWidth=2.6;c.stroke();c.fillStyle=colors[i];c.fill();c.restore();
+  }
+  const [u,v]=at(points[selected]);
+  c.font='bold 14px monospace';c.textAlign='center';c.fillStyle=colors[selected];
+  c.fillText(offset(selected),u,v-24);
+  el('scale').textContent=(topView?'North up':'Orbit')+' · '+(tick>1000?'5 s':'From start')+' trail';
+}
+
+function render(){
+  const [tick,gap,points,pair]=frames[index];
+  seek.value=index;
+  el('time').textContent=(tick/200).toFixed(3)+' s';
+  el('tick').textContent='TICK '+tick.toLocaleString('en-US');
+  seek.setAttribute('aria-valuetext',el('time').textContent);
+  el('spread').textContent=metres(gap);
+  el('pair').textContent=gap?pair.map(offset).join('  ↔  '):'Coincident to 1 mm';
+  buttons.forEach((b,i)=>{
+    const d=points[i][4];
+    b.setAttribute('aria-pressed',i===selected);
+    b.lastChild.textContent=i===4?'Reference':metres(d);
+    b.style.setProperty('--length',Math.min(50,d/1400)+'px');
+  });
+  const [,,alt,bank,distance]=points[selected];
+  el('note').textContent=offset(selected)+' front · '+metres(distance)+' from reference · '+
+    (alt/1000).toFixed(1)+' m ASL · '+(bank/100).toFixed(1)+'° bank';
+  plot();
+}
+let start=0,request=0;
+function pause(){
+  cancelAnimationFrame(request);playing=false;el('play').textContent='Play';
+}
+function step(now){
+  const next=(now-start)/5;
+  const prior=index;
+  while(index<frames.length-1 && frames[index+1][0]<=next)index++;
+  if(index!==prior)render();
+  if(index===frames.length-1)pause();
+  else request=requestAnimationFrame(step);
+}
+el('play').onclick=()=>{
+  if(playing)return pause();
+  if(index===frames.length-1){index=0;render()}
+  playing=true;start=performance.now()-frames[index][0]*5;
+  el('play').textContent='Pause';request=requestAnimationFrame(step);
+};
+function jump(tick){
+  pause();index=frames.findIndex(f=>f[0]===tick);selected=data.pair[1];render();
+}
+el('first').onclick=()=>jump(data.first);
+el('peak').onclick=()=>jump(data.peak);
+seek.oninput=()=>{pause();index=Number(seek.value);render()};
+function camera(overhead){
+  topView=overhead;el('camera').textContent=topView?'Orbit view':'Overhead';plot();
+}
+el('camera').onclick=()=>{yaw=1.25;camera(!topView)};
+let last;
+sky.onpointerdown=e=>{sky.setPointerCapture(e.pointerId);last=e.clientX};
+sky.onpointermove=e=>{
+  if(!sky.hasPointerCapture(e.pointerId))return;
+  yaw+=(e.clientX-last)*.009;last=e.clientX;camera(false);
+};
+window.onresize=()=>{timeline();plot()};
+document.onvisibilitychange=()=>{if(document.hidden)pause()};
+timeline();render();
+</script>
+</html>

@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 7 checked the motor timeout. Physical flight is on hold. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 8 opens with a playable simulation replay. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -59,6 +59,10 @@ Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS seria
 ## Round 7 · The last microsecond
 
 [Step across the deadline](evidence/last-microsecond.html). The simulated receiver enforces timeout priority for callers resuming at an interval boundary. The [resolution study](interlock-audit.md) isolates the energy error in the 200 Hz dynamics. Retain the original path and raw edges when investigating finer power integration. The independent propulsion discrepancy remains open.
+
+## Round 8 · One pilot, nine flights
+
+Abdullah wants a simulation people can explore and inspect on GitHub. Start at [the front page](../README.md), open [Prism offline](prism.md#try-it-without-a-build) and follow each result to the code and independent check. The [gallery](GALLERY.md) preserves the full experiment guides. Real aircraft deployment is outside the project goal. Model limitations remain part of the evidence.
 
 ## Flight qualification
 

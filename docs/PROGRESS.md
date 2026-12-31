@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 7 interlock audit complete. Physical flight remains on hold. Level 1 awaits aircraft code.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-7--the-last-microsecond). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 8 delivered the [GitHub tour](../README.md) and offline Prism replay. Abdullah wants a simulation people can explore and inspect.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-8--one-pilot-nine-flights). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -255,10 +255,19 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Local logs at `runs/boundary.kR3PKKlk`. Chromium exercised all 5,001 positions and three controls at widths 320, 375, 760 and 1,150. Inspected phone and desktop layouts. The browser test initially reused page globals between widths. Fresh page contexts passed.
 - `./tools/cloud-test.sh` passed 21/21, archived checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. Board and native suites started before the separate resolution test was registered. `ctest --test-dir build/cloud-board -j2 --no-tests=error --output-on-failure` passed 38/38 and `LP_NUM_THREADS=3 ctest --test-dir build/native -j2 --no-tests=error --output-on-failure` passed 30/30 on software GL with dummy audio. After building the new target, `ctest -V -R '^tern[.](trip-resolution|output-flight|outputs)$'` passed 3/3 in both builds. No skips.
 
+## Round 8 · One pilot, nine flights
+
+- Abdullah clarified the goal. Build a memorable simulation with readable code, reproducible experiments and a strong first visit to the repository. Real aircraft deployment is outside scope. Keep the simulation limits visible. The private work branch remains the backup destination. Round 6 and 7 are at `de34060` and `3516e0a`.
+- Start at [the README](../README.md). The [gallery](GALLERY.md) preserves the longer native and board walkthroughs. [Prism](prism.md#try-it-without-a-build) opens at tick 10,753. Try **First 1 m · +24**, then **Peak spread**. The browser replays 1,203 samples per path, including both exact landmarks. For the live integrations or branching, use `./fly prism`.
+- At `runs/tour.pvKwFcpD`, the fresh Ocean tape matched the laptop hash. `python3 tools/prism.py` recreated the checked-in page and independently checked 432,000 pair distances across 108,000 positions. `./tools/cloud-test.sh` passed 22/22, archived checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. After formatting the embedded data, rebuilt the application and ran `ctest -R '^prism[.]viewer$' --no-tests=error --output-on-failure` in the cloud, cloud-board and native builds. All passed. This round changed no flight dynamics or board execution. Full native and board suites are recorded in Round 7.
+- Chromium blocked local file navigation on this host. Loaded the same HTML directly into fresh browser pages. Verified all nine selections, landmark jumps, seek, playback, pause, orbit drag and overhead view at widths 320, 375, 760, 860 and 1,150 pixels. Inspected mobile and desktop frames and a local GitHub-flavored Markdown rendering. No profile edits or public deployment.
+
 ## Next independent work
 
+- Compare shutdown and restart power integration inside a 5 ms step. Keep the [current sampling control](interlock-audit.md) and check convergence of motion and loads before changing the versioned model.
+
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
-- Resolve the rotor discrepancy with matched installation data. Check independent airfoil and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
+- Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.
 

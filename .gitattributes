@@ -7,3 +7,6 @@
 *.png binary
 *.alb -text
 docs/evidence/clock/** -text
+
+# The editable template and independent flight checks live in tools/prism.*.
+docs/evidence/prism.html linguist-generated=true
