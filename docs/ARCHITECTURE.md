@@ -48,6 +48,10 @@ The [signal bench](../board/signal_bench.cpp) preloads time, pin and level tripl
 
 The [combined rig](rig.md) uses the same SPI and I²C fixture classes on one SystemC timeline. Serial, shaft and all five PWM lines share that timeline. A second fresh JSBSim process must reproduce the source flight from measured PWM edges. Fault settings stay in host test equipment. This two-pass check cannot close a controller loop. The live coordinator and the combined fixture remain separate.
 
+The [output receiver](../dynamics/include/albatross/tern_outputs.hpp) owns the 45 ms deadlines, last valid widths, motor enable and mechanical motion. The rig supplies measured edges and the native deck supplies widths at the scheduled falling edge. The original isolated single-loss harness is a separate reference. A host enable event is independent of every PWM wire. See [timeout and restart](rig.md#motor-interlock).
+
+The [First Breath observer](../world/first_breath.hpp) consumes private world frames. It takes source identity from the host. A [pilot review](first-breath.md#watch-the-first-crossing) reconstructs the tape and reports the first issue. Only an aircraft connection with settled replies can qualify. No such connection is present yet. Never copy the result or observer fields to a sensor or guest.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

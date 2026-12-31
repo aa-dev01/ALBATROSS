@@ -15,11 +15,11 @@ struct Tape {
     static Tape replay(const std::filesystem::path& path);
 };
 std::string encode(const Entry& row);
-Tape recordTern(bool loss);
+Tape recordTern(unsigned omissions,bool reenable=false);
 void recordDemo(Tape& tape, World& world, bool berlin = false, bool oceanDemo = false);
 void renderAudio(const Tape& tape, const std::filesystem::path& output,int station=-1);
 enum class Film { Flight, Comparison, Prism, Listening, Backtrace, Iron };
 void renderFrames(Tape tape, Film film);
-void display(Tape tape, const std::filesystem::path& screenshot, bool berlin = false, size_t tick = 13*hz,
+void display(Tape tape, const std::filesystem::path& screenshot, bool berlin = false, size_t tick = 1,
              bool inspect = false, bool oceanStart = false, bool prism = false, bool listen = false,bool locate=false,bool bench=false);
 } // namespace albatross

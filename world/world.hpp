@@ -1,5 +1,5 @@
 #pragma once
-#include <albatross/tern_actuators.hpp>
+#include <albatross/tern_outputs.hpp>
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -13,7 +13,7 @@ constexpr std::array lightningTimes{8.4, 17.1, 26.6, 43.25, 55.8};
 enum Hazard : unsigned {
     gust = 1, noise = 2, drift = 4, delay = 8, dropout = 16, freeze = 32,
     slow = 64, jam = 128, relief = 256, weather = 512, storm = 1024,
-    thermals = 2048, front = 4096, gradient = 8192, missRight = 16384
+    thermals = 2048, front = 4096, gradient = 8192, missRight = 16384, motorEnable = 32768
 };
 struct Switch { unsigned bit; std::string_view label; };
 constexpr std::array switches{
@@ -90,7 +90,7 @@ struct Frame {
 
 class World {
     Dynamics physics_;
-    TernActuators servos_;
+    Outputs outputs_{true,true}; // Airborne pilot deck, paired jam and lag switches
     uint64_t seed_;
     int frontMetres_;
     Frame frame_;

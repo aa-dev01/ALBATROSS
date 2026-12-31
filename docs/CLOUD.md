@@ -90,12 +90,12 @@ cmake --build build/deck-sdl -j2 --target SDL3-shared
 cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
   -DALBATROSS_DISPLAY=ON -DALBATROSS_SDL_RUNTIME="$PWD/build/deck-sdl/libSDL3.so" \
   -DOPENGL_gl_LIBRARY=/usr/lib/x86_64-linux-gnu/libGL.so.1 -DOPENGL_INCLUDE_DIR="$ZH/include" \
-  -DOpenGL_GL_PREFERENCE=LEGACY
+  -DOpenGL_GL_PREFERENCE=LEGACY -DALBATROSS_DECK_TEST_TIMEOUT=180
 cmake --build build/native -j2
 LP_NUM_THREADS=3 ctest --test-dir build/native --no-tests=error --output-on-failure
 ```
 
-[The deck checks](tern-deck.md) use software rendering and dummy audio. Keep the build directory idle during CTest. Real display, audio device and input latency require a separate check.
+[The deck checks](tern-deck.md) use software rendering and dummy audio. The optional timeout gives each offscreen deck test 180 wall seconds here. The default 35 s can expire during software rendering. This setting leaves the simulation clock, assertions and board deadlines unchanged. Keep the build directory idle during CTest. Real display, audio device and input latency require a separate check.
 
 ## If setup fails
 

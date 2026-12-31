@@ -1,12 +1,12 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 5 simulation contract approved.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--tern-in-the-flight-deck). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 open-loop simulation implemented. Level 1 awaits aircraft code.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--first-breath-review). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
 - Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Preserve the [approved logical connections](harness.md#agreed-wiring-direction). Preserve the [approved simulation interface and startup and loss rules](first-breath.md).
 - Maximum **one** subagent. The recovery work was completed in the main session. No background report is pending.
-- Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. Level 1 has approved criteria. Levels 2–5 remain open. Propose its numbers and obtain agreement before implementing it.
+- Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. Level 1 has approved criteria. Levels 2–5 remain open. Propose the numbers for each and obtain agreement before implementing its verdict.
 - The old polling cutoff and unpaced transport experiment are historical. The current [protocol](level0.md) and [scorer](../tools/level0.py) supersede them. Preserve old evidence.
 
 ## Verified locally
@@ -230,11 +230,19 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Abdullah approved [the synthetic instruments, five-channel output policy and Level 1 criteria](first-breath.md). The next step is to implement the world-side interlock and private scorer. Only Abdullah’s future board controller can fly a qualifying run.
 - At `runs/breath.LwqqI9ov` the portable script passed 15 tests, archive checks, replays and five laptop matches. The full board-enabled suite passed 33/33. The rootless [native build](CLOUD.md#optional-rootless-tern-display) uses a separate SDL with dummy audio. The Tern SDL check exercised the jump, resized the display and saved and replayed the 209-tick branch. Inspected the offscreen frames. A full desktop run overlapped relinking, so a fresh run was required. No physical input, speaker or GPU validation, active aircraft workload or new Level 0 pair.
 
+## Round 5 · First Breath review
+
+- Open [the 201-sample window](evidence/first-breath.html) locally or run `./fly first-breath`. A 60 s neutral pilot recording reached 264.993582° at tick 806. Step back to 265.006457°. All 12,000 rows were reviewed. The [private scorer](first-breath.md#watch-the-first-crossing) reports **INELIGIBLE** for this source. Only unit tests supply artificial board replies.
+- The [shared receiver](rig.md#motor-interlock) implements the approved 45 ms rule. The simulation treats loss on any wire as a global trip, gives timeout priority at a tie and requires five fresh widths before a new enable. Compare `./fly tern-timeout` with `./fly tern-reenable`. Identical PWM histories, first different flight row at tick 217. No live enable signal is assigned.
+- The six SystemC trials passed, including re-audit of both new recordings at `runs/breath-finish.w93PW4ia`. The initial board suite passed 37/37. The subsequent deck changes share the receiver and compare four 2,000-row flights. The first restart assertion used a row list modified by the corruption test. Changing the negative tests to damage copies preserved the history. The targeted checks then passed. Chromium exercised all 201 steps and four controls at widths 320, 375 and 1,150. Inspected phone and desktop frames.
+- Verification in progress at this checkpoint. Check `portable-final.log`, `board-final.log` and `native-final.log` in the same local run folder. The 35 s desktop watchdog expired twice on Listening Post and electric Black Box using software GL. The cloud build uses [a 180 s offscreen allowance](CLOUD.md#optional-rootless-tern-display). The default and all flight limits are unchanged.
+- Next connect Abdullah’s first aircraft logic, beginning with SPI and DRDY. Repeat the [live integration checks](first-breath.md#clock-and-integration-checks) before attempting Level 1. No fresh Level 0 pair, live aircraft controller, real display, speakers or physical aircraft validation in this round.
+
 ## Next independent work
 
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
 - Check the Tern model against independent airfoil, propeller and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
-- Keep the manual deck usable as the observer. A recorded event should eventually select a particular sensor sample and its observed AXI response. Maintain a strict separation between private truth and the board-facing process.
-- Using the proposed airframe, review each measurement's owner, update cadence, units, quantization, latency, boot state and missing-data behavior with Abdullah. Agree on actuator interpretation and clock boundaries for the selected connections. Then propose the Level 1 acceptance criteria.
+- Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
+- Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.
 
 Generated output directories are ignored by Git. Only the private ALBATROSS work branch is authorized for these backups.

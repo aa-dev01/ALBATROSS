@@ -6,7 +6,7 @@ The replay separates two experiments. The first flies Tern with recorded pulses.
 
 ## Agreed wiring direction
 
-Abdullah owns the PL that reads the instruments and drives the outputs, and the ARM software. ALBATROSS supplies the transducers, line models, mechanical response and private observer. These are logical signals. Electrical levels, pins, parts, addresses, timing tolerances and startup and loss policies remain open.
+Abdullah owns the PL that reads the instruments and drives the outputs, and the ARM software. ALBATROSS supplies the transducers, line models, mechanical response and private observer. These are logical signals. See the [approved simulation contract](first-breath.md) for addresses and failure handling. Electrical levels, pins, parts and physical tolerances remain open.
 
 | Connection | Direction at the PL | Agreed use | Evidence today |
 |---|---|---|---|
@@ -22,7 +22,7 @@ The [instrument table](avionics.md#one-page-interface-proposal) defines provisio
 
 The [stimulus](../tools/harness.py) starts airborne with centred surfaces and 30% motor request. Each of the 499 frames has a nominal falling edge on a multiple of 20 ms. A 1,500 µs pulse centres a surface. A 1,000 to 2,000 µs motor pulse spans zero to full request. From frames 50 through 59, both aileron pulses are 1,560 µs wide for the same 12% roll input as the [reference flight](tern.md). Only frame 50 on the right can move or disappear. Moving both edges preserves width.
 
-The [bench](../dynamics/tern/bench.cpp) reads the entire tape before flight. In each 5 ms interval it moves each actuator toward its old target until a pulse finishes, then toward its new target for the remaining time. An edge exactly at the start applies immediately. An edge at the end belongs to the next interval. The comparison rounds each edge up to a world boundary. A missing pulse leaves the previous target in force until the next complete pulse. The decoder rejects overlapping pulses, multiple updates in one interval, impossible widths and gaps beyond 45 ms. That limit bounds this experiment only.
+The [bench](../dynamics/tern/bench.cpp) reads the entire tape before flight. In each 5 ms interval it moves each actuator toward its old target until a pulse finishes, then toward its new target for the remaining time. An edge exactly at the start applies immediately. An edge at the end belongs to the next interval. The comparison rounds each edge up to a world boundary. A missing pulse leaves the previous target in force until the next complete pulse. The decoder rejects overlapping pulses, multiple updates in one interval, impossible widths and gaps beyond 45 ms. The [combined receiver](rig.md#motor-interlock) separately tests longer gaps, timeout and restart.
 
 | Channel | Positive request | Maximum travel | Speed limit |
 |---|---|---:|---:|
@@ -68,7 +68,7 @@ CSV rows record request and terminal poll times in picoseconds, command, status,
 - **GNSS.** The [serial replay](gnss.md) exercises the proposed format. First provisional fix at 320 ms. A candidate 24-byte message carrying 18 measurement bytes and six framing and status bytes takes another 2.083 ms at 115200 baud, 8N1. An incomplete frame must stay distinguishable from a complete fix. Datum, framing, validity, loss and restart need a receiver choice.
 - **Shaft.** Start at zero phase and 5,200 rpm. Average adjacent rpm values, accumulate turns and interpolate each integer crossing. One pulse per turn gives 987 estimated rises per ten-second flight. The omitted right aileron pulse case shifts corresponding edges by up to 496.455 µs. Rounding the synthetic times to nanoseconds does not establish physical precision. The [shaft replay](shaft.md) adds pulse width, omissions and two indistinguishable quiet inputs. Electrical polarity, pulse count and stopped-shaft detection remain open.
 - **Air data and power.** The [400 kHz pressure study](pressure.md) covers the conversion latch, startup without data, NACK, a held line and recovery. The [four-device study](shared.md) adds the compass and battery monitor to that bus. Preserve the last settled boundary and any unfinished bus transaction on a halt. Never supply a synthetic board response.
-- **Outputs.** The airborne test bypasses startup. Motor arming, disconnection, reset, invalid widths and persistent signal loss require separate agreement before use in the aircraft interface. Surface hold after one missed frame is a test assumption. No feedback loop or flight verdict is present.
+- **Outputs.** This original airborne test bypasses startup. The [receiver tests](../tests/outputs.cpp) now exercise disabled startup, reset, malformed widths, the 45 ms deadline and explicit re-enable. Aircraft integration remains open.
 
 ## Reproduce
 

@@ -8,6 +8,12 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The study is a separate open-loop bench.
 
+## First Breath · Round 5
+
+Open [the standalone replay](docs/evidence/first-breath.html) locally or run `./fly first-breath`. Tern A1 crosses the westbound heading limit at 4.030 s. Step back 5 ms to see the last sample inside. The [approved Level 1 scorer](docs/first-breath.md#watch-the-first-crossing) reviews the full minute and identifies this as an ineligible pilot recording. Qualification awaits Abdullah’s aircraft code.
+
+Compare `./fly tern-timeout` and `./fly tern-reenable`. Both lose two right aileron pulses and cut power. Only one receives [a fresh enable](docs/rig.md#motor-interlock).
+
 ## Fly Tern A1
 
 Run `./fly tern-loss` and press **T**. The ailerons have different travel at acquisition 206. Read the captured SPI word and AXI completion above the left wing. Try `./fly tern-demo` as a control or `./fly tern` for manual flight. See the [deck guide](docs/tern-deck.md) and [approved simulation contract](docs/first-breath.md).

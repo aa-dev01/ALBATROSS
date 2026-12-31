@@ -71,6 +71,15 @@ def combined(lab):
                             i2c_ns=1050000000 if lost else 1999906500 if case.bus=='held' else None)
             if diff!=expected:
                 raise ValueError(f'Unexpected divergence {diff}')
+        # Identical PWM inputs, with one additional host enable in the second trial.
+        branches = []
+        for mode in ('timeout','reenable'):
+            dest = Path(work)/mode
+            live(BUILD,lab,dest,Case(right=mode))
+            branches.append(replay(BUILD,dest))
+        if differences(*branches)!=dict(world_tick=217,discrete_ns=1090822160,
+                                       spi_ns=1095004740,i2c_ns=1110000000):
+            raise ValueError('Unexpected recovery history')
         cmd = [BUILD/'board/tern-rig',lab/'vzlab_spi_native.so',BUILD/'board/libtern-imu.so',
                lab/'vzlab_i2c_native.so',BUILD/'board/libtern-pressure.so','shared-clean']
         for bad in [b'1 1 4\n', b'2 0\n',b'1 0 extra\n',base[0]['payload']+b'1 9 2\n']:

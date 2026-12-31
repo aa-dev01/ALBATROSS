@@ -11,8 +11,9 @@ class TernActuators {
     static constexpr std::array<int,5> rates{300,300,300,250,125};
     static constexpr double scale = 1e8;
 public:
+    void motorOff() { actual[4]=target[4]=0; }
     // Elevator, left, right, rudder, ESC. Zero width holds the existing target.
-    void advance(unsigned i,int offset_us,int width_us,bool stuck=false,bool slow=false) {
+    void advance(unsigned i,int offset_us,int width_us,bool stuck=false,bool slow=false,int duration_us=5000) {
         auto travel = [&](int us) {
             if (stuck) return;
             const int limit = us*rates[i]/(slow ? 2 : 1);
@@ -20,7 +21,7 @@ public:
         };
         travel(offset_us);
         if (width_us) target[i] = i==4 ? (width_us-1000)*100000 : (width_us-1500)*200000;
-        travel(5000-offset_us);
+        travel(duration_us-offset_us);
     }
     double position(unsigned i) const { return actual[i]/scale; }
     Controls controls() const {

@@ -1,4 +1,4 @@
-"""Cross-check both native demo tapes against the pulse bench and measured SPI excerpt."""
+"""Cross-check four native demo tapes against the pulse bench and measured SPI excerpt."""
 import json
 from pathlib import Path
 import struct
@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from rig import CASES, EVIDENCE, STEP, audit_excerpt, check, prepare
+from rig import Case, CASES, EVIDENCE, STEP, audit_excerpt, check, prepare
 
 build = Path(sys.argv[1])
 exe = build/'albatross'
@@ -23,8 +23,9 @@ def unpack(token):
 
 
 with tempfile.TemporaryDirectory() as work:
-    for key,option in [('clean','--record-tern'),('lost','--record-tern-loss')]:
-        case = CASES[key]
+    for key,option in [('clean','--record-tern'),('lost','--record-tern-loss'),
+                       ('timeout','--record-tern-timeout'),('reenable','--record-tern-reenable')]:
+        case = CASES[key] if key in CASES else Case(right=key)
         path = Path(work)/(key+'.alb')
         run(option,path)
         run('--check',path)
@@ -32,8 +33,9 @@ with tempfile.TemporaryDirectory() as work:
         check(header.startswith('ALBATROSS-3 JSBSim-1.3.3-66f7fafc/Tern-A1/') and
               len(rows)==2000 and end=='END 2000','Wrong Tern tape')
         trial = prepare(build,case)
-        detail = audit_excerpt(build,case,json.loads((EVIDENCE/(key+'.json')).read_text()))
-        check(trial['imu'][207*STEP][0]==detail['gyro']['207'],'Different captured gyro')
+        if key in CASES:
+            detail = audit_excerpt(build,case,json.loads((EVIDENCE/(key+'.json')).read_text()))
+            check(trial['imu'][207*STEP][0]==detail['gyro']['207'],'Different captured gyro')
         for r,line in zip(trial['rows'],rows,strict=True):
             fields = line.split()
             check(int(fields[0])==r['tick'],'Wrong tick')
@@ -49,8 +51,14 @@ with tempfile.TemporaryDirectory() as work:
             reference = rows
         else:
             check(rows[:200]==reference[:200] and rows[200]!=reference[200],'Wrong first change')
-        fields = rows[205].split()
-        fields[30]='0'
-        rows[205]=' '.join(fields)
-        path.write_text('\n'.join([header,*rows,end,'']))
-        run('--check',path,ok=False)
+        if key=='timeout':
+            tripped = rows
+        if key=='reenable':
+            check(rows[:216]==tripped[:216] and rows[216]!=tripped[216],'Wrong restart tick')
+        for column in (29,30):
+            fields = rows[205].split()
+            fields[column]='3ff0000000000000'
+            damaged = rows.copy()
+            damaged[205]=' '.join(fields)
+            path.write_text('\n'.join([header,*damaged,end,'']))
+            run('--check',path,ok=False)

@@ -45,10 +45,17 @@ if [[ "${1:-}" == lockstep ]]; then
     shift
     exec "$app" --replay docs/evidence/lockstep.alb "$@"
 fi
-if [[ "${1:-}" == tern-demo || "${1:-}" == tern-loss ]]; then
+if [[ "${1:-}" == first-breath ]]; then
+    shift
+    mkdir -p runs
+    tape=runs/first-breath.alb
+    if [[ ! -e "$tape" ]]; then "$app" --record-tern-neutral "$tape"; fi
+    exec "$app" --first-breath "$tape" "$@"
+fi
+if [[ "${1:-}" == tern-demo || "${1:-}" == tern-loss || "${1:-}" == tern-timeout || "${1:-}" == tern-reenable ]]; then
     tape=runs/$1.alb
-    command=--record-tern
-    if [[ "$1" == tern-loss ]]; then command=--record-tern-loss; fi
+    command=--record-$1
+    if [[ "$1" == tern-demo ]]; then command=--record-tern; fi
     shift
     mkdir -p runs
     if [[ ! -e "$tape" ]]; then "$app" "$command" "$tape"; fi

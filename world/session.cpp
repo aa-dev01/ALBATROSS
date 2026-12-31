@@ -41,7 +41,7 @@ void Session::takeOver() {
     ghost_ = tape_.rows;
     tape_.rows.resize(index_);
     world_ = std::move(restored);
-    pilot.hazards &= ~missRight;
+    pilot.hazards &= ~(missRight|motorEnable);
     replay_ = false;
     paused = true;
 }

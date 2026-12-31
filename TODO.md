@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Resume here — Round 5, First Breath.** Next implement [the approved reset, loss and scoring rules](docs/first-breath.md). The aircraft connection needs Abdullah’s implementation.
+**Round 5 open-loop simulation is complete.** Try [the replay](docs/evidence/first-breath.html) or `./fly first-breath`. Next, Abdullah supplies the first aircraft implementation. Start with SPI acquisition and DRDY. Codex can then bind those signals and repeat startup, loss and recovery checks on the live path.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--tern-in-the-flight-deck) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-5--first-breath-review) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -24,6 +24,8 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
 - [x] Bring the instrument models and mechanical outputs onto one Tern simulation clock. Keep existing isolated benches as regression controls.
 - [x] Verify controller reset, invalid startup and signal ordering on the combined fixture.
+- [x] Apply [the 45 ms interlock](docs/rig.md#motor-interlock) in the rig and deck. Compare one missed frame, timeout, restored pulses and explicit restart.
+- [x] Implement the private [First Breath scorer](docs/first-breath.md#watch-the-first-crossing). Test the boundaries and replay the first issue from an ineligible 60 s control.
 - [ ] Bind SPI and DRDY, shared I²C, GNSS, shaft and five output signals to Abdullah’s real aircraft logic. Verify reset and startup ordering again there.
 - [x] Accept observed pulse edges for elevator, independent left and right ailerons, rudder and motor. Preserve sub-step timing and compare actual travel against the recorded controls.
 - [ ] Connect the [lockstep host](docs/lockstep.md) to the aircraft workload when Abdullah’s implementation is available. Preserve outstanding transactions across holds. Report stalls, disconnects and late responses without inventing replies.
@@ -57,14 +59,17 @@ Codex can review designs, traces and code, explain concepts and build world-side
 ## Joint decisions before freezing the interface
 
 - [ ] Review [the agreed wiring](docs/harness.md#agreed-wiring-direction). Choose device-specific addresses, pin assignments, electrical levels, rails, grounding and reset ownership.
-- [ ] Confirm frames, units, signs, ranges, resolution, clipping, conversion delay, latching, freshness, startup and missing-data behavior for each measurement.
-- [ ] Settle DRDY routing and acknowledgement, shared-bus recovery, GNSS framing and datum, tachometer polarity and pulses per revolution.
-- [ ] Agree on pulse ranges, surface directions, arming, disarming, power loss, sustained signal loss and restart behavior.
-- [ ] Document clock boundaries, private observer fields and what counts as a stopped board. Review integration traces together.
+- [x] For the [synthetic devices](docs/first-breath.md), confirm frames, units, signs, ranges, resolution, clipping, conversion delay, latching, freshness, startup and missing-data behavior for each measurement.
+- [x] Accept the simulated GNSS frame, datum, shaft pulse and bus behaviour. Verify startup, loss and recovery on the fixture.
+- [ ] Settle live DRDY routing and acknowledgement, recovery ownership, shaft edge scheduling and electrical behaviour.
+- [x] Agree on simulated pulse ranges, surface directions, disabled reset, timeout and explicit restart.
+- [ ] Confirm the actual enable source, electrical disconnection behaviour and the simulated global timeout and tie choices against real equipment.
+- [x] Document clock boundaries, private observer fields and stop conditions for the host.
+- [ ] Review integration traces with the aircraft attached.
 
 ## Flight qualification
 
-For **each** level, Codex proposes measurable criteria and Abdullah explicitly approves them before Codex implements the verdict. Preserve the thresholds, produce a flyable scenario and retain a replay explaining the outcome. These mission descriptions are not approved numerical criteria.
+For **each** level, Codex proposes measurable criteria and Abdullah explicitly approves them before Codex implements the verdict. Preserve the thresholds, produce a flyable scenario and retain a replay explaining the outcome. Only Level 1 currently has approved numerical criteria among the remaining missions.
 
 - [x] Agree on the [Level 1 conditions and bounds](docs/first-breath.md#approved-level-1-criteria).
 - [ ] **1 · First Breath.** Demonstrate straight and level flight with Abdullah’s controller.

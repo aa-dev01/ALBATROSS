@@ -19,7 +19,7 @@ The I²C experiment leaves the entire SPI, discrete pin and aircraft histories i
 2. [One SystemC kernel](../board/rig.cpp) hosts the stock SPI and I²C engines, fixed AXI test initiators, five world-side device plugins, DRDY, serial and shaft signals and five independent actuator wires. The runner admits only quantized device codes and scheduled levels. The bus fault setting is a host fixture control. No observer timestamps or labels enter a sensor word.
 3. At startup both resets are asserted, DRDY is low, GNSS idles high and the six other discrete lines are low. Both controllers leave reset at 40 ns. The first four I²C reads move to the real start of the tape and return invalid data. IMU read 1 at 5 ms is invalid. Acquisition 1 appears at 10 ms. No fabricated prior conversions are loaded.
 4. The fixed [SPI schedule](imu-stream.md) runs every tick. All four slow devices keep publishing for the full ten seconds. Thirteen further [I²C reads](shared.md) surround 2.000 and 2.010 s. The second update falls inside a compass read and the kernel retains the unfinished transaction across the 5 ms boundary. The last IMU read drains for 10 µs without another world step. The two 100 MHz test clocks park separately between fixed operations after idle checks. The I²C clock stays active throughout the long hold. This shortcut is specific to the fixture.
-5. The auditor checks serial bits against SPI AXI responses and all 17 I²C transactions against resolved line changes, acknowledgements, register counts, AXI bytes and conversions. It checks every [GNSS](gnss.md) and [shaft](shaft.md) transition. The five remaining pins supply observed rising and falling edges. The runner pairs them, rejects off-grid times and incomplete pulses, then integrates a second flight from their measured widths and offsets. All 2,000 private rows must match byte for byte.
+5. The auditor checks serial bits against SPI AXI responses and all 17 I²C transactions against resolved line changes, acknowledgements, register counts, AXI bytes and conversions. It checks every [GNSS](gnss.md) and [shaft](shaft.md) transition. The five remaining pins supply observed rising and falling edges. The runner checks the edge pairs, rejects off-grid times and incomplete pulses, then feeds the measured transitions into the world-side pulse receiver for a second flight. All 2,000 private rows must match byte for byte.
 
 This is two-pass open-loop replay. It uses precomputed input histories, including shaft crossings interpolated between successive shaft speeds. It cannot provide causal feedback to a live guest. A guest connection will need an agreed shaft scheduling rule and a live owner for each signal. There is no guest, interrupt handler, UART receiver, shaft counter or aircraft pulse generator in this setup. The rig cannot qualify Level 1.
 
@@ -44,6 +44,7 @@ A replay regenerates the source, checks stored inputs and observations, reruns t
 | Independent switch | Fixture assumption |
 | --- | --- |
 | `--right early\|tie\|late\|lost` | Shift both edges of frame 50 by −1, 0, +1 µs or omit the right pulse |
+| `--right timeout`, `--right reenable` | Omit right frames 50 and 51. The second case adds a separate enable at 1.080 s |
 | `--bus clean\|silent\|stretch\|held` | Existing healthy, NACK, short stretch or long pitot hold |
 | `--blockage` | Trap the total pressure from 1.000 s until 2.400 s. Static pressure changes normally |
 | `--noise`, `--drift`, `--seed N`, `--miss` | [IMU effects](imu-stream.md) and optional loss of acquisition 206 |
@@ -52,3 +53,18 @@ A replay regenerates the source, checks stored inputs and observations, reruns t
 | `--outage` | Interrupt motor input from 1.000 to 1.240 s. Keep ESC motion and avionics supply. No pack sag or brownout model |
 
 Use `--no-jam` and the corresponding negative flags to remove effects. All new effects are synthetic. The fixed airborne tape starts with motor enabled at 30%. That assumption grants no permission to arm hardware.
+
+## Motor interlock
+
+```sh
+out=$(mktemp -d runs/interlock.XXXXXXXX)
+python3 tools/rig.py --output "$out/trip" --right timeout
+python3 tools/rig.py --replay "$out/trip" --right reenable --output "$out/restart"
+python3 tools/rig.py --replay "$out/restart"
+```
+
+The last complete right pulse falls at 0.980 s. The [receiver](first-breath.md#five-output-channels) holds its target through a single omission. Two omissions take the gap to 45 ms at 1.025 s. Tick 205 has just completed with 270 W. The expiry belongs to the interval beginning there. Tick 206 ends at 1.030 s with zero shaft input and the left aileron returning toward centre. After pulses return at 1.040 s the surfaces respond again. Power stays off.
+
+Both runs have identical PWM edges. The second adds one host enable at 1.080 s. The first changed row is tick 217 at 1.085 s with 5.625 W. The first different discrete event occurs at 1.090822160 s, SPI at 1.095004740 s and I²C at 1.110 s. [The lab test](../tests/rig_replay.py) checks these six trials, including the four archived combinations above.
+
+The bench accepts ordered `time_us channel level` rows on standard input. `tern-bench edges --sources` starts airborne. `tern-bench reset --sources` starts with the motor disabled. Channels 0–4 are elevator, left, right, rudder and motor. Channel 5 is a host event with 0 for reset and 1 for enable. It never appears on the measured wires. At the same timestamp process the timeout first, then events in channel order. The [original isolated harness](harness.md) remains an independent control for short gaps.

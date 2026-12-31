@@ -38,7 +38,7 @@ const Frame& World::advance(Input in) {
     for (double v : {u.pitch, u.roll, u.yaw, u.throttle}) {
         if (!(v >= -1 && v <= 1)) throw std::invalid_argument("Invalid command");
     }
-    if (u.throttle < 0 || in.hazards >= (frame_.power.tern ? 2*missRight : missRight)) throw std::invalid_argument("Invalid input");
+    if (u.throttle < 0 || in.hazards >= (frame_.power.tern ? 2*motorEnable : missRight)) throw std::invalid_argument("Invalid input");
     const auto on = [&](unsigned bit) { return (in.hazards & bit) != 0; };
     auto& f = frame_;
     const bool update = f.tick>0 && f.tick%4==0;
@@ -50,17 +50,20 @@ const Frame& World::advance(Input in) {
     };
     if (f.power.tern) {
         // The airborne fixture has its first falling edges at 20 ms.
+        const int64_t end=f.tick*5000;
+        outputs_.until(end-5000);
         const double channels[]{u.pitch,u.roll,u.roll,u.yaw,u.throttle};
-        for (unsigned i=0;i<5;++i) {
-            const bool roll=i==1 || i==2;
+        if (update) for (unsigned i=0;i<5;++i) {
             const int width = i==4 ? 1000+std::lround(1000*channels[i]) :
                                     1500+std::lround(500*channels[i]);
-            servos_.advance(i,0,update && !(i==2 && on(missRight)) ? width : 0,
-                            roll && on(jam),roll && on(slow));
+            if (i!=2 || !on(missRight)) outputs_.pulse(i,width);
         }
-        f.left=servos_.position(1);
-        f.right=servos_.position(2);
-        f.applied=servos_.controls();
+        if (on(motorEnable)) outputs_.enable();
+        outputs_.until(end,false,on(jam),on(slow));
+        const auto& servos=outputs_.actual();
+        f.left=servos.position(1);
+        f.right=servos.position(2);
+        f.applied=servos.controls();
     } else {
         move(f.applied.pitch, u.pitch, 3.0);
         if (!on(jam)) move(f.applied.roll, u.roll, on(slow) ? 0.18 : 3.0);

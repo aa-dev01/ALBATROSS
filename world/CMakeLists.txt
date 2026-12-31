@@ -56,6 +56,13 @@ endif()
 if(BUILD_TESTING)
   add_test(NAME world.tern-deck COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/tern_deck.py" "${CMAKE_BINARY_DIR}")
+  add_executable(first-breath-checks ../tests/first_breath.cpp)
+  target_include_directories(first-breath-checks PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(first-breath-checks PRIVATE world)
+  target_compile_options(first-breath-checks PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_test(NAME level1.scoring COMMAND first-breath-checks)
+  add_test(NAME level1.control COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/level1.py" "$<TARGET_FILE:albatross>")
   add_executable(world-checks checks.cpp)
   target_compile_options(world-checks PRIVATE -Wall -Wextra -Wpedantic -Werror)
   target_link_libraries(world-checks PRIVATE world)
@@ -81,7 +88,8 @@ if(BUILD_TESTING)
     add_test(NAME world.iron COMMAND deck-checks --iron)
     add_test(NAME world.black-box COMMAND deck-checks --inspect)
     add_test(NAME world.black-box-electric COMMAND deck-checks --tempest --inspect)
-    set_tests_properties(world.tern-controls world.flight-deck world.tempest-deck world.ocean-deck world.prism world.listen world.locate world.iron world.black-box world.black-box-electric PROPERTIES TIMEOUT 35
+    set(ALBATROSS_DECK_TEST_TIMEOUT 35 CACHE STRING "Wall seconds per offscreen deck test")
+    set_tests_properties(world.tern-controls world.flight-deck world.tempest-deck world.ocean-deck world.prism world.listen world.locate world.iron world.black-box world.black-box-electric PROPERTIES TIMEOUT ${ALBATROSS_DECK_TEST_TIMEOUT}
       ENVIRONMENT "SDL_VIDEODRIVER=offscreen;SDL_AUDIODRIVER=dummy")
   endif()
 endif()

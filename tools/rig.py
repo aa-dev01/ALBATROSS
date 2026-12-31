@@ -72,10 +72,24 @@ def fly(exe,pulses,case):
     return subprocess.check_output(cmd,input=harness.tape(pulses),timeout=15)
 
 
+def edge_flight(exe,events,case):
+    cmd = [exe,'edges','--sources']+['--'+k for k in ('jam','lag','outage') if getattr(case,k)]
+    measured = [(ns//1000,pin-2,v) for ns,pin,v in events]
+    if case.right=='reenable':
+        # Explicit test event, separate from the observed output pins.
+        measured.append((1080000,5,1))
+        measured.sort()
+    return subprocess.check_output(cmd,input=encode(measured),timeout=15)
+
+
 def prepare(build,case):
     exe = build/'dynamics/tern-bench'
-    pulses = list(harness.stimulus(harness.MODES[case.right]))
-    raw = fly(exe,pulses,case)
+    if case.right in ('timeout','reenable'):
+        pulses = [p for p in harness.stimulus(0) if not (p[0]=='right' and p[2] in (1000000,1020000))]
+        raw = edge_flight(exe,sorted(pwm(pulses)),case)
+    else:
+        pulses = list(harness.stimulus(harness.MODES[case.right]))
+        raw = fly(exe,pulses,case)
     rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(io.StringIO(raw.decode()))]
     check(len(rows)==COUNT,'Short Tern recording')
     # Preserve private source data. A blocked total line still sees changing static pressure.
@@ -120,8 +134,9 @@ def prepare(build,case):
 def audit_lines(build,trial,edges):
     check(edges==trial['edges'],'Discrete trace differs')
     case = trial['case']
-    pulses = observed_pulses([e for e in edges if e[1]>=2])
-    replay = fly(build/'dynamics/tern-bench',pulses,case)
+    pwm_edges = [e for e in edges if e[1]>=2]
+    pulses = observed_pulses(pwm_edges)
+    replay = edge_flight(build/'dynamics/tern-bench',pwm_edges,case)
     check(replay==trial['world'],'Flight from observed pulses diverged')
     frames = gnss.audit(trial['sensors'].samples['GNSS'],[e for e in edges if e[1]==0],
                         gnss.PHASE,False,case.gnss_fault)
@@ -162,6 +177,13 @@ def verify(build,trial,raw):
     return reads,counts
 
 
+def schedule(case):
+    if case.right in ('timeout','reenable'):
+        return dict(TIMES,omitted_right_frames=[50,51],
+                    enable_us=1080000 if case.right=='reenable' else None)
+    return TIMES
+
+
 def live(build,lab,out,case):
     out.mkdir(parents=True)
     trial = prepare(build,case)
@@ -173,7 +195,7 @@ def live(build,lab,out,case):
         subprocess.run(cmd,input=trial['payload'],stdout=log,stderr=err,timeout=150,check=True)
     raw = (out/'rig.log').read_bytes()
     reads,counts = verify(build,trial,raw)
-    manifest = dict(case=asdict(case),schedule=TIMES,counts=counts,reads=reads,
+    manifest = dict(case=asdict(case),schedule=schedule(case),counts=counts,reads=reads,
                     hashes={k:sha256(v).hexdigest() for k,v in (
                         ('world',trial['world']),('input',trial['payload']),('output',raw))})
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
@@ -190,7 +212,7 @@ def replay(build,folder):
     check(trial['payload']==(folder/'stimulus.txt').read_bytes() and
           trial['world']==(folder/'private.csv').read_bytes(),'Recording changed')
     reads,counts = verify(build,trial,raw)
-    expected = dict(case=asdict(case),schedule=TIMES,counts=list(counts),reads=reads,
+    expected = dict(case=asdict(case),schedule=schedule(case),counts=list(counts),reads=reads,
                     hashes={k:sha256(v).hexdigest() for k,v in (
                         ('world',trial['world']),('input',trial['payload']),('output',raw))})
     check(manifest==expected,'Invalid manifest')
@@ -277,7 +299,7 @@ if __name__=='__main__':
     parser.add_argument('--lab-build',type=Path,default=ROOT/'build/zedboard')
     parser.add_argument('--output',type=Path)
     parser.add_argument('--replay',type=Path,help='Re-audit the saved rig folder and optionally branch it')
-    parser.add_argument('--right',choices=harness.MODES)
+    parser.add_argument('--right',choices=(*harness.MODES,'timeout','reenable'))
     parser.add_argument('--bus',choices=pressure.MODES)
     parser.add_argument('--gnss-fault',choices=('clean','missing','short'))
     parser.add_argument('--seed',type=int)

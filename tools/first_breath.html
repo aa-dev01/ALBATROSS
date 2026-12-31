@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Breath · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sky:#7ee5d0;--amber:#ffaf74;--line:#35475a;--sub:#afc2d4}
+body{margin:0;background:#0b141f;color:#f5f8fc;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,94%);margin:0 auto;padding:32px 0}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,small,footer,dt{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--sub)}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+strong{color:var(--amber)}
+h1{font-size:clamp(28px,5vw,47px);line-height:1.1;letter-spacing:-.04em;margin:28px 0 10px}
+p{margin:6px 0 20px;color:#c1d1e1;max-width:76ch}
+article{background:#121f2e;border:1px solid var(--line);border-radius:16px;padding:clamp(12px,3vw,26px)}
+b,output,dd{font-variant-numeric:tabular-nums}
+b{font-size:clamp(30px,5vw,45px);display:block;letter-spacing:-.03em}
+output{font-weight:600;display:block}
+#flag{color:var(--sky)}
+.out #flag,.out b{color:var(--amber)}
+svg{width:100%;height:clamp(130px,21vw,195px);display:block;margin:10px 0}
+input{cursor:ew-resize;width:100%;margin:8px 0 15px;accent-color:var(--sky)}
+nav{gap:7px}
+button{color:inherit;background:#203449;font:600 14px system-ui;border:1px solid #485d70;padding:11px 8px;cursor:pointer;border-radius:8px;flex:auto}
+button:hover{border-color:var(--sky)}
+button:disabled{opacity:.5}
+#jump{background:var(--sky);color:#082122;border-color:transparent}
+dl{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 0;gap:16px}
+dd{margin:4px 0;font-size:clamp(17px,2.4vw,23px)}
+footer{border-top:1px solid var(--line);padding-top:15px}
+@media(max-width:620px){main{padding:18px 0}dl{grid-template-columns:1fr 1fr}nav button{flex:1 0 40%}header{gap:4px}body{font-size:14px}.row{gap:4px}dt,small,header,footer{font-size:11px}}
+</style>
+<main>
+<header><span>Albatross &nbsp; / &nbsp; Tern A1 &nbsp; / &nbsp; 05</span><strong>Level 1 · Ineligible pilot recording</strong></header>
+<h1>Five milliseconds past the line</h1>
+<p>Still air over Tempelhof. The controls stay centred and motor input stays at 30%. Step back one sample to see the last heading inside the westbound corridor.</p>
+<article>
+<div class="row">
+<div><small>Heading · target 270°</small><b id="heading"></b></div>
+<div aria-live="polite"><output id="time"></output><output id="flag"></output></div>
+</div>
+<svg viewBox="0 0 800 200" preserveAspectRatio="none" role="img" aria-label="Heading drops below the dashed lower limit of 265 degrees. The vertical line tracks the selected time.">
+<rect width="800" height="100" fill="#7ee5d009"/>
+<rect y="100" width="800" height="100" fill="#ffaf740b"/>
+<path d="M0 50H800M0 150H800M200 0V200M600 0V200" stroke="#35475a"/>
+<path d="M0 100H800" stroke="#ffaf74" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline id="trace" fill="none" stroke="#7ee5d0" stroke-width="3"/>
+<g id="cursor"><path d="M0 0V200" stroke="#fff" stroke-width="2"/><circle id="point" r="7" stroke="#121f2e" stroke-width="3" fill="white"/></g>
+</svg>
+<div class="row"><small id="start"></small><small>Lower limit 265°</small><small id="end"></small></div>
+<input id="step" type="range" min="0" max="200" value="100" aria-label="Selected flight sample">
+<nav><button id="prev">−5 ms</button><button id="next">+5 ms</button><button id="last">Last inside</button><button id="jump">First outside</button></nav>
+<dl>
+<div><dt>Δ altitude ASL</dt><dd id="alt"></dd></div>
+<div><dt>Bank</dt><dd id="bank"></dd></div>
+<div><dt>Pitch</dt><dd id="pitch"></dd></div>
+<div><dt>True airspeed</dt><dd id="speed"></dd></div>
+</dl>
+</article>
+<p>The left bank puts part of the lift sideways. With no corrective input, the heading drifts south of west. Heading is the first limit crossed. Only Abdullah’s controller on the virtual board can qualify.</p>
+<footer>1 s excerpt · 12,000 samples reviewed · 200 Hz · JSBSim · seed <span id="seed"></span></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), step=el('step');
+const y=h=>100-(h-265)*60, tick=i=>data.first+i-100, time=i=>(tick(i)/200).toFixed(3)+' s';
+el('trace').setAttribute('points',data.rows.map(([h],i)=>[i*4,y(h)].join(',')).join(' '));
+el('start').textContent=time(0);
+el('end').textContent=time(200);
+el('seed').textContent=data.seed;
+function show(i){
+  step.value=i;
+  const [h,a,b,p,v]=data.rows[i];
+  document.querySelector('article').classList.toggle('out',i>=100);
+  el('heading').textContent=h.toFixed(6)+'°';
+  el('time').textContent='Tick '+tick(i)+' · '+time(i);
+  el('flag').textContent=(i<100?'Inside by ':'Outside by ')+Math.abs(h-265).toFixed(6)+'°';
+  el('cursor').setAttribute('transform','translate('+i*4+' 0)');
+  el('point').setAttribute('cy',y(h));
+  el('prev').disabled=i===0;
+  el('next').disabled=i===200;
+  el('alt').textContent=a.toFixed(3)+' m';
+  el('bank').textContent=b.toFixed(3)+'°';
+  el('pitch').textContent=p.toFixed(3)+'°';
+  el('speed').textContent=v.toFixed(3)+' m/s';
+}
+step.oninput=()=>show(+step.value);
+el('prev').onclick=()=>show(+step.value-1);
+el('next').onclick=()=>show(+step.value+1);
+el('last').onclick=()=>show(99);
+el('jump').onclick=()=>show(100);
+show(100);
+</script>
+</html>

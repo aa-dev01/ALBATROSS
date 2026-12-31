@@ -45,7 +45,11 @@ The [airborne fixture](harness.md#why-the-sign-changed) starts centred at 30% mo
 | Rudder | Nose right | ±25° | 62.5°/s |
 | Motor | More shaft input | 0–900 W | 1.25 full ranges/s |
 
-**Approved simulation reset and loss policy.** Start centred and motor disabled. Require an explicit enable before applying motor power. Hold a target for one missed frame. At 45 ms without a valid pulse, request centred surfaces and disable the motor. Require explicit re-enable after loss. The enable source, whether loss is per-channel or global, malformed widths and exact-time ties still need agreement. The current airborne rig rejects unsupported tapes. It does not silently apply this policy.
+**Approved simulation reset and loss policy.** Start centred and motor disabled. Require an explicit enable before applying motor power. Hold a target for one missed frame. At 45 ms without a valid pulse, request centred surfaces and disable the motor. Require explicit re-enable after loss.
+
+The [simulated receiver](../dynamics/include/albatross/tern_outputs.hpp) uses these implementation choices for the bench and deck. A timeout on **any** channel cuts power immediately, discards pending pulses and moves every surface toward centre at its normal rate. Pulses outside 1,000–2,000 µs cannot refresh a deadline. An expiry wins an exact tie with a falling edge. The next complete set of five fresh valid widths restores surface control. An early enable request has no effect. A subsequent explicit enable lets the motor ramp up from zero. The test supplies that event separately. Physical enable wiring and the response of real servos and ESCs remain open.
+
+Try the [timeout and restart pair](rig.md#motor-interlock) or compare `./fly tern-timeout` with `./fly tern-reenable`. Both have a normal pulse train again at 1.040 s. Only the second receives an enable at 1.080 s.
 
 ## Clock and integration checks
 
@@ -70,4 +74,27 @@ Start airborne over Tempelhof, still air, 300 m AGL, 18 m/s true airspeed, headi
 | True airspeed | 14 through 24 m/s inclusive |
 | Integrity | No ground contact, missing replies or simulation failures |
 
-These bounds separate a small attitude correction from a sustained turn or climb. The speed limits are mission bounds, with no validated stall margin. All checks would be private observer measurements. The existing diagnostic echo has separate [Level 0 rules](level0.md). No Level 1 verdict is implemented.
+These bounds separate a small attitude correction from a sustained turn or climb. The speed limits are mission bounds, with no validated stall margin. The [private scorer](../world/first_breath.hpp) retains the first issue and its tick. It allows a 10⁻⁶ round-trip tolerance only for the initial AGL, speed and heading. The bounds above apply directly to subsequent samples. A qualifying source requires the trusted aircraft connection, one settled reply per sequence at its expected simulation boundary, and clean termination. The [unit fixtures](../tests/first_breath.cpp) exercise that path with synthetic data. There is no live aircraft binding yet. The diagnostic echo has separate [Level 0 rules](level0.md).
+
+## Watch the first crossing
+
+Open [the one-second excerpt](evidence/first-breath.html) locally and click **Last inside**, then **+5 ms**. Or run `./fly first-breath` to open the full flight paused at the first issue. Use comma and period to step. The fixed pilot holds the surfaces centred and the motor input at 30%. With a growing left bank the aircraft turns south of west.
+
+| Tick | Time | Heading | Deviation from west | Bank | Pitch | ASL change | True airspeed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 805 | 4.025 s | 265.006457° | −4.993543° | −5.656° | −4.279° | −6.428 m | 23.369 m/s |
+| 806 | 4.030 s | 264.993582° | −5.006418° | −5.662° | −4.267° | −6.436 m | 23.373 m/s |
+
+All 12,000 samples were reviewed. Heading crossed first. **INELIGIBLE** describes the pilot source regardless of how well it flies. An exact replay is required before review. A successful command exit means the report completed. No recording can request board eligibility.
+
+```sh
+mkdir -p runs
+out=$(mktemp -d runs/breath.XXXXXXXX)
+build/cloud/albatross --record-tern-neutral "$out/control.alb"
+build/cloud/albatross --review-level1 "$out/control.alb"
+python3 tools/first_breath.py build/cloud/albatross "$out/control.alb" > "$out/replay.html"
+cmp "$out/replay.html" docs/evidence/first-breath.html
+ctest --test-dir build/cloud -R '^(level1|tern[.]output)' --no-tests=error --output-on-failure
+```
+
+[The regression](../tests/level1.py) creates two fresh controls, compares all bytes, checks both sides of the crossing and rejects a tampered heading. The standalone viewer uses the scorer’s first issue and the recorder’s binary64 fields. It rounds displayed values only.

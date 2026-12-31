@@ -1,4 +1,5 @@
 #include "recording.hpp"
+#include "first_breath.hpp"
 #include "prism.hpp"
 #include "acoustics.hpp"
 #include "locator.hpp"
@@ -6,6 +7,7 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <iomanip>
 #include <iostream>
 #include <stdexcept>
 
@@ -118,8 +120,47 @@ int main(int argc, char** argv) try {
         renderAudio(Tape::replay(argv[2]),argv[3]);
         return 0;
     }
-    if (argc==3 && (arg(1)=="--record-tern" || arg(1)=="--record-tern-loss")) {
-        auto tape=recordTern(arg(1)=="--record-tern-loss");
+    if (argc==3 && arg(1)=="--record-tern-neutral") {
+        Tape tape{demoSeed,{},Drive::tern};
+        World world(demoSeed,Drive::tern);
+        const Input fixed{{0,0,0,.3},0};
+        for (unsigned i=0;i<12000;++i) {
+            tape.rows.push_back({fixed,world.advance(fixed)});
+            if (world.frame().clearance_m<=0) break;
+        }
+        tape.save(argv[2]);
+        return 0;
+    }
+    bool showReview=false;
+#ifdef ALBATROSS_DISPLAY
+    showReview=(argc==3 || (argc==5 && arg(3)=="--snapshot")) && arg(1)=="--first-breath";
+#endif
+    if (showReview || (argc==3 && arg(1)=="--review-level1")) {
+        auto tape=Tape::replay(argv[2]);
+        if (tape.drive!=Drive::tern) throw std::invalid_argument("Expected a Tern recording");
+        World world(tape.seed,Drive::tern,tape.frontMetres);
+        namespace gate=first_breath;
+        const auto start=gate::initial(world.frame());
+        gate::Scorer score(gate::Source::manual,start);
+        for (const auto& entry:tape.rows)
+            score.sample(gate::observe(entry.frame,entry.frame.tick*5000000,true,entry.input.hazards!=0));
+        const auto result=score.finish(true);
+        std::cout << result.status << "  pilot recording  " << result.samples << " samples\n";
+        std::cout << std::setprecision(12) << "Initial ASL (m)  " << start.asl << '\n';
+        if (!result.first.reason.empty())
+            std::cout << "First issue at tick " << result.first.tick << "  " << result.first.reason
+                      << "  " << result.first.value << '\n';
+#ifdef ALBATROSS_DISPLAY
+        if (showReview)
+            display(std::move(tape),argc==5 ? argv[4] : "",false,
+                    result.first.reason.empty() ? result.samples : result.first.tick);
+#endif
+        return 0;
+    }
+    if (argc==3 && (arg(1)=="--record-tern" || arg(1)=="--record-tern-loss" ||
+                    arg(1)=="--record-tern-timeout" || arg(1)=="--record-tern-reenable")) {
+        auto tape=recordTern(arg(1)=="--record-tern" ? 0 : arg(1)=="--record-tern-loss" ? 1 : 2,
+                             arg(1)=="--record-tern-reenable");
         tape.save(argv[2]);
         return 0;
     }
@@ -169,18 +210,18 @@ int main(int argc, char** argv) try {
         bool prism=arg(1)=="--prism";
         bool listen=arg(1)=="--listen" || arg(1)=="--locate";
         display(Tape::replay(argv[2]), argc >= 5 ? argv[4] : "", false,
-                argc == 6 ? number(arg(5)) : (prism || listen || arg(1)=="--iron") ? SIZE_MAX : 13*hz,
+                argc == 6 ? number(arg(5)) : (prism || listen || arg(1)=="--iron") ? SIZE_MAX : (argc==3 && arg(1)=="--replay") ? 1 : 13*hz,
                 arg(1) == "--inspect",false,prism,listen,arg(1)=="--locate",arg(1)=="--iron");
         return 0;
     }
 #endif
-    std::cerr << "albatross --record-tern FILE | --record-tern-loss FILE | --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
+    std::cerr << "albatross --record-tern-neutral FILE | --review-level1 FILE | --record-tern FILE | --record-tern-loss FILE | --record-tern-timeout FILE | --record-tern-reenable FILE | --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
               << " | --sweep FILE | --arrivals FILE | --render-mic FILE 1..5 OUTPUT.wav"
               << " | --locate-wav WEST INFIELD EAST NORTH SOUTH"
               << " | --iron-csv FILE [MASK [START1 ... START8]]"
 #ifdef ALBATROSS_DISPLAY
               << " | --fly | tern | berlin | tempest | ocean | --render-frames FILE | --render-comparison FILE | --render-prism FILE"
-              << " | --render-listen FILE | --render-locate FILE | --render-iron FILE | (--inspect | --replay | --prism | --listen | --locate | --iron) FILE [--snapshot OUTPUT.bmp [TICK]]"
+              << " | --first-breath FILE [--snapshot OUTPUT.bmp] | --render-listen FILE | --render-locate FILE | --render-iron FILE | (--inspect | --replay | --prism | --listen | --locate | --iron) FILE [--snapshot OUTPUT.bmp [TICK]]"
 #endif
               << '\n';
     return arg(1) == "--help" ? 0 : 2;

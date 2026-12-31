@@ -62,12 +62,13 @@ std::string encode(const Entry& row) {
     return line + " " + std::to_string(f.air.sampled_at) + " " + (f.air.valid ? "1" : "0");
 }
 
-Tape recordTern(bool loss) {
+Tape recordTern(unsigned omissions,bool reenable) {
     Tape tape{demoSeed,{},Drive::tern};
     World world(demoSeed,Drive::tern);
     for (unsigned i=0;i<2000;++i) {
         Input input{{0,i>=200 && i<240 ? .12 : 0.,0,.3},0};
-        if (i==200 && loss) input.hazards=missRight;
+        if ((i==200 && omissions) || (i==204 && omissions==2)) input.hazards=missRight;
+        if (i==216 && reenable) input.hazards=motorEnable;
         tape.rows.push_back({input,world.advance(input)});
     }
     return tape;

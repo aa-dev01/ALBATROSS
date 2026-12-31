@@ -66,6 +66,7 @@ struct Events {
         if (tick==1) return "Peak wing gradient";
         const auto before = rows[tick - 2].input.hazards, after = rows[tick - 1].input.hazards;
         std::string result;
+        if (after & motorEnable) result="Motor enable requested";
         if (after & missRight) result="Right pulse missing";
         if (rows[tick-2].frame.power.charge > 0 && rows[tick-1].frame.power.charge == 0)
             result = "Battery empty";
@@ -76,6 +77,8 @@ struct Events {
                 result += (after & bit) ? " on" : " off";
             }
         if (before & missRight) result="Right target held";
+        if ((before & missRight) && rows[tick-2].frame.applied.throttle>0 &&
+            rows[tick-1].frame.applied.throttle==0) result="Output timeout";
         if (tick==peak) result += result.empty() ? "Peak wing gradient" : ", peak wing gradient";
         return result;
     }
@@ -1383,7 +1386,7 @@ void display(Tape tape, const fs::path& screenshot, bool berlin, size_t tick, bo
         app.box.open(app.flight,true);
         if (!screenshot.empty()) app.box.update(app.flight.tape(),app.flight.tape().rows.size());
     }
-    else if (!bench && !listen && !prism && screenshot.empty() && app.flight.replaying() && (app.oceanPreset || app.flight.tape().drive != Drive::piston)) app.flight.seek(1);
+    else if (!bench && !listen && !prism && screenshot.empty() && app.flight.replaying() && (app.oceanPreset || app.flight.tape().drive != Drive::piston)) app.flight.seek(tick);
     auto last = Clock::now();
     double carry = 0;
     bool exiting = false;

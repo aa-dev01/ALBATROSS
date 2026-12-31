@@ -72,6 +72,12 @@ foreach(key nominal_v capacity_ah efficiency hotel_w)
 endforeach()
 if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)
+  add_executable(tern-output-checks ../tests/outputs.cpp)
+  target_link_libraries(tern-output-checks PRIVATE albatross_dynamics)
+  target_compile_options(tern-output-checks PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_test(NAME tern.outputs COMMAND tern-output-checks)
+  add_test(NAME tern.output-flight COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/output_flight.py" "$<TARGET_FILE:tern-bench>")
   add_test(NAME rig.replay COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/rig_replay.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME gnss.replay COMMAND Python3::Interpreter

@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 5 simulation contracts and Level 1 criteria are approved.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 5 open-loop simulation complete. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -46,6 +46,8 @@ Independent work includes checking the wing approximation and quantifying terrai
 
 ## Round 5 · First Breath
 
+Start with [the first heading crossing](evidence/first-breath.html) or `./fly first-breath`. The [observer](first-breath.md#watch-the-first-crossing) grades the 60 s control as ineligible. The [interlock comparison](rig.md#motor-interlock) shows why restored pulses alone cannot restore power. The next integration step needs Abdullah’s aircraft implementation and a live binding for the agreed lines.
+
 Abdullah commissioned an original concept. The [Tern A1 design](tern.md) includes geometry, mass and inertia estimates, a JSBSim bench and candidate instruments. Abdullah approved dedicated SPI, a separate ready signal and a coherent IMU burst. The [device and pin replay](imu.md) cover the stock SPI model, a SystemC ready signal and the AXI read response. The [streaming study](imu-stream.md) verifies 2,000 reads in ten seconds of open-loop flight with a missed conversion and recovery. The aircraft-side interrupt path is open.
 
 Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS serial, a separate shaft pulse input and five outputs with independent ailerons. The [wiring study](harness.md) compares a late pulse with an omitted one and measures the stock I²C timeout. The [pressure study](pressure.md) demonstrates coherent reads, address NACK, a stretched clock, shared timeouts and recovery with two world-side devices. The [four-device bench](shared.md) adds the compass and battery monitor, checks simultaneous conversions and follows seven blocked requests through recovery. The [GNSS prototype](gnss.md) checks timed serial frames across clock boundaries and after loss. The [shaft prototype](shaft.md) compares a lost pulse, motor cut and sustained silence. The [combined rig](rig.md) checks the stock controllers, all seven discrete lines and measured actuator replay together. The aircraft-side connection requires Abdullah’s implementation. [Tern now flies in the native deck](tern-deck.md). Abdullah approved [the synthetic devices, reset and loss policy and Level 1 limits](first-breath.md). Preserve these decisions. Aircraft implementation belongs to Abdullah.
@@ -53,7 +55,7 @@ Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS seria
 | Flight level | Mission | State |
 |---|---|---|
 | 0 · The Truth Test | Two identical, ordered diagnostic echo runs, one loaded | Passed for the authorized echo only |
-| 1 · First Breath | Straight and level flight | Combined open-loop replay verified. Simulation contract and limits approved. Aircraft logic and qualification pending |
+| 1 · First Breath | Straight and level flight | Private scorer tested. Pilot recording ineligible. Aircraft logic, binding and qualification pending |
 | 2 · Stubborn | Hold height and direction in wind | Future |
 | 3 · Homecoming | Fly a route over Berlin and return | Future |
 | 4 · Touchdown | Take off and land autonomously | Future. Ground contact and landing physics remain open |
