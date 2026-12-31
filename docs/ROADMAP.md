@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 6 found a propulsion discrepancy. Physical flight is on hold. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 7 checked the motor timeout. Physical flight is on hold. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -55,6 +55,10 @@ Abdullah chose one shared I²C bus for pressure, compass and battery, GNSS seria
 ## Round 6 · Flight dynamics audit
 
 [Compare the three rotor predictions](evidence/flight-audit.html). The independent tunnel data disagree with both simulations about the direction of the initial rpm change. The [audit](flight-audit.md) also restores the Tern gust response and exposes propeller table limits. Obtain measurements for the actual installation before selecting replacement coefficients. Continue the [ground evidence review](flight-audit.md#ground-evidence-still-needed) independently of flight scoring.
+
+## Round 7 · The last microsecond
+
+[Step across the deadline](evidence/last-microsecond.html). The simulated receiver enforces timeout priority for callers resuming at an interval boundary. The [resolution study](interlock-audit.md) isolates the energy error in the 200 Hz dynamics. Retain the original path and raw edges when investigating finer power integration. The independent propulsion discrepancy remains open.
 
 ## Flight qualification
 

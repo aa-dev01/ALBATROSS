@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Round 6 found a sign disagreement in the rotor power balance. Keep Tern grounded.** Start with [the audit](docs/flight-audit.md). The next physical evidence needed is a matched propulsion dataset with uncertainty and hardware identity. In parallel, Abdullah can start the aircraft SPI and DRDY implementation. Codex can then bind the live signals and repeat startup, loss and recovery checks.
+**Round 7 hardened the simulated timeout. Keep Tern grounded.** Review [the timing error](docs/interlock-audit.md) and [the propulsion discrepancy](docs/flight-audit.md). The next physical evidence needed is a matched propulsion dataset with uncertainty and hardware identity. In parallel, Abdullah can start the aircraft SPI and DRDY implementation. Codex can then bind the live signals and repeat startup, loss and recovery checks.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-6--flight-dynamics-audit) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-7--the-last-microsecond) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -36,6 +36,8 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 
 ### Timing and physical validation
 
+- [x] Check timeout priority across half-open grants and all five channels. Quantify energy and rpm errors against [finer integration](docs/interlock-audit.md#a-finer-control).
+- [ ] Evaluate power integration through off-grid losses and restarts. Check force, moment, energy and recorded electrical timing before revising the versioned model.
 - [x] Restore the Tern wing gradient, preserve old tapes and measure the paired gust response. Flag out-of-range propeller lookups.
 - [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).
 - [ ] Obtain configuration-matched ground evidence with traceable calibration and uncertainty. Investigate the load discrepancy and check independent repeats before revising physics.

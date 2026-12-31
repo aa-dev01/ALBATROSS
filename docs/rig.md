@@ -56,6 +56,8 @@ Use `--no-jam` and the corresponding negative flags to remove effects. All new e
 
 ## Motor interlock
 
+[The boundary audit](interlock-audit.md) tests exact ties, restart and the energy lost when a trip falls between dynamics steps. Keep the pulse recording with the CSV.
+
 ```sh
 out=$(mktemp -d runs/interlock.XXXXXXXX)
 python3 tools/rig.py --output "$out/trip" --right timeout

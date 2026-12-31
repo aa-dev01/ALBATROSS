@@ -49,7 +49,7 @@ The [airborne fixture](harness.md#why-the-sign-changed) starts centred at 30% mo
 
 The [simulated receiver](../dynamics/include/albatross/tern_outputs.hpp) uses these implementation choices for the bench and deck. A timeout on **any** channel cuts power immediately, discards pending pulses and moves every surface toward centre at its normal rate. Pulses outside 1,000–2,000 µs cannot refresh a deadline. An expiry wins an exact tie with a falling edge. The next complete set of five fresh valid widths restores surface control. An early enable request has no effect. A subsequent explicit enable lets the motor ramp up from zero. The test supplies that event separately. Physical enable wiring and the response of real servos and ESCs remain open.
 
-Try the [timeout and restart pair](rig.md#motor-interlock) or compare `./fly tern-timeout` with `./fly tern-reenable`. Both have a normal pulse train again at 1.040 s. Only the second receives an enable at 1.080 s.
+See [what happens at the exact deadline](interlock-audit.md) and how the 5 ms integration changes the energy delivered during the cut. Try the [timeout and restart pair](rig.md#motor-interlock) or compare `./fly tern-timeout` with `./fly tern-reenable`. Both have a normal pulse train again at 1.040 s. Only the second receives an enable at 1.080 s.
 
 ## Clock and integration checks
 

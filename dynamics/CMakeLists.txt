@@ -89,6 +89,10 @@ if(BUILD_TESTING)
   target_link_libraries(tern-output-checks PRIVATE albatross_dynamics)
   target_compile_options(tern-output-checks PRIVATE -Wall -Wextra -Wpedantic -Werror)
   add_test(NAME tern.outputs COMMAND tern-output-checks)
+  add_executable(tern-trip-resolution ../tests/trip_resolution.cpp)
+  target_link_libraries(tern-trip-resolution PRIVATE albatross_dynamics)
+  target_compile_options(tern-trip-resolution PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  add_test(NAME tern.trip-resolution COMMAND tern-trip-resolution)
   add_test(NAME tern.output-flight COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/output_flight.py" "$<TARGET_FILE:tern-bench>")
   add_test(NAME rig.replay COMMAND Python3::Interpreter

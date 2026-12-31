@@ -50,9 +50,10 @@ public:
     void until(int64_t end,bool inclusive=true,bool jam=false,bool lag=false) {
         if (end<now) throw std::invalid_argument("Output clock reversed");
         if (healthy) {
-            const auto expiry=*std::min_element(last.begin(),last.end())+limit;
-            if (expiry<end || (inclusive && expiry==end)) {
-                travel(expiry,jam,lag);
+            const auto oldest=*std::min_element(last.begin(),last.end());
+            const auto age=end-oldest;
+            if (age>limit || (inclusive && age==limit)) {
+                travel(oldest+limit,jam,lag);
                 // Discard all stale targets. A coincident falling edge cannot
                 // prevent expiry. Re-enable requires a fresh complete set.
                 reset();
@@ -60,13 +61,18 @@ public:
         }
         travel(end,jam,lag);
     }
+    // A half-open grant can leave an expiry pending at now. Settle it
+    // before ANY event, even when the caller resumes directly with an
+    // edge instead of requesting an inclusive advance to the same time.
     bool enable() {
+        until(now);
         if (!healthy) return false;
         enabled=true;
         return true;
     }
     bool edge(unsigned channel,bool high) {
         if (channel>=5) throw std::invalid_argument("Invalid output channel");
+        until(now);
         auto& rise=start[channel];
         if (high) {
             // A second rise invalidates the partial pulse.
@@ -81,6 +87,7 @@ public:
     // The pilot deck already knows each width at its scheduled falling edge.
     bool pulse(unsigned channel,int64_t us) {
         if (channel>=5) throw std::invalid_argument("Invalid output channel");
+        until(now);
         if (us<1000 || us>2000) return false;
         width[channel]=us;
         last[channel]=now;

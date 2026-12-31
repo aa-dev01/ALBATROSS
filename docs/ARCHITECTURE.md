@@ -66,6 +66,12 @@ The [build](../dynamics/CMakeLists.txt) inserts relative roll rate into the Tern
 
 The [propeller audit](flight-audit.md) pairs each evaluation with the rpm **before** the 5 ms integration. The resulting rpm is the next input. The first out-of-domain tick stays in the private power observer. Replay recomputes it. Neither this warning nor the tunnel comparison enters aircraft inputs, actuator logic or the Level 1 verdict.
 
+### Receiver event order
+
+The [receiver](../dynamics/include/albatross/tern_outputs.hpp) advances through half-open grants. At the end of a grant the caller can still observe the preceding interval. Every edge, direct width and enable settles a pending timeout before consuming the event. An actual edge pair spanning a trip is discarded. Power restoration requires all five inputs and explicit enable.
+
+The [timing experiment](interlock-audit.md) demonstrates why a 200 Hz flight CSV cannot establish the exact time of a motor cut. Save the original timed events as well. Mean shaft input and microsecond integration are separate controls in the experiment. The world still uses the interval's last actuator state.
+
 ## The two lying probes
 
 | Question | Flight deck and Black Box | Iron Bird |

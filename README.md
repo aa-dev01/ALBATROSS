@@ -8,6 +8,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The study is a separate open-loop bench.
 
+## The last microsecond · Round 7
+
+Open [the timing experiment](docs/evidence/last-microsecond.html) locally and press **+1 µs**. Ideal energy rises by 0.00027 J. The 200 Hz model adds 1.35 J. [Follow the timeout](docs/interlock-audit.md) from the last valid pulse to a 1 µs numerical reference. The receiver now enforces expiry even when a caller resumes directly with an edge. Physical flight remains on hold.
+
 ## Flight dynamics audit · Round 6
 
 **Keep Tern grounded.** Open [the interactive audit](docs/evidence/flight-audit.html) locally. Set shaft input to 270 W. JSBSim predicts a speed increase. An interpolation of independent wind-tunnel measurements predicts a decrease. [Review the data and physical unknowns](docs/flight-audit.md) before relying on the model.

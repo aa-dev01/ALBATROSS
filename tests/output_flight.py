@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from harness import stimulus
+from interlock_audit import PHASES, sweep
 from rig import pwm
 from signal_tape import check, encode
 
@@ -43,3 +44,30 @@ for malformed in (b'-1 0 0\n',b'10000000 0 0\n',b'0 6 1\n',b'0 5 2\n',b'0 0 0 ex
                   b'1 1 1\n0 0 0\n',b'0 1 1\n0 1 0\n',b'0 5 1\n0 3 0\n'):
     result = subprocess.run([exe,'edges','--sources'],input=malformed,capture_output=True,timeout=10)
     check(result.returncode!=0 and not result.stdout,'Accepted malformed output stream')
+
+
+def deadline(stale,delta):
+    # The airborne fixture's last pulse starts the 45 ms clock at zero.
+    # Refresh the other four channels, then put the fifth falling edge
+    # either side of the grant boundary or directly on it.
+    events = [(50000,5,1),(80000,5,1)]
+    for channel,width in enumerate((1500,1500,1500,1500,1300)):
+        falls = [45000+delta] if channel==stale else [20000,40000]
+        for end in falls + list(range(60000,10000000,20000)):
+            events.extend([(end-width,channel,1),(end,channel,0)])
+    raw = subprocess.check_output([exe,'edges','--sources'],input=encode(sorted(events)),timeout=15)
+    records = list(csv.DictReader(io.StringIO(raw.decode())))
+    check(len(records)==2000,'Short deadline replay')
+    return [float(r['shaft_w']) for r in records]
+
+
+for channel in range(5):
+    early,tie,late = [deadline(channel,delta) for delta in (-1,0,1)]
+    check(early==[270]*2000,f'Premature trip on channel {channel}')
+    check(tie==late and tie[:17]==[270]*9+[0]*7+[5.625],
+          f'Wrong deadline or re-enable on channel {channel}')
+    check(tie[63:]==[270]*(2000-63),'Motor failed to recover')
+
+
+# Shifting a trip within a grant affects ideal energy even when the sampled path is identical.
+sweep(exe,PHASES)
