@@ -8,6 +8,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## The last byte
+
+Open [the GNSS replay](docs/evidence/gnss.html) locally at **Message 5**. All six measurements are in, but the checksum finishes 83.333 µs after the physics boundary. Try **Cut byte 24** and **Next fix**. The [serial study](docs/gnss.md) shows how old the last verified position becomes.
+
 ## Four instruments, one clock
 
 Open [the shared I²C replay](docs/evidence/shared.html) locally at **read 11**. The compass finishes sending one vector while three sensors update together. Compare **read 15**, then try **Hold 10.7 ms**. The [four-device study](docs/shared.md) covers the pitot, barometer, compass and battery monitor.

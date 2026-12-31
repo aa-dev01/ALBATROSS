@@ -42,6 +42,8 @@ The [pressure bench](pressure.md) loads two instances of the same world-side dev
 
 The [four-device configuration](shared.md) adds compass and battery instances on the same nets. The host extension accepts one packed measurement per device, up to 48 bits. The battery carries voltage and current only. The original two-device mode remains the default. Both modes use the same auditor to compare pin traffic and controller responses with fresh Tern conversions.
 
+The [signal bench](../board/signal_bench.cpp) preloads time, pin and level triples and records changes on two isolated SystemC signals. At equal times serial precedes shaft in the log. A transition at the right boundary belongs to the next window. The [GNSS study](gnss.md) keeps the sampled waveform separate from private acquisition and availability times. This fixture has no board peripheral or feedback path.
+
 ## One tick in the world
 
 1. [Session](../world/session.cpp) admits the pilot command and hazard mask. [World](../world/world.hpp) defines 200 Hz, a 5 ms step and seed 26061948 for the demos. The renderer can present several steps together. It cannot change their duration.

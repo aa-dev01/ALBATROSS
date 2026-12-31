@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last byte · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;background:#eff3ef;color:#103344;padding:24px clamp(12px,4vw,36px);font:16px/1.5 system-ui,sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid #b6c8c8}
+small,code,output{font:600 14px/1.5 ui-monospace,monospace}
+small{font-size:12px;letter-spacing:1.6px}
+h1{font-size:clamp(38px,6.3vw,60px);letter-spacing:-.05em;line-height:1.05;margin:27px 0 12px}
+h2{font-size:19px;margin:0}p,footer{max-width:76ch;color:#466372;margin:9px 0 16px}
+section{margin:14px 0;background:white;border-radius:16px;padding:clamp(13px,3vw,23px)}
+button,select{cursor:pointer;background:white;color:inherit;font:600 14px system-ui;min-height:42px;padding:8px 12px;border:1px solid #b9cdcd;border-radius:8px}
+nav button{flex:1}
+button:hover,select:hover{border-color:#168372}
+button[aria-pressed=true]{color:white;background:#103344;border-color:#103344}
+input{accent-color:#147365;vertical-align:middle}
+label{cursor:pointer;font-size:15px}
+nav{margin:14px 0}
+.dark{color:white;background:#102f3c}
+.dark p{color:#c6d9db}
+output{color:#ffb586}
+#bytes{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:16px 0}
+#bytes button{padding:5px 0;background:#234958;color:#88e6d1;border:1px solid transparent;font:600 16px monospace;min-width:0}
+#bytes button span{display:block;color:#b1c9ce;font-size:11px;margin-bottom:4px}
+#bytes button.pending{color:#ffc494}
+#bytes button[aria-pressed=true]{border-color:#ffb586}
+#bits{display:grid;grid-template-columns:repeat(10,1fr);margin:14px 0}
+#bits div{text-align:center;border-top:3px solid #88e6d1;font:600 14px/2 monospace}
+#bits div.low{border-top-color:transparent;border-bottom:3px solid #ffb586;background:#204554}
+#bits div+div{border-left:1px solid #456671}
+#bits div.change{border-left:2px solid #88e6d1}
+#slot{width:100%;margin-top:16px}
+#value{font-weight:680;font-size:22px;letter-spacing:-.025em}
+#clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+#clock div{background:#edf4f2;border-radius:8px;padding:10px;font-size:13px}
+#clock code{display:block}
+footer,#detail{font-size:14px}
+section p:last-child{margin-bottom:0}
+@media(max-width:670px){#bytes{grid-template-columns:repeat(6,1fr)}#clock{grid-template-columns:repeat(2,1fr)} nav button{flex-basis:45%}button,select{padding:7px 10px}body{font-size:15px}#bits div{font-size:12px}#clock code{font-size:12px}}
+</style>
+<header><small>ALBATROSS / TERN A1</small><small>05 · GNSS</small></header>
+<h1>The last byte</h1>
+<p>At 1.125 s, the position and velocity have arrived. Can the observer verify the fix yet? Compare a complete message with one missing its final checksum byte.</p>
+<section>
+<div class="row"><label>Serial start <select id="delay"><option value="3000000">3 ms after ready</option><option value="0">Immediately</option></select></label><label><input id="cold" type="checkbox"> No fix on first message</label></div>
+<nav id="fault"><button data-mode="clean">Complete</button><button data-mode="short">Cut byte 24</button><button data-mode="missing">Drop message 5</button></nav>
+<div class="row"><button id="first">Startup</button><button id="jump">Message 5</button><button id="recover">Next fix</button><code id="index"></code></div>
+<input type="range" min="1" max="49" value="5" id="slot" aria-label="Message">
+<div id="clock"></div>
+</section>
+<section class="dark">
+<div class="row"><h2>At the next 5 ms boundary</h2><output id="boundary"></output></div>
+<div id="bytes"></div>
+<div class="row"><b id="field"></b><output id="stop"></output></div>
+<div id="bits"></div><p id="detail"></p>
+</section>
+<section aria-live="polite"><div id="value"></div><p id="explain"></p><code id="coords"></code></section>
+<footer>World-side UART · 115,200 baud · 8N1 · 5 Hz. Times are simulated. The observer groups bursts offline, checks the CRC and shows acquisition age. No flight software or board UART participated.</footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+let mode='clean',byte=23;
+const time=n=>n===null?'—':(n/1e9).toFixed(9);
+function show(){
+ const rows=data[$('delay').value+'-'+Number($('cold').checked)+'-'+mode].records;
+ const i=+$('slot').value-1,r=rows[i],limit=r.ready+5000000;
+ const bytes=r.wire.match(/../g)||[],end=j=>r.start+Math.round((j+1)*1e10/115200);
+ const count=bytes.filter((v,j)=>end(j)<=limit).length;
+ $('index').textContent=(i+1)+' / 49';
+ for(const b of $('fault').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ $('clock').innerHTML=['Acquired','Fix ready','TX starts','Last stop ends'].map((s,j)=>'<div>'+s+' · s<code>'+time([r.acquired,r.ready,r.start,r.stop][j])+'</code></div>').join('');
+ $('boundary').textContent=(limit/1e9).toFixed(3)+' s · '+count+'/24 bytes';
+ $('bytes').replaceChildren(...Array.from({length:24},(_,j)=>{
+  const b=document.createElement('button');b.innerHTML='<span>'+(j+1)+'</span>'+(bytes[j]?.toUpperCase()||'—');
+  b.setAttribute('aria-pressed',String(j===byte));b.className=j>=count?'pending':'';b.onclick=()=>{byte=j;show()};return b;
+ }));
+ $('field').textContent='Byte '+(byte+1)+' · '+['Sync','Sync','Length','Fix flag','Latitude','Latitude','Latitude','Latitude','Longitude','Longitude','Longitude','Longitude','Altitude','Altitude','Altitude','Altitude','North','North','East','East','Down','Down','CRC high','CRC low'][byte];
+ const wire=bytes[byte],bits=wire?'0'+parseInt(wire,16).toString(2).padStart(8,'0').split('').reverse().join('')+'1':'';
+ $('stop').textContent=wire?'Stop ends '+time(end(byte))+' s':'Idle high';
+ $('bits').innerHTML=Array.from(bits,(b,j)=>'<div class="'+(b==='0'?'low ':'')+(j&&b!==bits[j-1]?'change':'')+'">'+b+'</div>').join('');
+ $('detail').textContent=wire?'Start · 8 data bits, least significant first · stop. Orange bytes finish after the boundary.':'This byte never starts. The dashes mark absent bytes.';
+ const complete=bytes.length===24,valid=complete&&bytes[3]==='01';
+ $('value').textContent=!complete?(bytes.length?'Truncated · 23 bytes':'No message'):!valid?'Complete · no fix':count===24?'Verified before the boundary':'Verified 83.333 µs after the boundary';
+ const last=rows.slice(0,i+1).reverse().find(x=>x.stop!==null&&x.stop<=limit&&x.wire.length===48&&x.wire.slice(6,8)==='01');
+ $('explain').textContent=(last?'At the boundary the latest verified fix is '+((limit-last.acquired)/1e6)+' ms old. ':'There is no verified fix at the boundary. ')+(valid?'The selected fix is '+((r.stop-r.acquired)/1e6).toFixed(6)+' ms old when its stop bit ends.':'No new position is accepted.');
+ $('coords').textContent='';
+ if(valid){
+  const v=new DataView(Uint8Array.from(bytes,b=>parseInt(b,16)).buffer);
+  $('coords').textContent='Selected fix · '+(v.getInt32(4)/1e7).toFixed(7)+'°, '+(v.getInt32(8)/1e7).toFixed(7)+'° · '+(v.getInt32(12)/100).toFixed(2)+' m ASL';
+ }
+}
+for(const b of $('fault').children)b.onclick=()=>{mode=b.dataset.mode;$('slot').value=5;byte=23;show()};
+for(const [id,n] of [['first',1],['jump',5],['recover',6]])$(id).onclick=()=>{$('slot').value=n;show()};
+$('slot').oninput=show;$('delay').onchange=show;$('cold').onchange=()=>{$('slot').value=1;byte=3;show()};show();
+</script>
+</html>

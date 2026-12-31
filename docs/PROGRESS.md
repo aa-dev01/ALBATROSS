@@ -1,6 +1,6 @@
-# ALBATROSS handoff · 30 December 2026
+# ALBATROSS handoff · 31 December 2026
 
-**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--four-instruments-one-clock). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--the-last-byte). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -203,6 +203,12 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The eight CSVs in `runs/shared.yRc4gn5a/first` match the event data in the retained viewer. The first directory contains an early data-only export. The live test regenerated and verified the full report. Chromium checked all 17 selections in four modes at 320, 375 and 1,150 pixels.
 - `./tools/cloud-test.sh` passed 11 portable tests, archive and comparison checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure -j2` passed 26/26, including the original pressure campaign. Rebuilt and repeated the extended signed pin checks and shared replay in both builds. No new Level 0 pair, native deck, audio, guest, RTL or Level 1 verdict.
 - Next prototype GNSS serial framing and shaft edge delivery separately. Keep sensor encodings, startup, electrical assumptions and actuator loss behaviour provisional. The full I²C experiment is a fixed host schedule with synthetic sensors.
+
+## Round 5 · The last byte
+
+- Open [the replay](evidence/gnss.html) on **Message 5**. At 1.125 s all six measurements have arrived. The final checksum byte finishes 83.333 µs later. Cut that byte and advance to the next fix. The last verified position is now 525 ms old at the boundary.
+- [Reproduction and protocol](gnss.md) cover 12 cases. All continuous and stepped SystemC transition logs matched the stimuli at `runs/signals.wk9fPYvr/gnss`. Both builds passed `gnss.replay` and the lab build passed `board.gnss`. Chromium checked the controls and byte selections at 320, 375 and 1,150 pixels. The pre-change portable suite passed with all five laptop matches.
+- Next reuse the isolated fixture for shaft pulses. The GNSS format is provisional. No board UART, guest, RTL, native display, audio, fresh Level 0 pair or Level 1 verdict.
 
 ## Next independent work
 

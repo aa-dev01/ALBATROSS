@@ -136,3 +136,10 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   set_tests_properties(board.shared PROPERTIES TIMEOUT 180)
   set_tests_properties(board.pressure PROPERTIES TIMEOUT 240)
 endif()
+
+if(BUILD_TESTING AND ALBATROSS_WORLD)
+  add_executable(signal-bench signal_bench.cpp)
+  target_link_libraries(signal-bench PRIVATE lab-clock-deps)
+  add_test(NAME board.gnss COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/gnss_replay.py" "${CMAKE_BINARY_DIR}" --systemc)
+endif()

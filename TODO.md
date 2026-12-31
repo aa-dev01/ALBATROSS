@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Resume here — Round 5, First Breath.** The next task is the world-side GNSS serial prototype. Follow it with the independent shaft pulse input. Neither needs Abdullah’s flight code to get started.
+**Resume here — Round 5, First Breath.** Next build the independent shaft pulse input using the existing signal fixture.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--four-instruments-one-clock) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-5--the-last-byte) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -19,10 +19,10 @@ The benches run separately. **Level 1 is open.** No integrated aircraft controll
 
 ### Next session
 
-- [ ] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
-- [ ] **GNSS serial.** Start with the [existing conversion schedule](tools/avionics.py) and [serial proposal](docs/harness.md#remaining-signals-and-review). Document a provisional frame, units, datum, fix validity, baud rate and byte order.
-- [ ] Emit timed serial data from a repeated Tern recording. Preserve acquisition, fix availability and last stop-bit times separately in the observer.
-- [ ] Compare clean reception with startup without a fix, a missing message, a truncated frame and recovery. Trace a frame across a 5 ms boundary. Keep truth and fault labels private.
+- [x] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
+- [x] [GNSS serial](docs/gnss.md). Start with the [existing conversion schedule](tools/avionics.py) and [serial proposal](docs/harness.md#remaining-signals-and-review). Document a provisional frame, units, datum, fix validity, baud rate and byte order.
+- [x] Emit timed serial data from a repeated Tern recording. Preserve acquisition, fix availability and last stop-bit times separately in the observer.
+- [x] Compare clean reception with startup without a fix, a missing message, a truncated frame and recovery. Trace a frame across a 5 ms boundary. Keep truth and fault labels private.
 - [ ] **Shaft pulses.** Extend the [existing edge estimates](tools/harness.py) to a world-side signal. Preserve phase between steps. Compare a running motor, coasting propeller, stopped shaft and lost pulses.
 - [ ] Give each prototype a reproducible test and a replay showing the first affected event. Distinguish generated waveforms from any traffic actually observed on the board.
 
