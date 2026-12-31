@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Round 5 open-loop simulation is complete.** Try [the replay](docs/evidence/first-breath.html) or `./fly first-breath`. Next, Abdullah supplies the first aircraft implementation. Start with SPI acquisition and DRDY. Codex can then bind those signals and repeat startup, loss and recovery checks on the live path.
+**Round 6 found a sign disagreement in the rotor power balance. Keep Tern grounded.** Start with [the audit](docs/flight-audit.md). The next physical evidence needed is a matched propulsion dataset with uncertainty and hardware identity. In parallel, Abdullah can start the aircraft SPI and DRDY implementation. Codex can then bind the live signals and repeat startup, loss and recovery checks.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--first-breath-review) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-6--flight-dynamics-audit) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -35,6 +35,10 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Replay and branch the integrated recording. Verify identical histories before the changed input and identify the first divergence afterward.
 
 ### Timing and physical validation
+
+- [x] Restore the Tern wing gradient, preserve old tapes and measure the paired gust response. Flag out-of-range propeller lookups.
+- [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).
+- [ ] Obtain configuration-matched ground evidence with traceable calibration and uncertainty. Investigate the load discrepancy and check independent repeats before revising physics.
 
 - [ ] Investigate the [guest-visible interrupt timing split](docs/clock.md). Separate active RTL cost, CPU dispatch, synchronization and logging. Preserve continuous and stepped references.
 - [ ] Measure the active aircraft workload unloaded and under load. Report ARM throughput, simulation rate and tail latency separately. Recheck Level 0 if its execution path changes.

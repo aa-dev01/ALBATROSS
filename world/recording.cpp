@@ -1,4 +1,5 @@
 #include "recording.hpp"
+#include <algorithm>
 #include <bit>
 #include <cerrno>
 #include <charconv>
@@ -14,10 +15,11 @@
 namespace albatross {
 namespace {
 constexpr std::string_view magic = "ALBATROSS-1";
-std::string header(uint64_t seed, Drive drive, int frontMetres) {
+std::string header(uint64_t seed, Drive drive, int frontMetres, bool coupledWing) {
     const std::string suffix=frontMetres ? " FRONT "+std::to_string(frontMetres) : "";
     if (drive == Drive::tern)
-        return "ALBATROSS-3 JSBSim-1.3.3-66f7fafc/Tern-A1/EDDI-airborne-v1 " +
+        return std::string("ALBATROSS-3 JSBSim-1.3.3-66f7fafc/Tern-A1/EDDI-airborne-") +
+            (coupledWing ? "v2 " : "v1 ") +
             std::to_string(hz) + " " + std::to_string(seed) + suffix;
     if (drive != Drive::piston)
         return "ALBATROSS-2 " + std::string(model_id) +
@@ -118,7 +120,10 @@ void Tape::save(const std::filesystem::path& path) const {
         if (std::fputs(line.c_str(), out.get()) == EOF || std::fputc('\n', out.get()) == EOF)
             throw std::system_error(errno, std::generic_category(), "Cannot write recording");
     };
-    write(header(seed,drive,frontMetres));
+    // Keep every unchanged scenario byte-identical, including historical v1 tapes.
+    const bool coupled = drive==Drive::tern && !legacyTernWing &&
+        std::ranges::any_of(rows, [](const auto& r){ return r.input.hazards & gradient; });
+    write(header(seed,drive,frontMetres,coupled));
     for (const auto& row : rows) write(encode(row));
     write("END " + std::to_string(rows.size()));
     if (std::fclose(out.release()) == EOF)
@@ -148,8 +153,10 @@ Tape Tape::replay(const std::filesystem::path& path) {
     if (tag == "ALBATROSS-3") tape.drive=Drive::tern;
     if (tag == "ALBATROSS-2")
         tape.drive = model.ends_with("/E48-reserve-v1") ? Drive::reserve : Drive::electric;
-    if (line != header(tape.seed,tape.drive,tape.frontMetres)) throw std::runtime_error("Incompatible recording");
-    World world(tape.seed,tape.drive,tape.frontMetres);
+    const bool coupled=tape.drive==Drive::tern && model.ends_with("/EDDI-airborne-v2");
+    const bool oldWing=tape.drive==Drive::tern && !coupled;
+    if (line != header(tape.seed,tape.drive,tape.frontMetres,coupled)) throw std::runtime_error("Incompatible recording");
+    World world(tape.seed,tape.drive,tape.frontMetres,oldWing);
     while (std::getline(in, line)) {
         if (line == "END " + std::to_string(tape.rows.size()) && !in.eof() &&
             in.peek() == std::char_traits<char>::eof()) return tape;
@@ -163,6 +170,7 @@ Tape Tape::replay(const std::filesystem::path& path) {
             if (!(fields >> bits)) throw std::runtime_error("Malformed recording row");
             *dest = std::bit_cast<double>(bits);
         }
+        if (oldWing && (input.hazards & gradient)) tape.legacyTernWing=true;
         Entry row{input, world.advance(input)};
         if (line != encode(row)) {
             throw std::runtime_error("Divergence at tick " + std::to_string(row.frame.tick));

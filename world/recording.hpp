@@ -11,6 +11,7 @@ struct Tape {
     std::vector<Entry> rows;
     Drive drive{Drive::piston};
     int frontMetres{};
+    bool legacyTernWing{}; // v1 Tern recordings with a requested but ineffective gradient
     void save(const std::filesystem::path& path) const;
     static Tape replay(const std::filesystem::path& path);
 };

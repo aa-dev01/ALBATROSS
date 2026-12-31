@@ -5,13 +5,16 @@
 #include <stdexcept>
 
 namespace albatross {
-World::World(uint64_t seed, Drive drive, int frontMetres)
+World::World(uint64_t seed, Drive drive, int frontMetres, bool legacyTernWing)
     : physics_(dt, drive==Drive::tern ? Dynamics::Model::tern :
-                   drive==Drive::piston ? Dynamics::Model::pistonCub : Dynamics::Model::electricCub), seed_(seed), frontMetres_(frontMetres) {
+                   drive==Drive::piston ? Dynamics::Model::pistonCub : Dynamics::Model::electricCub), seed_(seed), frontMetres_(frontMetres),
+      legacyTernWing_(legacyTernWing) {
+    if (legacyTernWing && drive!=Drive::tern) throw std::invalid_argument("Invalid legacy wing model");
     if (frontMetres < -24 || frontMetres > 24 || frontMetres%6)
         throw std::invalid_argument("Invalid gust front offset");
     frame_.power.start(drive);
     frame_.power.rpm = physics_.rpm();
+    frame_.power.evaluationRpm = frame_.power.rpm;
     frame_.truth = physics_.truth();
     frame_.instruments = physics_.instruments();
     frame_.clearance_m = frame_.truth.agl_m;
@@ -88,7 +91,18 @@ const Frame& World::advance(Input in) {
     f.terrain = on(relief);
     auto physical = f.applied;
     if (f.power.electric) physical.throttle = f.power.supply(physical.throttle);
-    f.truth = physics_.step(physical, f.wind, on(gradient) ? f.wing.roll : 0.);
+    f.truth = physics_.step(physical, f.wind, on(gradient) && !legacyTernWing_ ? f.wing.roll : 0.);
+    if (f.power.tern) {
+        auto& p = f.power;
+        p.evaluationRpm = p.rpm;
+        p.advanceRatio = physics_.advanceRatio();
+        p.propLoadW = physics_.propellerLoadWatts();
+        p.density = physics_.densityKgM3();
+        if (!(p.density>0 && std::isfinite(p.density))) throw std::runtime_error("Invalid air density");
+        for (double v : {p.advanceRatio,p.propLoadW,physics_.rpm(),physics_.thrustN()})
+            if (!std::isfinite(v)) throw std::runtime_error("Non-finite Tern propeller state");
+        if (!p.firstOutside && p.outsidePropTable()) p.firstOutside = f.tick;
+    }
     f.aero = physics_.aerodynamics();
     f.instruments = physics_.instruments();
     f.power.rpm = physics_.rpm();

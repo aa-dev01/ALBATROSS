@@ -49,6 +49,7 @@ public:
     double thrustN() const;
     double motorWatts() const;
     // Last propeller evaluation, using the pre-integration shaft speed.
+    double densityKgM3() const;
     double advanceRatio() const;
     double propellerLoadWatts() const;
     Aerodynamics aerodynamics() const;

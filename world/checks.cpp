@@ -231,17 +231,39 @@ void checkOcean() {
     t.roll_rad=std::acos(0.);
     require(std::abs(sampleWing(air,t,span).up.back()-air.sample(0,0,430-span/2).east_mps)<1e-10,
             "wrong projection with vertical wing");
-    for (bool electric:{false,true}) {
-        Dynamics neutral(dt,electric),left(dt,electric),right(dt,electric);
-        require(std::abs(neutral.spanMetres()-span)<1e-6,"unexpected model span");
+    for (auto model:{Dynamics::Model::pistonCub,Dynamics::Model::electricCub,Dynamics::Model::tern}) {
+        Dynamics neutral(dt,model),left(dt,model),right(dt,model);
+        const bool tern=model==Dynamics::Model::tern;
+        require(std::abs(neutral.spanMetres()-(tern?2.4:span))<1e-6,"unexpected model span");
         for (int i=0;i<6;++i) {
-            Controls u{0,0,0,spawn_throttle};
+            Controls u{0,0,0,tern?.3:spawn_throttle};
             neutral.step(u);
             left.step(u,{},-.1);
             right.step(u,{},.1);
         }
         require(left.truth().p_rad_s<neutral.truth().p_rad_s &&
                 right.truth().p_rad_s>neutral.truth().p_rad_s,"roll damping sign");
+    }
+    for (bool legacy:{false,true}) {
+        // Recreate the historical disconnected Tern and the coupled model.
+        Session tern({demoSeed,{},Drive::tern,0,legacy});
+        tern.pilot.hazards=front|gradient;
+        for (int i=0;i<1000;++i) tern.step();
+        const auto& original=tern.tape();
+        Trial control(original,gradient,1);
+        control.advance(original,original.rows.size());
+        require(control.first.input==1 && bool(control.first.motion)==!legacy,
+                "Tern gradient did not respect model version");
+        const auto roll=original.rows[892].frame.truth.roll_rad;
+        const auto flat=control.tape.rows[892].frame.truth.roll_rad;
+        require(legacy ? roll==flat : roll<flat-.069,"Tern gust response changed");
+        tern.seek(880);
+        tern.takeOver();
+        for (int i=880;i<1000;++i) {
+            tern.step();
+            require(encode(tern.tape().rows[i])==encode(tern.ghost()[i]),
+                    "Tern gust branch changed dynamics");
+        }
     }
     Tape source{demoSeed,{}};
     World world(source.seed);

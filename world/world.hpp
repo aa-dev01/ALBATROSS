@@ -45,6 +45,12 @@ struct Power {
     bool electric{}, tern{};
     double ratedWatts() const { return tern ? TERN_motor_w : rating; }
     double charge{}, volts{}, amps{}, shaft_w{}, loss_w{}, used_wh{}, rpm{}, thrust_n{};
+    // Observer only. These refer to the speed at the start of the step.
+    double advanceRatio{}, evaluationRpm{}, propLoadW{}, density{};
+    uint64_t firstOutside{};
+    bool outsidePropTable() const {
+        return tern && (advanceRatio<0 || advanceRatio>.5867 || evaluationRpm<1000 || evaluationRpm>13000);
+    }
     void start(Drive drive);
     double supply(double throttle);
 };
@@ -93,6 +99,7 @@ class World {
     Outputs outputs_{true,true}; // Airborne pilot deck, paired jam and lag switches
     uint64_t seed_;
     int frontMetres_;
+    bool legacyTernWing_;
     Frame frame_;
     struct Slot { Observation packet; ProbeOrigin origin; };
     std::array<Slot, 9> pipeline_{};
@@ -101,7 +108,7 @@ class World {
     Wind gusts_{};
     double random(uint64_t channel) const;
 public:
-    explicit World(uint64_t seed, Drive drive = Drive::piston, int frontMetres = 0);
+    explicit World(uint64_t seed, Drive drive = Drive::piston, int frontMetres = 0, bool legacyTernWing = false);
     const Frame& frame() const { return frame_; }
     const Frame& advance(Input input);
 };

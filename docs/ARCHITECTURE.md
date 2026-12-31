@@ -60,6 +60,12 @@ The [First Breath observer](../world/first_breath.hpp) consumes private world fr
 4. The world records the resulting pose, accelerations, pressure sources, power and clearance. The airspeed probe has separate physical origin, packet creation, delivery and validity. Independent streams use the seed, channel and tick. Preserve this isolation when adding a switch.
 5. [Tape](../world/recording.cpp) records inputs and comparison fields. [The deck](../world/display.cpp) and observers can inspect private data. A field in a Frame is never by itself approval to serialize it, expose it to the board or use it for pilot commands.
 
+### Tern airflow and power evidence
+
+The [build](../dynamics/CMakeLists.txt) inserts relative roll rate into the Tern side-force and roll-damping terms. With the gradient enabled, the world subtracts the equivalent air rotation through this model. A Tern recording that uses the change carries `EDDI-airborne-v2` in its `ALBATROSS-3` header. Historical v1 recordings with that switch retain the old observation-only behavior through replay, comparison, branching and stepped execution. Ordinary Tern recordings without the switch keep v1 bytes and allow a fresh branch to use the correction.
+
+The [propeller audit](flight-audit.md) pairs each evaluation with the rpm **before** the 5 ms integration. The resulting rpm is the next input. The first out-of-domain tick stays in the private power observer. Replay recomputes it. Neither this warning nor the tunnel comparison enters aircraft inputs, actuator logic or the Level 1 verdict.
+
 ## The two lying probes
 
 | Question | Flight deck and Black Box | Iron Bird |
@@ -73,7 +79,7 @@ The default Iron Bird bench enables only the blockage. The cloud regression enab
 
 ## Replay contract
 
-- [Entry points](../world/main.cpp) include `--record`, `--record-berlin`, `--record-tempest`, `--record-ocean` and `--check`. The two [format versions](../world/recording.cpp) identify piston and electric drive variants. A header fixes the model, rate, seed and optional front offset. The footer records the exact number of ticks.
+- [Entry points](../world/main.cpp) include `--record`, `--record-berlin`, `--record-tempest`, `--record-ocean` and `--check`. The [format versions](../world/recording.cpp) identify piston Cub, electric Cub and Tern recordings. A header fixes the model, rate, seed and optional front offset. The footer records the exact number of ticks.
 - Floating-point tokens encode binary64 bits in hexadecimal. Playback reconstructs a new World and checks each encoded row. Additional observer sources are recomputed. A matching tape alone cannot validate a new observer, which is why the cloud check also compares the CSV.
 - `Session::seek` changes the cursor. `takeOver` recomputes the original prefix, checks equality, keeps the old trajectory as a ghost and permits a new input stream. A new branch cannot resume discarded QEMU processes. Tape publication refuses to overwrite an existing name.
 - Use fresh filenames. Keep build identities, asset checksums, model revisions and assumptions with performance reports. When a comparison fails, preserve both outputs and locate the earliest changed input, sample or event. Never round a mismatch away.

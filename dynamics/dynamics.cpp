@@ -96,6 +96,10 @@ double Dynamics::motorWatts() const {
     return impl_->fdm.GetPropulsion()->GetEngine(0)->GetPowerAvailable() * (745.7 / 550.);
 }
 
+double Dynamics::densityKgM3() const {
+    // slugs/ft³ to kg/m³, with one slug equal to one lbf s²/ft
+    return impl_->fdm.GetAtmosphere()->GetDensity()*4.4482216152605/std::pow(m_per_ft,4);
+}
 double Dynamics::advanceRatio() const {
     return impl_->fdm.GetPropertyValue("propulsion/engine/advance-ratio");
 }

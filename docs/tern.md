@@ -6,7 +6,7 @@
 
 **Select Table limit · 1.860 s**, focus the time slider and press the left arrow once. Advance ratio drops from 0.58686 to 0.58646. That one step crosses the edge of the available data. The shaded region marks where the motor-cut result depends on the table boundary.
 
-This is an original electric UAV concept for ALBATROSS. It runs in a separate JSBSim bench. The existing deck and recordings still fly the Cub. No board, automatic trim or feedback controller participates.
+This is an original electric UAV concept for ALBATROSS. It runs in a separate JSBSim bench. The [native deck](tern-deck.md) now supports both Tern and the Cub. The [later audit](flight-audit.md) found an unresolved propulsion discrepancy at the very first step. No board, automatic trim or feedback controller participates.
 
 ## What we drew
 
@@ -53,7 +53,7 @@ Energy starts at 177.6 Wh and debits shaft power divided by 0.85 plus a constant
 
 ## Proposed board boundary for discussion
 
-Try the [six-instrument prototype and wiring proposal](avionics.md). Abdullah has since chosen the [logical connections](harness.md#agreed-wiring-direction). Device models, exact timing, encoding and startup behaviour remain provisional. The 200 Hz world clock is independent of sensor conversions.
+Try the [six-instrument prototype and wiring proposal](avionics.md). Abdullah has since chosen the [logical connections](harness.md#agreed-wiring-direction). The [simulation contracts](first-breath.md) now specify timing, encoding and startup. Physical parts and electrical connections remain open. The 200 Hz world clock is independent of sensor conversions.
 
 | Candidate | Physical quantity | Question to settle |
 |---|---|---|
@@ -67,7 +67,7 @@ Try the [six-instrument prototype and wiring proposal](avionics.md). Abdullah ha
 
 The world would model the transducers, mechanics and faults. Abdullah owns flight C and VHDL. Only agreed device observations may cross to the board. Exact attitude, simulation time history, failure labels and packet provenance stay in the observer. The replay should distinguish an old sample, a conversion still in progress and a stopped board without fabricating a reply.
 
-Review ranges, resolution, quantization, latency, boot state, invalid data and failure handling per device. Then agree on device ownership, clock boundaries and tests. A useful first test holds a conversion over a world boundary and observes which value a read returns. Level 1 numerical criteria need separate approval before implementing any verdict.
+Review ranges, resolution, quantization, latency, boot state, invalid data and failure handling per device. Then agree on device ownership, clock boundaries and tests. A useful first test holds a conversion over a world boundary and observes which value a read returns. The [approved Level 1 criteria](first-breath.md#approved-level-1-criteria) apply to Abdullah’s future controller.
 
 ## Reproduce from the repository root
 

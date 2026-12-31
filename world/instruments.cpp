@@ -172,7 +172,7 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
     if (f.airspace.mask & (thermals|front|gradient)) {
         const auto& wing=f.wing;
         const float y=r.y+(!track && !flight.ghost().empty()?114:74);
-        const bool coupled=f.airspace.mask & gradient;
+        const bool coupled=(f.airspace.mask & gradient) && !flight.tape().legacyTernWing;
         c.box({left,y,227,113},rgb(0x0b111a,205),8);
         c.num(left+13,y+18,"AIR ROLL",14,label);
         c.num(left+214,y+18,std::format("{:+.2f}°/s",wing.roll/rad),16,coupled?ink:muted,1);
@@ -186,7 +186,7 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
         c.num(left+13,y+85,std::format("L {:+.2f}",wing.up.front()),14,ink);
         c.num(left+114,y+85,"m/s",13,muted,.5f);
         c.num(left+214,y+85,std::format("{:+.2f} R",wing.up.back()),14,ink,1);
-        c.num(left+114,y+102,coupled?"BODY UP   /   COUPLED":"BODY UP   /   OBSERVE",12,
+        c.num(left+114,y+102,flight.tape().legacyTernWing?"LEGACY   /   OBSERVE":coupled?"BODY UP   /   COUPLED":"BODY UP   /   OBSERVE",12,
               coupled?cyan:label,.5f);
     }
     if (track && flow) {
@@ -197,7 +197,8 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
     if (f.power.electric || f.cell.active) {
         float x = r.right()-259, y = r.y+(track ? 130 : 70);
         const auto& p = f.power;
-        c.box({x,y,241,(p.electric ? 93.f : 0.f)+(f.cell.active ? 32.f : 0.f)},glass,8);
+        const float warning=p.firstOutside?25.f:0.f;
+        c.box({x,y,241,warning+(p.electric ? 93.f : 0.f)+(f.cell.active ? 32.f : 0.f)},glass,8);
         if (p.electric) {
             const auto color = p.charge < .1 ? amber : good;
             c.num(x+13,y+17,p.charge == 0 ? "EMPTY" : std::format("{:.2f}%",p.charge*100),16,color);
@@ -209,6 +210,10 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
             c.num(x+13,y+75,std::format("{:.0f} N",p.thrust_n),14,cyan);
             c.num(x+227,y+75,std::format("{:.1f} Wh used",p.used_wh),14,label,1);
             y += 93;
+            if (p.firstOutside) {
+                c.num(x+13,y+8,std::format("PROP LIMIT   /   {:.3f} s",p.firstOutside*dt),14,amber);
+                y += warning;
+            }
         }
         if (f.cell.active) {
             c.num(x+13,y+15,"STORM",14,amber);

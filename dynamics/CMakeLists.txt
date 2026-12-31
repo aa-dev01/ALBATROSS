@@ -55,7 +55,20 @@ target_link_libraries(albatross_dynamics PRIVATE libJSBSim)
 
 # Shared Tern design for the airborne bench and native deck.
 set(tern "${CMAKE_CURRENT_BINARY_DIR}/aircraft/Tern")
-configure_file(tern/Tern.xml "${tern}/Tern.xml" COPYONLY)
+# Use the same relative air rate in Tern's side force and roll damping.
+# Keep the generated design file reproducible and apply the coupling at build time.
+set(tern_source "${CMAKE_CURRENT_SOURCE_DIR}/tern/Tern.xml")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${tern_source}")
+file(READ "${tern_source}" tern_model)
+string(REGEX MATCHALL "${rate}" tern_rates "${tern_model}")
+list(LENGTH tern_rates n_tern_rates)
+if(NOT n_tern_rates EQUAL 2)
+  message(FATAL_ERROR "Unexpected Tern roll model")
+endif()
+string(REPLACE "${rate}"
+  "<difference>${rate}<property>atmosphere/span-roll-rad_sec</property></difference>"
+  tern_model "${tern_model}")
+file(WRITE "${tern}/Tern.xml" "${tern_model}")
 file(MAKE_DIRECTORY "${tern}/Engines")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/tern/design.json" design)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tern/design.json")

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern A1 · Flight dynamics audit</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#aec3d1;--line:#354859;--good:#6be1c8;--warn:#ffc080;--bg:#0b141f}
+body{margin:0;color:#f4f6fb;background:var(--bg);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(980px,94%);margin:28px auto}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+header,footer,small{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted)}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(29px,5vw,47px);margin:26px 0 12px}
+h2{font-size:22px;margin:6px 0 12px}
+p{color:#c1d1e1;margin:8px 0 14px;max-width:83ch}
+strong,.neg{color:var(--warn)}
+.pos{color:var(--good)}
+button{border:1px solid #456076;background:#1a3043;color:#f4f6fb;cursor:pointer;border-radius:8px;padding:10px 12px;font-weight:600}
+button:disabled{opacity:.42}
+button:hover{border-color:var(--good)}
+article{background:#121f2e;border:1px solid var(--line);border-radius:16px;padding:clamp(13px,3vw,24px)}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 22px}
+input{display:block;width:100%;margin:12px 0;accent-color:var(--good);cursor:ew-resize}
+#power{font-size:26px;font-weight:650}
+#estimates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 12px}
+.source{border-top:1px solid var(--line);padding-top:12px}
+.source b,.source output{display:block}
+.source output{font-size:clamp(17px,2.1vw,22px);font-weight:600}
+.source p{margin:6px 0;font-size:14px}
+.track{height:12px;position:relative;background:#0b1520;margin:13px 0;border-radius:4px}
+.track::after{content:'';position:absolute;top:-4px;bottom:-4px;width:2px;left:50%;background:#cbd9e4}
+.track i{position:absolute;height:100%;border-radius:3px}
+section p{font-size:14px}
+section output{font-weight:650;font-size:17px}
+svg{width:100%;height:123px;display:block;margin:10px 0;background:#0c1824;border-radius:6px}
+a{color:var(--good)}
+@media(max-width:720px){section,#estimates{grid-template-columns:1fr}#estimates{gap:4px}.source{padding-top:8px}.source p{margin:2px 0}.track{margin:9px 0}.source output{font-size:16px}.source b{font-size:15px}main{margin:15px auto}body{font-size:14px}small,footer,header{font-size:11px}button{padding:9px}}
+</style>
+<main>
+<header><span>Albatross &nbsp; / &nbsp; Tern A1 &nbsp; / &nbsp; 06</span><strong>Physical validation pending</strong></header>
+<h1>Does the propeller speed up?</h1>
+<p>Same 18 × 8 designation. Same air density, advance ratio and 5,200 rpm. Three estimates of the power the propeller absorbs. Move the shaft input to see where each estimate changes the sign of the acceleration.</p>
+<article>
+<div class="row"><label for="shaft">Shaft input &nbsp; <output id="power"></output></label><button id="reset">Reset to 270 W</button></div>
+<input type="range" min="180" max="360" value="270" id="shaft">
+<div class="row"><small>← Slowing down</small><small>Speeding up →</small></div>
+<div id="estimates"></div>
+<p id="verdict" aria-live="polite"></p>
+<small>Input minus propeller load · ±150 W scale · J = 0.453853 · density 1.18438 kg/m³</small>
+<p>Only the input changes here. This is an instantaneous comparison. The wind-tunnel estimate interpolates two UIUC sweeps at a nominal 18-inch diameter. The APC simulation and JSBSim share a data source.</p>
+</article>
+<section>
+<article id="gust">
+<small>01 &nbsp; / &nbsp; Gust front</small><h2>One switch, two banks</h2>
+<p>Identical pilot inputs. The green trace couples wing airflow to the aerodynamic model. The amber trace samples it with the coupling off.</p>
+<div class="row"><output class="pos"></output><output class="neg"></output></div>
+<svg viewBox="0 0 480 140" preserveAspectRatio="none" role="img" aria-label="Bank angle with wing coupling on and off"></svg>
+<div class="row"><b></b><small></small></div>
+<input type="range" min="0" max="120" value="60" aria-label="Select gust sample">
+<div class="row"><button>−5 ms</button><button>Peak gap</button><button>+5 ms</button></div>
+</article>
+<article id="cut">
+<small>02 &nbsp; / &nbsp; Motor interlock</small><h2>Beyond the last data point</h2>
+<p>After two missed pulses, shaft input drops to zero. As rpm falls the advance ratio rises past the JSBSim limit of 0.5867. Step back once.</p>
+<div class="row"><output></output><output></output></div>
+<svg viewBox="0 0 480 140" preserveAspectRatio="none" role="img" aria-label="Advance ratio rising through the upper table limit"></svg>
+<div class="row"><b></b><small></small></div>
+<input type="range" min="0" max="120" value="60" aria-label="Select propeller sample">
+<div class="row"><button>−5 ms</button><button>First outside</button><button>+5 ms</button></div>
+</article>
+</section>
+<footer>JSBSim 1.3.3 · open-loop · 200 Hz <a href="https://m-selig.ae.illinois.edu/props/volume-4/propDB-volume-4.html">UIUC volume 4</a> <a href="https://www.apcprop.com/files/PER3_18x8E.dat">APC PER3</a></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const shaft=el('shaft');
+const names={jsbsim:'JSBSim · current model',apc:'APC · manufacturer simulation',uiuc:'UIUC · tunnel interpolation'};
+function balance(){
+  el('power').textContent=shaft.value+' W';
+  let rising=0;
+  el('estimates').innerHTML=Object.entries(names).map(([key,title])=>{
+    const ref=data.start[key],delta=+shaft.value-ref.load_w;
+    rising+=delta>0;
+    const dir=delta>0?'pos':'neg',width=Math.abs(delta)/3;
+    return '<div class="source"><b>'+title+'</b><p>'+ref.load_w.toFixed(2)+' W load · '+ref.thrust_n.toFixed(2)+' N thrust</p>'+
+      '<div class="track"><i style="background:var(--'+(delta>0?'good':'warn')+');left:'+(delta>0?50:50-width)+'%;width:'+width+'%"></i></div>'+
+      '<output class="'+dir+'">'+(delta>0?'+':'')+delta.toFixed(Math.abs(delta)<.01?4:2)+' W · '+(delta>0?'faster':'slower')+'</output></div>'
+  }).join('');
+  el('verdict').textContent=rising===0?'All three estimates predict deceleration.':rising===3?'All three estimates predict acceleration.':'The estimates disagree on the direction of the rpm change.';
+}
+shaft.oninput=balance;
+el('reset').onclick=()=>{shaft.value=data.start.shaft_w;balance()};
+balance();
+function chart(key){
+  const root=el(key),gust=key==='gust',rows=data[key],tick=gust?data.peak:data.limit;
+  const slider=root.querySelector('input'),[prev,jump,next]=root.querySelectorAll('button'),[a,b]=root.querySelectorAll('output');
+  const svg=root.querySelector('svg'),ys=rows.flatMap(r=>gust?r:[r[0]]),lo=Math.min(...ys),hi=Math.max(...ys);
+  const y=v=>130-120*(v-lo)/(hi-lo);
+  function line(k,color){
+    return '<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+rows.map((r,i)=>[i*4,y(r[k])].join(',')).join(' ')+'"/>';
+  }
+  svg.innerHTML=line(0,'#6be1c8')+(gust?line(1,'#ffc080'):'<path stroke="#ffc080" stroke-width="2" stroke-dasharray="6 4" d="M0 '+y(.5867)+'h480"/>')+'<line y1="0" y2="140" stroke="white" stroke-width="2"/>';
+  function show(i){
+    const t=tick+i-60,[v,w,outside]=rows[i];
+    slider.value=i;prev.disabled=i===0;next.disabled=i===120;
+    const marker=svg.querySelector('line');
+    for(const attr of ['x1','x2'])marker.setAttribute(attr,i*4);
+    a.textContent=gust?'On '+v.toFixed(3)+'°':'J '+v.toFixed(6);
+    b.textContent=gust?'Off '+w.toFixed(3)+'°':w.toFixed(1)+' rpm';
+    const status=root.querySelector('.row small');
+    status.textContent=gust?'Gap '+Math.abs(w-v).toFixed(3)+'°':outside?'Outside table':'Inside table';
+    status.className=outside?'neg':'pos';
+    root.querySelector('.row b').textContent='Tick '+t+' · '+(t/200).toFixed(3)+' s';
+  }
+  slider.oninput=()=>show(+slider.value);
+  prev.onclick=()=>show(+slider.value-1);
+  next.onclick=()=>show(+slider.value+1);
+  jump.onclick=()=>show(60);
+  show(60);
+}
+chart('gust');chart('cut');
+</script>
+</html>

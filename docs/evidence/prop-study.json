@@ -1,0 +1,275 @@
+{
+  "source": "https://m-selig.ae.illinois.edu/props/volume-4/data/",
+  "manufacturer": "https://www.apcprop.com/files/PER3_18x8E.dat",
+  "initial": {
+    "rpm": 5200.0,
+    "j": 0.45385311,
+    "density": 1.18437619,
+    "shaft_w": 270.0,
+    "jsbsim": {
+      "thrust_n": 8.7395,
+      "load_w": 220.9902,
+      "surplus_w": 49.0098
+    },
+    "apc": {
+      "thrust_n": 8.7345,
+      "load_w": 234.9973,
+      "surplus_w": 35.0027
+    },
+    "uiuc": {
+      "thrust_n": 13.2346,
+      "load_w": 309.9444,
+      "surplus_w": -39.9444
+    },
+    "uiuc_corner_w": [
+      289.7424,
+      306.6538,
+      324.7819,
+      340.0761
+    ]
+  },
+  "coefficient_errors": {
+    "apce_18x8_2175od_2047.txt": {
+      "duplicates": 5,
+      "excluded": 0,
+      "ct": {
+        "count": 11,
+        "bias": 0.00389183,
+        "mae": 0.00419307,
+        "max_abs": 0.0073775
+      },
+      "cp": {
+        "count": 11,
+        "bias": 0.00215946,
+        "mae": 0.00215946,
+        "max_abs": 0.00297798
+      }
+    },
+    "apce_18x8_2176od_3018.txt": {
+      "duplicates": 0,
+      "excluded": 0,
+      "ct": {
+        "count": 16,
+        "bias": -0.00506608,
+        "mae": 0.00575305,
+        "max_abs": 0.01442652
+      },
+      "cp": {
+        "count": 16,
+        "bias": -0.00082699,
+        "mae": 0.00082699,
+        "max_abs": 0.00178283
+      }
+    },
+    "apce_18x8_2177od_3042.txt": {
+      "duplicates": 18,
+      "excluded": 0,
+      "ct": {
+        "count": 6,
+        "bias": 0.00218586,
+        "mae": 0.00218586,
+        "max_abs": 0.00357664
+      },
+      "cp": {
+        "count": 6,
+        "bias": -0.00020406,
+        "mae": 0.00022026,
+        "max_abs": 0.00036429
+      }
+    },
+    "apce_18x8_2178od_3981.txt": {
+      "duplicates": 0,
+      "excluded": 0,
+      "ct": {
+        "count": 14,
+        "bias": -0.01163875,
+        "mae": 0.01163875,
+        "max_abs": 0.01481945
+      },
+      "cp": {
+        "count": 14,
+        "bias": -0.00299299,
+        "mae": 0.00299299,
+        "max_abs": 0.00342764
+      }
+    },
+    "apce_18x8_2179od_4034.txt": {
+      "duplicates": 10,
+      "excluded": 0,
+      "ct": {
+        "count": 14,
+        "bias": -0.00419039,
+        "mae": 0.00466546,
+        "max_abs": 0.00963459
+      },
+      "cp": {
+        "count": 14,
+        "bias": -0.00266795,
+        "mae": 0.00266795,
+        "max_abs": 0.00325828
+      }
+    },
+    "apce_18x8_2180od_4965.txt": {
+      "duplicates": 0,
+      "excluded": 0,
+      "ct": {
+        "count": 13,
+        "bias": -0.01662697,
+        "mae": 0.01662697,
+        "max_abs": 0.01725005
+      },
+      "cp": {
+        "count": 13,
+        "bias": -0.00377446,
+        "mae": 0.00377446,
+        "max_abs": 0.00494718
+      }
+    },
+    "apce_18x8_2181od_5028.txt": {
+      "duplicates": 2,
+      "excluded": 0,
+      "ct": {
+        "count": 22,
+        "bias": -0.01095423,
+        "mae": 0.01095423,
+        "max_abs": 0.0162557
+      },
+      "cp": {
+        "count": 22,
+        "bias": -0.00486621,
+        "mae": 0.00486621,
+        "max_abs": 0.00551056
+      }
+    },
+    "apce_18x8_2182od_5961.txt": {
+      "duplicates": 0,
+      "excluded": 0,
+      "ct": {
+        "count": 11,
+        "bias": -0.01897184,
+        "mae": 0.01897184,
+        "max_abs": 0.01931212
+      },
+      "cp": {
+        "count": 11,
+        "bias": -0.00432464,
+        "mae": 0.00432464,
+        "max_abs": 0.00496673
+      }
+    },
+    "apce_18x8_2183od_6013.txt": {
+      "duplicates": 0,
+      "excluded": 0,
+      "ct": {
+        "count": 24,
+        "bias": -0.01652486,
+        "mae": 0.01652486,
+        "max_abs": 0.01920198
+      },
+      "cp": {
+        "count": 24,
+        "bias": -0.00614334,
+        "mae": 0.00614334,
+        "max_abs": 0.00720894
+      }
+    },
+    "apce_18x8_static_2184od.txt": {
+      "duplicates": 0,
+      "excluded": 1,
+      "ct": {
+        "count": 10,
+        "bias": -0.011289,
+        "mae": 0.011289,
+        "max_abs": 0.01528313
+      },
+      "cp": {
+        "count": 10,
+        "bias": -0.0013001,
+        "mae": 0.0015429,
+        "max_abs": 0.00319167
+      }
+    }
+  },
+  "flights": {
+    "neutral": {
+      "samples": 12000,
+      "overlap": 2046,
+      "first": {
+        "tick": 1,
+        "rpm": 5200.0,
+        "j": 0.453853,
+        "model_n": 8.739,
+        "reference_n": 13.235,
+        "model_w": 220.99,
+        "reference_w": 309.944
+      },
+      "median_delta_n": -6.4816,
+      "median_delta_w": -150.991,
+      "outside_jsbsim": 0
+    },
+    "timeout": {
+      "samples": 2000,
+      "overlap": 242,
+      "first": {
+        "tick": 1,
+        "rpm": 5200.0,
+        "j": 0.453853,
+        "model_n": 8.739,
+        "reference_n": 13.235,
+        "model_w": 220.99,
+        "reference_w": 309.944
+      },
+      "median_delta_n": -5.207,
+      "median_delta_w": -104.2598,
+      "outside_jsbsim": 1646
+    },
+    "reenable": {
+      "samples": 2000,
+      "overlap": 1024,
+      "first": {
+        "tick": 1,
+        "rpm": 5200.0,
+        "j": 0.453853,
+        "model_n": 8.739,
+        "reference_n": 13.235,
+        "model_w": 220.99,
+        "reference_w": 309.944
+      },
+      "median_delta_n": -6.0161,
+      "median_delta_w": -139.9105,
+      "outside_jsbsim": 0
+    },
+    "front": {
+      "samples": 2000,
+      "overlap": 1182,
+      "first": {
+        "tick": 1,
+        "rpm": 5200.0,
+        "j": 0.453853,
+        "model_n": 8.739,
+        "reference_n": 13.235,
+        "model_w": 220.99,
+        "reference_w": 309.944
+      },
+      "median_delta_n": -6.2833,
+      "median_delta_w": -151.2578,
+      "outside_jsbsim": 0
+    },
+    "front-control": {
+      "samples": 2000,
+      "overlap": 1175,
+      "first": {
+        "tick": 1,
+        "rpm": 5200.0,
+        "j": 0.453853,
+        "model_n": 8.739,
+        "reference_n": 13.235,
+        "model_w": 220.99,
+        "reference_w": 309.944
+      },
+      "median_delta_n": -6.2757,
+      "median_delta_w": -150.9201,
+      "outside_jsbsim": 0
+    }
+  }
+}

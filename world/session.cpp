@@ -4,7 +4,7 @@
 #include <utility>
 
 namespace albatross {
-Session::Session(Tape source) : tape_(std::move(source)), world_(std::make_unique<World>(tape_.seed,tape_.drive,tape_.frontMetres)),
+Session::Session(Tape source) : tape_(std::move(source)), world_(std::make_unique<World>(tape_.seed,tape_.drive,tape_.frontMetres,tape_.legacyTernWing)),
                                 initial_(world_->frame()), replay_(!tape_.rows.empty()) {
     pilot.command.throttle=initial_.applied.throttle;
 }
@@ -32,7 +32,7 @@ void Session::seek(size_t at) {
 
 void Session::takeOver() {
     if (!replay_) return;
-    auto restored = std::make_unique<World>(tape_.seed,tape_.drive,tape_.frontMetres);
+    auto restored = std::make_unique<World>(tape_.seed,tape_.drive,tape_.frontMetres,tape_.legacyTernWing);
     for (size_t i = 0; i < index_; ++i) {
         const auto& row = tape_.rows[i];
         if (encode({row.input, restored->advance(row.input)}) != encode(row))

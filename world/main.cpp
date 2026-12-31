@@ -58,8 +58,8 @@ int window_world(const char* source, const char* destination, uint64_t count) {
     constexpr uint64_t period = 1'000'000'000 / hz;
     const auto reference = Tape::replay(source);
     if (!count || count > reference.rows.size()) throw std::invalid_argument("Invalid tape range");
-    Tape measured{reference.seed, {}, reference.drive,reference.frontMetres};
-    World world(reference.seed,reference.drive,reference.frontMetres);
+    Tape measured{reference.seed, {}, reference.drive,reference.frontMetres,reference.legacyTernWing};
+    World world(reference.seed,reference.drive,reference.frontMetres,reference.legacyTernWing);
     measured.rows.reserve(count);
     std::cout << "READY " << count << ' ' << period << std::endl;
     std::string command;
@@ -120,11 +120,31 @@ int main(int argc, char** argv) try {
         renderAudio(Tape::replay(argv[2]),argv[3]);
         return 0;
     }
-    if (argc==3 && arg(1)=="--record-tern-neutral") {
+    if (argc==3 && arg(1)=="--audit-tern") {
+        const auto tape=Tape::replay(argv[2]);
+        if (tape.drive!=Drive::tern || tape.rows.empty())
+            throw std::invalid_argument("Expected a nonempty Tern recording");
+        std::cout << "tick,advance_ratio,eval_rpm,rpm,rho_kg_m3,thrust_n,prop_load_w,shaft_w,"
+                     "outside_table,first_outside,left_up,right_up,air_roll,body_rate,bank_rad,agl_m,legacy_wing\n"
+                  << std::setprecision(17);
+        for (const auto& entry:tape.rows) {
+            const auto& f=entry.frame;
+            const auto& p=f.power;
+            std::cout << f.tick << ',' << p.advanceRatio << ',' << p.evaluationRpm << ',' << p.rpm
+                      << ',' << p.density << ',' << p.thrust_n << ',' << p.propLoadW << ',' << p.shaft_w
+                      << ',' << p.outsidePropTable() << ',' << p.firstOutside << ',' << f.wing.up.front()
+                      << ',' << f.wing.up.back() << ',' << f.wing.roll << ',' << f.truth.p_rad_s
+                      << ',' << f.truth.roll_rad << ',' << f.truth.agl_m << ',' << tape.legacyTernWing << '\n';
+        }
+        return 0;
+    }
+    if (argc==3 && (arg(1)=="--record-tern-front" || arg(1)=="--record-tern-front-control" ||
+                    arg(1)=="--record-tern-neutral")) {
         Tape tape{demoSeed,{},Drive::tern};
         World world(demoSeed,Drive::tern);
-        const Input fixed{{0,0,0,.3},0};
-        for (unsigned i=0;i<12000;++i) {
+        const bool calm=arg(1)=="--record-tern-neutral";
+        const Input fixed{{0,0,0,.3},calm ? 0u : arg(1)=="--record-tern-front" ? front|gradient : front};
+        for (unsigned i=0;i<(calm?60:10)*hz;++i) {
             tape.rows.push_back({fixed,world.advance(fixed)});
             if (world.frame().clearance_m<=0) break;
         }
@@ -215,7 +235,7 @@ int main(int argc, char** argv) try {
         return 0;
     }
 #endif
-    std::cerr << "albatross --record-tern-neutral FILE | --review-level1 FILE | --record-tern FILE | --record-tern-loss FILE | --record-tern-timeout FILE | --record-tern-reenable FILE | --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
+    std::cerr << "albatross --audit-tern FILE | --record-tern-front FILE | --record-tern-front-control FILE | --record-tern-neutral FILE | --review-level1 FILE | --record-tern FILE | --record-tern-loss FILE | --record-tern-timeout FILE | --record-tern-reenable FILE | --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
               << " | --sweep FILE | --arrivals FILE | --render-mic FILE 1..5 OUTPUT.wav"
               << " | --locate-wav WEST INFIELD EAST NORTH SOUTH"
               << " | --iron-csv FILE [MASK [START1 ... START8]]"

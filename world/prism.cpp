@@ -14,7 +14,7 @@ Prism::Prism(const Tape& src) {
     if (!eligible(src)) throw std::invalid_argument("Prism needs an unshifted recording with a gust front");
     spread_.resize(src.rows.size()+1);
     pairs_.resize(spread_.size());
-    for (int i=0;i<count;++i) tapes_[i]={src.seed,{},src.drive,offset(i)};
+    for (int i=0;i<count;++i) tapes_[i]={src.seed,{},src.drive,offset(i),src.legacyTernWing};
 }
 const Tape& Prism::tape(const Tape& src,int member) const {
     return member==centre ? src : tapes_.at(member);
@@ -31,7 +31,7 @@ void Prism::advance(const Tape& src,size_t steps) {
     while (running() && steps--) {
         auto& dst=tapes_[next_];
         if (!world_) {
-            world_=std::make_unique<World>(dst.seed,dst.drive,dst.frontMetres);
+            world_=std::make_unique<World>(dst.seed,dst.drive,dst.frontMetres,dst.legacyTernWing);
             dst.rows.reserve(src.rows.size());
         }
         const auto& original=src.rows.at(dst.rows.size());

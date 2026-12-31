@@ -8,6 +8,12 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The study is a separate open-loop bench.
 
+## Flight dynamics audit · Round 6
+
+**Keep Tern grounded.** Open [the interactive audit](docs/evidence/flight-audit.html) locally. Set shaft input to 270 W. JSBSim predicts a speed increase. An interpolation of independent wind-tunnel measurements predicts a decrease. [Review the data and physical unknowns](docs/flight-audit.md) before relying on the model.
+
+Compare `./fly tern-front` with `./fly tern-front-control` at 4.465 s. The same pilot commands produce a 4.019° bank difference after fixing the wing gradient switch. In `./fly tern-timeout`, **PROP LIMIT** marks the first use of a propeller table endpoint beyond its data.
+
 ## First Breath · Round 5
 
 Open [the standalone replay](docs/evidence/first-breath.html) locally or run `./fly first-breath`. Tern A1 crosses the westbound heading limit at 4.030 s. Step back 5 ms to see the last sample inside. The [approved Level 1 scorer](docs/first-breath.md#watch-the-first-crossing) reviews the full minute and identifies this as an ineligible pilot recording. Qualification awaits Abdullah’s aircraft code.

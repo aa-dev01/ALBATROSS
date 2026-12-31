@@ -32,10 +32,10 @@ unsigned usedSwitches(const Tape& source, size_t start) {
 }
 
 Trial::Trial(const Tape& source, unsigned bit, size_t tick)
-    : tape{source.seed, {}, source.drive,source.frontMetres}, removed(bit), start(tick) {
+    : tape{source.seed, {}, source.drive,source.frontMetres,source.legacyTernWing}, removed(bit), start(tick) {
     if (!tick || !std::has_single_bit(bit) || !(usedSwitches(source,tick) & bit))
         throw std::invalid_argument("Choose one switch used in the selected interval");
-    world = std::make_unique<World>(source.seed, source.drive, source.frontMetres);
+    world = std::make_unique<World>(source.seed, source.drive, source.frontMetres,source.legacyTernWing);
     tape.rows.reserve(source.rows.size());
 }
 

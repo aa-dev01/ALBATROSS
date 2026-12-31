@@ -52,7 +52,8 @@ if [[ "${1:-}" == first-breath ]]; then
     if [[ ! -e "$tape" ]]; then "$app" --record-tern-neutral "$tape"; fi
     exec "$app" --first-breath "$tape" "$@"
 fi
-if [[ "${1:-}" == tern-demo || "${1:-}" == tern-loss || "${1:-}" == tern-timeout || "${1:-}" == tern-reenable ]]; then
+if [[ "${1:-}" == tern-demo || "${1:-}" == tern-loss || "${1:-}" == tern-timeout || "${1:-}" == tern-reenable ||
+      "${1:-}" == tern-front || "${1:-}" == tern-front-control ]]; then
     tape=runs/$1.alb
     command=--record-$1
     if [[ "$1" == tern-demo ]]; then command=--record-tern; fi

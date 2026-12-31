@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 5 open-loop simulation complete. Level 1 awaits aircraft code.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--first-breath-review). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 6 audit complete. Physical flight remains on hold. Level 1 awaits aircraft code.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-6--flight-dynamics-audit). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -240,10 +240,17 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - On the first native capture the compass rounded both sides to 265°. Added [the precise paused heading](evidence/first-breath.png) using the scorer’s signed error. Inspected both sides and the enable event. The automatic jump matched a direct snapshot at 806 byte for byte. All three native recordings matched the headless recordings. After this display change both Level 1 tests passed in each headless build and the five native checks matching `^(level1[.]|world[.]tern-|world[.]components)` passed.
 - Next connect Abdullah’s first aircraft logic, beginning with SPI and DRDY. Repeat the [live integration checks](first-breath.md#clock-and-integration-checks) before attempting Level 1. No fresh Level 0 pair, live aircraft controller, real display, speakers or physical aircraft validation in this round.
 
+## Round 6 · Flight dynamics audit
+
+- Open [the audit](evidence/flight-audit.html) locally. At 5,200 rpm and 270 W input, JSBSim gives +49.01 W surplus and the UIUC interpolation gives −39.94 W. APC's simulation shares a source with JSBSim. All four bracketing UIUC coefficients give negative surplus. Only 2,046 of 12,000 neutral evaluations overlap the selected pair of sweeps. No installation data exist. Preserve the discrepancy and [request ground evidence](flight-audit.md#ground-evidence-still-needed) before changing any coefficients.
+- The old gradient switch left Tern dynamics unchanged even with opposite air rotation. The build now includes the equivalent air roll in two aerodynamic terms. Compare `./fly tern-front` with `./fly tern-front-control` at 4.465 s for a 4.019° gap. A pre-change 2,000-tick recording replayed exactly. Tests cover legacy branching and reject relabelling that trajectory. The new private observer and deck flag the first table overrun in `./fly tern-timeout` at 1.775 s.
+- [Reproduction](flight-audit.md#reproduce) at `runs/audit.vOA7ABEw`. The first HTTP client received 403 from APC. Curl retrieved all 11 pinned files in a fresh directory. The study reproduced on all three builds. Offline tests check table limits, loads and rotor updates across 20,000 evaluations. Chromium exercised 181 power inputs and both 121-sample windows at widths 320, 375, 760 and 1,150. Inspected desktop and mobile layouts, plus native coupled, control, legacy and limit frames. Both native gust tapes matched portable bytes.
+- `./tools/cloud-test.sh` passed 20/20, archive checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. `ctest --test-dir build/cloud-board -j2 --no-tests=error --output-on-failure` passed 38/38. `LP_NUM_THREADS=3 ctest --test-dir build/native -j2 --no-tests=error --output-on-failure` passed 30/30 using software GL and dummy audio. No skips. After increasing display precision near zero, reran the Chromium checks and `tern.audit` on all builds. No fresh Level 0 pair, live aircraft workload, physical controls or flight tests.
+
 ## Next independent work
 
 - Investigate active RTL evaluation and CPU dispatch separately. Preserve the stepped and continuous references. A final stop still requires a settled boundary, and pauses do not survive process loss. The reset-only result cannot predict an active aircraft workload.
-- Check the Tern model against independent airfoil, propeller and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
+- Resolve the rotor discrepancy with matched installation data. Check independent airfoil and electrical data. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.
 
