@@ -45,6 +45,15 @@ if [[ "${1:-}" == lockstep ]]; then
     shift
     exec "$app" --replay docs/evidence/lockstep.alb "$@"
 fi
+if [[ "${1:-}" == tern-demo || "${1:-}" == tern-loss ]]; then
+    tape=runs/$1.alb
+    command=--record-tern
+    if [[ "$1" == tern-loss ]]; then command=--record-tern-loss; fi
+    shift
+    mkdir -p runs
+    if [[ ! -e "$tape" ]]; then "$app" "$command" "$tape"; fi
+    exec "$app" --replay "$tape" "$@"
+fi
 if [[ "${1:-}" == demo || "${1:-}" == berlin-demo || "${1:-}" == tempest-demo || "${1:-}" == ocean-demo ]]; then
     tape=runs/tempelhof.alb
     command=--record

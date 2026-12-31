@@ -6,7 +6,8 @@
 
 namespace albatross {
 World::World(uint64_t seed, Drive drive, int frontMetres)
-    : physics_(dt, drive != Drive::piston), seed_(seed), frontMetres_(frontMetres) {
+    : physics_(dt, drive==Drive::tern ? Dynamics::Model::tern :
+                   drive==Drive::piston ? Dynamics::Model::pistonCub : Dynamics::Model::electricCub), seed_(seed), frontMetres_(frontMetres) {
     if (frontMetres < -24 || frontMetres > 24 || frontMetres%6)
         throw std::invalid_argument("Invalid gust front offset");
     frame_.power.start(drive);
@@ -14,7 +15,7 @@ World::World(uint64_t seed, Drive drive, int frontMetres)
     frame_.truth = physics_.truth();
     frame_.instruments = physics_.instruments();
     frame_.clearance_m = frame_.truth.agl_m;
-    frame_.applied.throttle = spawn_throttle;
+    frame_.applied.throttle = drive==Drive::tern ? .3 : spawn_throttle;
     probe_ = frame_.truth.airspeed_mps;
     origin_.truth = probe_;
     frame_.origin = origin_;
@@ -37,18 +38,35 @@ const Frame& World::advance(Input in) {
     for (double v : {u.pitch, u.roll, u.yaw, u.throttle}) {
         if (!(v >= -1 && v <= 1)) throw std::invalid_argument("Invalid command");
     }
-    if (u.throttle < 0 || in.hazards >= 2*gradient) throw std::invalid_argument("Invalid input");
+    if (u.throttle < 0 || in.hazards >= (frame_.power.tern ? 2*missRight : missRight)) throw std::invalid_argument("Invalid input");
     const auto on = [&](unsigned bit) { return (in.hazards & bit) != 0; };
     auto& f = frame_;
+    const bool update = f.tick>0 && f.tick%4==0;
+    if (on(missRight) && !update) throw std::invalid_argument("No right pulse on this tick");
     ++f.tick;
     // Uncalibrated bench loads. No orientation, altitude or rate feedback.
     auto move = [](double& pos, double target, double rate) {
         pos += std::clamp(target - pos, -rate * dt, rate * dt);
     };
-    move(f.applied.pitch, u.pitch, 3.0);
-    if (!on(jam)) move(f.applied.roll, u.roll, on(slow) ? 0.18 : 3.0);
-    move(f.applied.yaw, u.yaw, 2.5);
-    move(f.applied.throttle, u.throttle, 1.25);
+    if (f.power.tern) {
+        // The airborne fixture has its first falling edges at 20 ms.
+        const double channels[]{u.pitch,u.roll,u.roll,u.yaw,u.throttle};
+        for (unsigned i=0;i<5;++i) {
+            const bool roll=i==1 || i==2;
+            const int width = i==4 ? 1000+std::lround(1000*channels[i]) :
+                                    1500+std::lround(500*channels[i]);
+            servos_.advance(i,0,update && !(i==2 && on(missRight)) ? width : 0,
+                            roll && on(jam),roll && on(slow));
+        }
+        f.left=servos_.position(1);
+        f.right=servos_.position(2);
+        f.applied=servos_.controls();
+    } else {
+        move(f.applied.pitch, u.pitch, 3.0);
+        if (!on(jam)) move(f.applied.roll, u.roll, on(slow) ? 0.18 : 3.0);
+        move(f.applied.yaw, u.yaw, 2.5);
+        move(f.applied.throttle, u.throttle, 1.25);
+    }
     if (on(gust)) {
         // Filtered uniform disturbances in NED. Spatially uniform across the wing.
         gusts_.north_mps = 0.985 * gusts_.north_mps + 0.45 * random(1);

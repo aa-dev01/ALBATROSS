@@ -16,6 +16,9 @@ namespace {
 constexpr std::string_view magic = "ALBATROSS-1";
 std::string header(uint64_t seed, Drive drive, int frontMetres) {
     const std::string suffix=frontMetres ? " FRONT "+std::to_string(frontMetres) : "";
+    if (drive == Drive::tern)
+        return "ALBATROSS-3 JSBSim-1.3.3-66f7fafc/Tern-A1/EDDI-airborne-v1 " +
+            std::to_string(hz) + " " + std::to_string(seed) + suffix;
     if (drive != Drive::piston)
         return "ALBATROSS-2 " + std::string(model_id) +
             (drive == Drive::reserve ? "/E48-reserve-v1 " : "/E48-full-v1 ") +
@@ -47,6 +50,7 @@ std::string encode(const Entry& row) {
                      f.wind.east_mps, f.wind.down_mps, f.bias, f.air.speed_mps}) value(x);
     if (f.terrain) value(f.clearance_m);
     const auto& p = f.power;
+    if (p.tern) { value(f.left); value(f.right); }
     if (p.electric)
         for (double v : {p.charge,p.volts,p.amps,p.shaft_w,p.loss_w,p.used_wh,p.rpm,p.thrust_n}) value(v);
     if (f.cell.active)
@@ -56,6 +60,17 @@ std::string encode(const Entry& row) {
         value(f.wing.roll);
     }
     return line + " " + std::to_string(f.air.sampled_at) + " " + (f.air.valid ? "1" : "0");
+}
+
+Tape recordTern(bool loss) {
+    Tape tape{demoSeed,{},Drive::tern};
+    World world(demoSeed,Drive::tern);
+    for (unsigned i=0;i<2000;++i) {
+        Input input{{0,i>=200 && i<240 ? .12 : 0.,0,.3},0};
+        if (i==200 && loss) input.hazards=missRight;
+        tape.rows.push_back({input,world.advance(input)});
+    }
+    return tape;
 }
 
 void recordDemo(Tape& tape, World& world, bool berlin, bool oceanDemo) {
@@ -129,6 +144,7 @@ Tape Tape::replay(const std::filesystem::path& path) {
         if (extension!="FRONT" || !(fields >> tape.frontMetres))
             throw std::runtime_error("Invalid recording extension");
     }
+    if (tag == "ALBATROSS-3") tape.drive=Drive::tern;
     if (tag == "ALBATROSS-2")
         tape.drive = model.ends_with("/E48-reserve-v1") ? Drive::reserve : Drive::electric;
     if (line != header(tape.seed,tape.drive,tape.frontMetres)) throw std::runtime_error("Incompatible recording");

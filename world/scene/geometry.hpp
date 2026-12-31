@@ -22,6 +22,7 @@ struct Vertex {
     float hinge{};
 };
 std::vector<Vertex> buildCub();
+std::vector<Vertex> buildTern();
 std::vector<Vertex> buildProbe();
 void flowLines(std::vector<Vertex>&,const Atmosphere&,V eye,V forward,float zoom);
 } // namespace albatross::model

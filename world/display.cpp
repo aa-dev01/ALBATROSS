@@ -66,6 +66,7 @@ struct Events {
         if (tick==1) return "Peak wing gradient";
         const auto before = rows[tick - 2].input.hazards, after = rows[tick - 1].input.hazards;
         std::string result;
+        if (after & missRight) result="Right pulse missing";
         if (rows[tick-2].frame.power.charge > 0 && rows[tick-1].frame.power.charge == 0)
             result = "Battery empty";
         for (auto [bit, name] : switches)
@@ -74,6 +75,7 @@ struct Events {
                 result += name;
                 result += (after & bit) ? " on" : " off";
             }
+        if (before & missRight) result="Right target held";
         if (tick==peak) result += result.empty() ? "Peak wing gradient" : ", peak wing gradient";
         return result;
     }
@@ -271,6 +273,10 @@ struct Console {
         oceanPreset=!rows.empty() && (rows.front().input.hazards & (thermals|front|gradient));
         camera={};
         camera.flow=oceanPreset;
+        if (flight.tape().drive==Drive::tern) {
+            camera.distance=.81f;
+            camera.elevation=19;
+        }
         graphPage=0;
     }
     float mapZoom = 1;
@@ -314,6 +320,11 @@ struct Console {
         box={};
         focus=clean=false;
         mode=0;
+        if (flight.tape().drive==Drive::tern) {
+            if (flight.hasTernTrace()) flight.seek(206);
+            else notify("SPI capture available on Tern demo and Tern loss replays");
+            return;
+        }
         flight.seek(flight.index());
         ironBird=std::make_unique<IronPanel>(flight.tape());
     }
@@ -406,7 +417,7 @@ struct Console {
         if (oceanPreset && drive==Drive::piston) {
             flight.pilot.hazards=ocean;
             flight.step();
-        } else if (drive != Drive::piston) {
+        } else if (drive==Drive::electric || drive==Drive::reserve) {
             flight.pilot.hazards = relief | weather | storm;
             flight.step();
         }
@@ -657,7 +668,7 @@ void header(const Canvas& c, Console& app) {
     c.title(95, 33, "A L B A T R O S S", 19);
     c.line(271, 21, 271, 47, raised);
     c.icon(Icon::plane, 298, 34, 19, muted);
-    c.text(317, 34, app.flight.frame().power.electric ? "E-Cub" : "J3 Cub", 17, label);
+    c.text(317, 34, app.flight.frame().power.tern ? "Tern A1" : app.flight.frame().power.electric ? "E-Cub" : "J3 Cub", 17, label);
     if (button(c,{391,14,137,40},"Inspect flight",Icon::wave,"Black box",
                app.box.active ? Style::selected : Style::outlined,!app.flight.tape().rows.empty(),
                app.flight.tape().rows.empty() ? "Record at least one tick to investigate" :
@@ -694,7 +705,8 @@ void header(const Canvas& c, Console& app) {
         c.num(c.w-135,34,std::format("{:+} m",app.flight.tape().frontMetres),16,amber,.5);
     } else {
         if (button(c,{c.w-187,14,104,40},"Systems bench",Icon::board,"Bench",Style::outlined,
-                   !app.flight.tape().rows.empty(),"T    Inspect the Iron Bird replay bench")) app.bench();
+                   !app.flight.tape().rows.empty(),app.flight.frame().power.tern ?
+                   "T    Jump to Tern gyro acquisition 206" : "T    Inspect the Iron Bird replay bench")) app.bench();
     }
     c.line(c.w - 79, 22, c.w - 79, 46, edge);
     if (button(c, {c.w - 61, 14, 42, 40}, "Help", Icon::keys, "", Style::plain, true,
@@ -716,21 +728,21 @@ void inspector(const Canvas& c, Session& f, Rect r) {
     const char* names[]{"Wind gusts",  "Airspeed noise",  "Bias drift",   "Sensor delay",
                         "Packet loss", "Frozen airspeed", "Slow aileron", "Jammed aileron",
                         "Berlin terrain", "Wind field", "Storm cell", "Thermals", "Gust front", "Wing gradient"};
-    const char* values[]{"", "±0.45", "", "40 ms", "10%", "", "0.18/s", "", "8 m", "3D", "", "", "", "9 pts"};
+    const char* values[]{"", "±0.45", "", "40 ms", "10%", "", f.frame().power.tern?"1.50/s":"0.18/s", "", "8 m", "3D", "", "", "", "9 pts"};
     const char* descriptions[]{"Add gusts to the three wind axes",
                                "Add up to 0.45 m/s of probe noise",
                                "Vary the airspeed bias a little each tick",
                                "Delay probe samples by eight ticks",
                                "Drop one in ten packets on average",
                                "Hold the probe value while timestamps advance",
-                               "Limit normalized roll movement to 0.18 per second",
+                               f.frame().power.tern ? "Halve aileron travel speed" : "Limit normalized roll movement to 0.18 per second",
                                "Hold the applied roll position",
                                "Use surveyed elevations and stop at low ground or roof clearance",
                                "Apply a synthetic moving wind field. Press 3 to inspect it.",
                                "Moving cloud, rain, lightning and downburst. Track shows the cell footprint.",
                                "Four rising columns with surrounding sink. I shows flow lines.",
                                "An oblique band of rising and sinking air moving across the field",
-                               "Apply the measured spanwise gradient to the Cub roll model"};
+                               "Apply the measured spanwise gradient to the roll model"};
     static_assert(std::size(icons)==switches.size() && std::size(names)==switches.size() &&
                   std::size(values)==switches.size() && std::size(descriptions)==switches.size());
     float gap = (r.h - 119) / switches.size();
@@ -1144,7 +1156,7 @@ void deck(const Canvas& c, Console& app, const Scenery& scene) {
         if (!app.clean && app.mode == 0 && !f.ghost().empty()) {
             Rect badge{viewport.x + 18, viewport.y + 72, 174, 32};
             const bool ended = f.index() > f.ghost().size();
-            const auto hit = target(c, badge, "Show original", !ended, "G    Toggle the original Cub");
+            const auto hit = target(c, badge, "Show original", !ended, "G    Toggle the original aircraft");
             if (hit.click) app.compare = !app.compare;
             const auto color = ended ? muted : app.compare ? ghost : label;
             auto& current = f.frame().truth;
@@ -1266,7 +1278,7 @@ void renderFrames(Tape tape, Film film) {
     auto& flight = app.flight;
     app.initView();
     if (film==Film::Iron) {
-        if (flight.tape().drive==Drive::piston || flight.tape().rows.size()<30*hz)
+        if (flight.tape().drive==Drive::piston || flight.tape().drive==Drive::tern || flight.tape().rows.size()<30*hz)
             throw std::invalid_argument("Iron Bird tour requires a 30 s or longer electric recording");
         app.bench();
     }
@@ -1336,6 +1348,8 @@ void renderFrames(Tape tape, Film film) {
 }
 
 void display(Tape tape, const fs::path& screenshot, bool berlin, size_t tick, bool inspect, bool oceanStart, bool prism, bool listen,bool locate,bool bench) {
+    if (bench && tape.drive==Drive::tern)
+        throw std::invalid_argument("Use --replay with Tern and press T for the rig trace");
     Desktop desktop;
     desktop.init(!screenshot.empty());
     Scenery scene;

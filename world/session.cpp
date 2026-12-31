@@ -5,7 +5,21 @@
 
 namespace albatross {
 Session::Session(Tape source) : tape_(std::move(source)), world_(std::make_unique<World>(tape_.seed,tape_.drive,tape_.frontMetres)),
-                                initial_(world_->frame()), replay_(!tape_.rows.empty()) {}
+                                initial_(world_->frame()), replay_(!tape_.rows.empty()) {
+    pilot.command.throttle=initial_.applied.throttle;
+}
+
+// Match only the fixed, verified input prefix for the two captured runs.
+bool Session::hasTernTrace() const {
+    if (tape_.drive!=Drive::tern || tape_.rows.size()<206 || tape_.frontMetres) return false;
+    for (unsigned i=0;i<206;++i) {
+        const auto& input=tape_.rows[i].input;
+        const auto& u=input.command;
+        if (input.hazards && (i!=200 || input.hazards!=missRight)) return false;
+        if (u.pitch!=0 || u.yaw!=0 || u.throttle!=.3 || u.roll!=(i>=200?.12:0.)) return false;
+    }
+    return true;
+}
 
 void Session::seek(size_t at) {
     paused = true;
@@ -13,6 +27,7 @@ void Session::seek(size_t at) {
     index_ = std::min(at, tape_.rows.size());
     replay_ = true;
     pilot = index_ ? tape_.rows[index_-1].input : Input{};
+    if (!index_) pilot.command.throttle=initial_.applied.throttle;
 }
 
 void Session::takeOver() {
@@ -26,6 +41,7 @@ void Session::takeOver() {
     ghost_ = tape_.rows;
     tape_.rows.resize(index_);
     world_ = std::move(restored);
+    pilot.hazards &= ~missRight;
     replay_ = false;
     paused = true;
 }

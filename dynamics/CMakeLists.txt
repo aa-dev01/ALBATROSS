@@ -53,7 +53,7 @@ target_compile_definitions(albatross_dynamics PRIVATE ALBATROSS_FDM_ROOT="${jsbs
 target_compile_definitions(albatross_dynamics PRIVATE ALBATROSS_AIRCRAFT_ROOT="${CMAKE_CURRENT_BINARY_DIR}/aircraft")
 target_link_libraries(albatross_dynamics PRIVATE libJSBSim)
 
-# Standalone airborne design bench. The existing tape formats still select only the Cub.
+# Shared Tern design for the airborne bench and native deck.
 set(tern "${CMAKE_CURRENT_BINARY_DIR}/aircraft/Tern")
 configure_file(tern/Tern.xml "${tern}/Tern.xml" COPYONLY)
 file(MAKE_DIRECTORY "${tern}/Engines")
@@ -62,12 +62,13 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_
 string(JSON motor GET "${design}" motor_w)
 file(WRITE "${tern}/Engines/Tern900.xml"
   "<electric_engine name=\"Tern900\"><power unit=\"WATTS\">${motor}</power></electric_engine>\n")
+target_compile_definitions(albatross_dynamics PUBLIC "TERN_motor_w=${motor}")
 add_executable(tern-bench tern/bench.cpp)
 target_link_libraries(tern-bench PRIVATE albatross_dynamics)
 target_compile_options(tern-bench PRIVATE -Wall -Wextra -Wpedantic -Werror)
 foreach(key nominal_v capacity_ah efficiency hotel_w)
   string(JSON value GET "${design}" pack "${key}")
-  target_compile_definitions(tern-bench PRIVATE "TERN_${key}=${value}")
+  target_compile_definitions(albatross_dynamics PUBLIC "TERN_${key}=${value}")
 endforeach()
 if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)

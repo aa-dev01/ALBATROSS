@@ -126,6 +126,22 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
     const auto& t = f.truth;
     const bool flow = (flight.pilot.hazards & spatial);
     const float left = r.x+18, top = r.bottom()-161;
+    if (f.power.tern && !flow && !track && flight.ghost().empty()) {
+        const float y=r.y+74;
+        const bool captured=flight.paused && flight.index()==206 && flight.hasTernTrace();
+        c.box({left,y,248,captured?120.f:55.f},glass,8);
+        c.num(left+12,y+16,"AILERON TRAVEL   /   L      R",13,label);
+        c.num(left+12,y+38,std::format("Down {:.3f}°   Up {:.3f}°",18*f.left,18*f.right),15,ink);
+        if (captured) {
+            const bool lost=flight.tape().rows[200].input.hazards & missRight;
+            const unsigned word=lost?TERN_lost_WORD:TERN_clean_WORD;
+            const auto time=lost?TERN_lost_PS:TERN_clean_PS;
+            const double rate=(word>=32768?int(word)-65536:int(word))/64.;
+            c.num(left+12,y+62,"ARCHIVE    SPI 207    /    AXI",13,label);
+            c.num(left+12,y+84,std::format("MISO {:04X}   {:+.5f}°/s",word,rate),15,lost?amber:cyan);
+            c.num(left+12,y+104,std::format("AXI low    {:.9f} s",time*1e-12),14,ink);
+        }
+    }
     if (flow) {
         const auto w = f.wind;
         const int to = bearing(std::lround(std::atan2(w.east_mps,w.north_mps)/rad));
@@ -175,7 +191,7 @@ void environmentReadout(const Canvas& c, const Session& flight, Rect r, bool tra
             c.num(x+227,y+17,std::format("{:.0f} V   {:.0f} A",p.volts,p.amps),14,ink,1);
             c.box({x+13,y+32,214,4},raised,2);
             c.box({x+13,y+32,float(214*p.charge),4},color,2);
-            c.num(x+13,y+52,std::format("{:.1f} kW",p.shaft_w/1000),15,ink);
+            c.num(x+13,y+52,p.tern ? std::format("{:.0f} W",p.shaft_w) : std::format("{:.1f} kW",p.shaft_w/1000),15,ink);
             c.num(x+227,y+52,std::format("{:.0f} RPM",p.rpm),15,ink,1);
             c.num(x+13,y+75,std::format("{:.0f} N",p.thrust_n),14,cyan);
             c.num(x+227,y+75,std::format("{:.1f} Wh used",p.used_wh),14,label,1);
@@ -476,7 +492,7 @@ void history(const Canvas& c, Session& s, Rect r, int& page) {
     };
     auto second = [power,tips](const Frame& a) {
         if (tips) return a.wing.up.back();
-        return power ? a.applied.throttle*(Power::rating/1000) : a.air.speed_mps;
+        return power ? a.applied.throttle*(a.power.ratedWatts()/1000) : a.air.speed_mps;
     };
     const float x0 = r.x + 61, x1 = r.right() - 28, y0 = r.y + 62, y1 = r.bottom() - 32;
     const Rect plot{x0, y0, x1 - x0, y1 - y0};
@@ -513,10 +529,12 @@ void history(const Canvas& c, Session& s, Rect r, int& page) {
     }
     lo = std::floor((lo - .8) / 2) * 2;
     hi = std::ceil((hi + .8) / 2) * 2;
-    if (power) { lo = 0; hi = Power::rating/1000; }
+    if (power) { lo = 0; hi = f.power.ratedWatts()/1000; }
     for (int i = 0; i < 3; i++) {
         float y = y0 + plot.h * i / 2;
-        c.num(x0 - 17, y, std::format("{:.0f}", hi - (hi - lo) * i / 2), 14, muted, 1);
+        const auto level=hi-(hi-lo)*i/2;
+        c.num(x0 - 17, y, power && f.power.tern ? std::format("{:.2f}",level) :
+              std::format("{:.0f}",level), 14, muted, 1);
         c.line(x0, y, x1, y, edge);
     }
     for (int i = 0; i < 6; i++) {

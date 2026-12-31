@@ -1,5 +1,5 @@
 #pragma once
-#include <albatross/dynamics.hpp>
+#include <albatross/tern_actuators.hpp>
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -13,7 +13,7 @@ constexpr std::array lightningTimes{8.4, 17.1, 26.6, 43.25, 55.8};
 enum Hazard : unsigned {
     gust = 1, noise = 2, drift = 4, delay = 8, dropout = 16, freeze = 32,
     slow = 64, jam = 128, relief = 256, weather = 512, storm = 1024,
-    thermals = 2048, front = 4096, gradient = 8192
+    thermals = 2048, front = 4096, gradient = 8192, missRight = 16384
 };
 struct Switch { unsigned bit; std::string_view label; };
 constexpr std::array switches{
@@ -39,10 +39,11 @@ struct Observation {
     uint64_t sampled_at{};
     bool valid{};
 };
-enum class Drive { piston, electric, reserve };
+enum class Drive { piston, electric, reserve, tern };
 struct Power {
     static constexpr double rating = 48000.;
-    bool electric{};
+    bool electric{}, tern{};
+    double ratedWatts() const { return tern ? TERN_motor_w : rating; }
     double charge{}, volts{}, amps{}, shaft_w{}, loss_w{}, used_wh{}, rpm{}, thrust_n{};
     void start(Drive drive);
     double supply(double throttle);
@@ -73,6 +74,7 @@ struct Frame {
     Truth truth{};
     Observation air{};
     Controls applied{};
+    double left{}, right{}; // actual Tern travel, normalized with mirrored signs
     Wind wind{};
     double bias{};
     bool terrain{};
@@ -88,6 +90,7 @@ struct Frame {
 
 class World {
     Dynamics physics_;
+    TernActuators servos_;
     uint64_t seed_;
     int frontMetres_;
     Frame frame_;

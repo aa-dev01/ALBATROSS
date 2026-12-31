@@ -212,7 +212,7 @@ void inspection(const Canvas& c, Rect r, Session& flight, const Trial* trial, Bl
         };
         row(0,"Charge remaining",std::format("{:.5f} %",100*p.charge),p.charge ? good:amber);
         row(1,"Terminal",std::format("{:.2f} V   /   {:.2f} A",p.volts,p.amps),ink);
-        row(2,"Requested shaft power",std::format("{:.3f} kW",f.applied.throttle*Power::rating/1000),amber);
+        row(2,"Requested shaft power",std::format("{:.3f} kW",f.applied.throttle*p.ratedWatts()/1000),amber);
         row(3,"Delivered shaft power",std::format("{:.3f} kW",p.shaft_w/1000),cyan);
         row(4,"Electrical losses",std::format("{:.3f} kW",p.loss_w/1000),ink);
         row(5,"This step  /  5 ms",std::format("{:.4f} J",(p.used_wh-before)*3600),ink);

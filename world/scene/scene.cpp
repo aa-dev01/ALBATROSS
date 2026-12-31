@@ -104,7 +104,7 @@ struct Scenery::Gpu {
     GLuint studio{},plinth{};
     std::vector<V> rigPoints;
     std::vector<Vertex> ribbons;
-    GLsizei cityVertices{}, cubVertices{}, rigVertices{}, landIndices{};
+    GLsizei cityVertices{}, cubVertices{}, ternVertices{}, rigVertices{}, landIndices{};
     GLuint atmosphere{}, weatherTarget{}, weatherTextures[3]{};
     int lastWidth{}, lastHeight{};
     void stormTarget(int w, int h) {
@@ -253,6 +253,9 @@ struct Scenery::Gpu {
         rigVertices=plane.size();
         rigPoints.reserve(plane.size());
         for (const auto& vertex:plane) rigPoints.push_back(vertex.pos);
+        auto tern = buildTern();
+        ternVertices=tern.size();
+        plane.insert(plane.end(),tern.begin(),tern.end());
         glBindVertexArray(vao[1]);
         glBindBuffer(GL_ARRAY_BUFFER, buffer[1]);
         glBufferData(GL_ARRAY_BUFFER, sizeof(Vertex) * plane.size(), plane.data(), GL_STATIC_DRAW);
@@ -352,9 +355,12 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
                 group.empty() ? .10f * std::sin(t.roll_rad) : 0.f);
     float aspect = float(width) / height;
     float fy = std::clamp(aspect * .97f, 1.72f, 2.16f), fx = fy / aspect;
-    V centre = pos - body.forward * .72f;
+    const bool tern = f.power.tern;
+    const auto first=tern?gpu->rigVertices:0;
+    const auto vertices=tern?gpu->ternVertices:gpu->cubVertices;
+    V centre = pos - body.forward * (tern?.18f:.72f);
     // Keep sufficient distance even in an ultrawide view.
-    V eye = centre - camera.forward * (view.distance * 12.7f * std::max(fx, .80f));
+    V eye = centre - camera.forward * (view.distance * (tern?3.05f:12.7f) * std::max(fx, .80f));
     auto dot=[](V a,V b) { return a.x*b.x+a.y*b.y+a.z*b.z; };
     if (!group.empty()) {
         // Fit a perspective frustum around the real positions. Apply zoom
@@ -414,6 +420,7 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
         }
     }
     auto animate = [](GLuint program, const Frame& frame) {
+        glUniform2f(glGetUniformLocation(program, "ailerons"),frame.left,frame.right);
         const auto& a = frame.applied;
         glUniform3f(glGetUniformLocation(program, "applied"), a.pitch, a.roll, a.yaw);
     };
@@ -425,7 +432,7 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
     animate(gpu->shadowPass, f);
     glUniformMatrix3fv(glGetUniformLocation(gpu->shadowPass, "body"), 1, GL_FALSE, &body.right.x);
     glBindVertexArray(gpu->vao[1]);
-    glDrawArrays(GL_TRIANGLES, 0, gpu->cubVertices);
+    glDrawArrays(GL_TRIANGLES, first, vertices);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     if (f.cell.active) {
         gpu->stormTarget(width,height);
@@ -470,7 +477,7 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
     if (group.size()==1) glUniform3fv(paint,1,group.front().tint.data());
     else glUniform3f(paint,0,0,0);
     glUniform1f(tint, 0);
-    glDrawArrays(GL_TRIANGLES, 0, gpu->cubVertices);
+    glDrawArrays(GL_TRIANGLES, first, vertices);
     for (const auto& m:group) {
         if (!m.frame || m.frame==&f) continue;
         const auto& ref=m.frame->truth;
@@ -482,7 +489,7 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
         glUniformMatrix3fv(glGetUniformLocation(gpu->aircraft,"body"),1,GL_FALSE,&pose.right.x);
         glUniform3f(glGetUniformLocation(gpu->aircraft,"centre"),past.x,past.y,past.z);
         glUniform3fv(paint,1,m.tint.data());
-        glDrawArrays(GL_TRIANGLES,0,gpu->cubVertices);
+        glDrawArrays(GL_TRIANGLES,first,vertices);
     }
     if (original) {
         const auto& ref = original->truth;
@@ -495,7 +502,7 @@ void Scenery::flyby(const Frame& f, const Frame* original, const View& view, int
             glUniformMatrix3fv(glGetUniformLocation(gpu->aircraft, "body"), 1, GL_FALSE, &reference.right.x);
             glUniform3f(glGetUniformLocation(gpu->aircraft, "centre"), past.x, past.y, past.z);
             glUniform1f(tint, std::min(1.f, (distance - .25f) * .7f));
-            glDrawArrays(GL_TRIANGLES, 0, gpu->cubVertices);
+            glDrawArrays(GL_TRIANGLES, first, vertices);
         }
     }
     if (!group.empty()) {

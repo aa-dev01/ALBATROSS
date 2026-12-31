@@ -30,11 +30,13 @@ The desktop never boots QEMU. The timing study uses existing guest diagnostics a
 
 ### Tern A1 design bench
 
+The [native deck](tern-deck.md) selects the same model with `Drive::tern` and a distinct `ALBATROSS-3` tape. [Five independent targets](../dynamics/include/albatross/tern_actuators.hpp) advance in fixed-point travel units. The deck samples pilot targets at 50 Hz. The bench resolves actual falling edges within a step. Only the display links the archived SPI excerpt. [The simulation contract](first-breath.md) records the approved interface and boundaries.
+
 The separate [Tern bench](../dynamics/tern/bench.cpp) advances JSBSim with fixed pilot inputs. Its optional `--sources` CSV is observer-private. The [instrument study](avionics.md) schedules conversions from those rows, then compares two byte-selection policies. A saved SPI prefix supplies timing for a second offline sweep. The native Cub and its tape format are unchanged.
 
 The [IMU bench](imu.md) passes only six quantized codes per conversion to a separate SystemC process. A host test initiator drives the stock SPI controller through AXI-Lite. A world-side device plugin returns one frozen conversion per selection. The data-ready level is separate from the serial pins. The tests compare serial samples to observed AXI completions. No guest or flight-control path is attached.
 
-The [streaming experiment](imu-stream.md) holds each new Tern measurement for one 5 ms step. The observer verifies the previous measurement at the pins and on AXI before granting another world step. Only the isolated SPI fixture can suspend its clock between fixed requests. The ARM clock coordinator is separate.
+The [streaming experiment](imu-stream.md) holds each new Tern measurement for one 5 ms step. The observer verifies the previous measurement at the pins and on AXI before granting another world step. Only the fixed host fixtures can suspend their peripheral clocks between requests. The ARM clock coordinator is separate.
 
 The [wiring study](harness.md) uses an offline five-channel pulse tape. The bench consumes the entire schedule before emitting any aircraft state. It preserves independent aileron travel and applies the differential component to the existing aerodynamic model. Only servo motion resolves the pulse time inside each 5 ms step. A separate [I²C probe](../board/i2c_timing.cpp) measures the lab's stock register device with fixed AXI requests. The two experiments share a viewer and run independently.
 

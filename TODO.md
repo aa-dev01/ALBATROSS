@@ -1,14 +1,14 @@
 # ALBATROSS · Remaining work
 
-**Resume here — Round 5, First Breath.** Next bring Tern into the native deck and compare the replay to the combined bench. The aircraft connection needs Abdullah’s implementation.
+**Resume here — Round 5, First Breath.** Next implement [the approved reset, loss and scoring rules](docs/first-breath.md). The aircraft connection needs Abdullah’s implementation.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--two-failures-one-flight) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-5--tern-in-the-flight-deck) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
 - [x] Build the pinned Virtual ZedBoard Lab without root and verify the [cloud setup](docs/CLOUD.md).
 - [x] Pass [Level 0](docs/level0.md) for the diagnostic echo. Active flight timing remains unproven.
-- [x] Fly the [Tern A1 model](docs/tern.md) with repeatable open-loop inputs. The native deck still flies the Cub.
+- [x] Fly the [Tern A1 model](docs/tern.md) with repeatable open-loop inputs. Tern and the Cub each have native manual flight and replay.
 - [x] Verify [dedicated SPI, separate DRDY and coherent six-axis reads](docs/imu-stream.md) on the isolated IMU bench.
 - [x] Verify [all four I²C devices](docs/shared.md) together, including a held clock and recovery.
 - [x] Replay [five independent actuator channels](docs/harness.md) from synthetic pulses, including a late or missing right aileron pulse.
@@ -29,7 +29,7 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [ ] Connect the [lockstep host](docs/lockstep.md) to the aircraft workload when Abdullah’s implementation is available. Preserve outstanding transactions across holds. Report stalls, disconnects and late responses without inventing replies.
 - [ ] Demonstrate one complete path from a sensor conversion through observed bus activity and Abdullah’s output to a mechanical response. Confirm that only agreed observations reach the aircraft.
 - [x] Make noise, drift, lag, blocked pressure lines, bus faults, dropped pulses, servo jams and power faults independently switchable. Record seed, inputs and fault timing.
-- [ ] Bring Tern into the native manual deck and replay system. Preserve Cub recordings. Link a selected flight event to the sensor sample, pin edges, AXI response and actuator motion.
+- [x] Bring Tern into the [native manual deck and replay system](docs/tern-deck.md). Preserve Cub recordings. Link a selected flight event to the sensor sample, pin edges, AXI response and actuator motion.
 - [x] Replay and branch the integrated recording. Verify identical histories before the changed input and identify the first divergence afterward.
 
 ### Timing and physical validation
@@ -66,7 +66,8 @@ Codex can review designs, traces and code, explain concepts and build world-side
 
 For **each** level, Codex proposes measurable criteria and Abdullah explicitly approves them before Codex implements the verdict. Preserve the thresholds, produce a flyable scenario and retain a replay explaining the outcome. These mission descriptions are not approved numerical criteria.
 
-- [ ] **1 · First Breath.** Agree on start conditions, duration, altitude, heading and attitude bounds. Demonstrate straight and level flight.
+- [x] Agree on the [Level 1 conditions and bounds](docs/first-breath.md#approved-level-1-criteria).
+- [ ] **1 · First Breath.** Demonstrate straight and level flight with Abdullah’s controller.
 - [ ] **2 · Stubborn.** Define repeatable wind and gust cases. Hold altitude and direction.
 - [ ] **3 · Homecoming.** Specify a Berlin route, navigation tolerances and return conditions. Fly the route and return.
 - [ ] **4 · Touchdown.** Codex models runway contact, gear loads, braking and damage. Abdullah implements autonomous takeoff and landing. Verify both.

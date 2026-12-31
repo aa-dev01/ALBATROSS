@@ -18,10 +18,24 @@ void Power::start(Drive drive) {
     electric = drive != Drive::piston;
     if (!electric) return;
     charge = drive == Drive::reserve ? .043 : 1.;
-    volts = openVoltage(charge);
+    tern = drive==Drive::tern;
+    volts = tern ? TERN_nominal_v : openVoltage(charge);
 }
 
 double Power::supply(double throttle) {
+    if (tern) {
+        constexpr double packWh = TERN_nominal_v*TERN_capacity_ah;
+        const double available = charge*packWh*3600/dt;
+        const double demand = throttle*TERN_motor_w/TERN_efficiency+TERN_hotel_w;
+        const double drawn = std::min(demand,available);
+        if (drawn<demand) throttle=std::max(0.,drawn-TERN_hotel_w)*TERN_efficiency/TERN_motor_w;
+        shaft_w=throttle*TERN_motor_w;
+        loss_w=drawn-shaft_w;
+        amps=drawn/volts;
+        used_wh+=drawn*dt/3600;
+        charge=drawn>=available ? 0. : std::max(0.,1-used_wh/packWh);
+        return throttle;
+    }
     // Solve P = I(Voc - IR) on the low-current branch. Bound the last
     // partial step by the remaining charge, then let the prop windmill.
     const double voc = openVoltage(charge);

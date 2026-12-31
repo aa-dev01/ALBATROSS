@@ -1,0 +1,30 @@
+#pragma once
+#include <albatross/dynamics.hpp>
+#include <algorithm>
+#include <array>
+
+namespace albatross {
+// Airborne test fixture. Units of 1e-8 normalized travel give integer
+// rates per microsecond. The right servo is mounted in mirror image.
+class TernActuators {
+    std::array<int,5> actual{0,0,0,0,30000000}, target = actual;
+    static constexpr std::array<int,5> rates{300,300,300,250,125};
+    static constexpr double scale = 1e8;
+public:
+    // Elevator, left, right, rudder, ESC. Zero width holds the existing target.
+    void advance(unsigned i,int offset_us,int width_us,bool stuck=false,bool slow=false) {
+        auto travel = [&](int us) {
+            if (stuck) return;
+            const int limit = us*rates[i]/(slow ? 2 : 1);
+            actual[i] += std::clamp(target[i]-actual[i],-limit,limit);
+        };
+        travel(offset_us);
+        if (width_us) target[i] = i==4 ? (width_us-1000)*100000 : (width_us-1500)*200000;
+        travel(5000-offset_us);
+    }
+    double position(unsigned i) const { return actual[i]/scale; }
+    Controls controls() const {
+        return {position(0),(actual[1]+actual[2])/(2*scale),position(3),position(4)};
+    }
+};
+}

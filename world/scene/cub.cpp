@@ -200,6 +200,62 @@ std::vector<Vertex> buildCub() {
     m.hull();
     return std::move(m.v);
 }
+// Tern A1 in the same right / forward / up coordinates. Stations in
+// design.json are measured aft of the spinner. Origin is the modeled CG.
+std::vector<Vertex> buildTern() {
+    Mesh m;
+    constexpr float cg=.531073f, skin=13, trim=14;
+    m.oval({0,cg-.42f,0},{.09f,.366f,.089f},ivory,36);
+    m.oval({0,cg-.31f,.045f},{.077f,.171f,.072f},black,28);
+    m.rod({0,cg-.58f,0},{0,cg-1.42f,.033f},.023f,black,16);
+    m.oval({0,cg-.107f,0},{.056f,.062f,.055f},black);
+    m.oval({0,cg-.035f,0},{.036f,.039f,.036f},gold);
+    // Airfoil skins meet at the leading and trailing edges. Split at
+    // 72% chord to give each movable panel its own set of vertices.
+    auto panel = [&](float side,bool tailSurface,bool vertical) {
+        const float span=vertical?.32f:tailSurface?.4f:1.2f;
+        const float root=vertical?.28f:tailSurface?.22f:.34f;
+        const float tip=vertical?.14f:tailSurface?.14f:.20f;
+        const float station=vertical?1.34f:tailSurface?1.35f:.54f;
+        auto point = [&](float t,float u,float face) {
+            const float chord=root+t*(tip-root), arm=(.25f-u)*chord;
+            const float thickness=face*chord*(tailSurface?.035f:.06f)*std::sqrt(4*u*(1-u));
+            if (vertical) return V{thickness,cg-station+arm,.037f+span*t};
+            const float height=tailSurface?.037f:.09365f+.05241f*span*t+.035f*arm;
+            return V{side*span*t,cg-station+arm,height+thickness};
+        };
+        for (int i=0;i<24;++i) for (int j=0;j<20;++j) {
+            const float a=i/24.f,b=(i+1)/24.f;
+            const auto chord=[](int k){return k<15?.048f*k:.72f+(k-15)*.056f;};
+            const float u=chord(j),v=std::min(1.f,chord(j+1));
+            const bool moving=j>=15 && (tailSurface || (i>=11 && i<23));
+            const float color=i>=22 || (i==19 && !tailSurface) ? float(gold) :
+                              i==21 || j==0 ? trim : moving ? float(ivory) : skin;
+            const auto start=m.v.size();
+            for (float face : {1.f,-1.f})
+                m.quad(point(a,u,face),point(a,v,face),point(b,v,face),point(b,u,face),color);
+            if (i==23) m.quad(point(b,u,1),point(b,v,1),point(b,v,-1),point(b,u,-1),trim);
+            if (moving) for (size_t k=start;k<m.v.size();++k)
+                m.v[k].hinge=vertical?6:tailSurface?5:4;
+        }
+    };
+    for (float s : {-1.f,1.f}) {
+        panel(s,false,false);
+        panel(s,true,false);
+        m.oval({1.2f*s,-.012f,.156f},{.009f,.034f,.009f},s<0?red:green,12);
+        m.rod({.046f*s,-.08f,-.04f},{.19f*s,-.126f,-.235f},.009f,steel);
+        m.oval({.19f*s,-.126f,-.235f},{.021f,.051f,.051f},rubber,16);
+        m.oval({.19f*s,-.126f,-.235f},{.023f,.018f,.018f},steel,12);
+    }
+    panel(1,true,true);
+    m.rod({0,.32f,-.045f},{0,.32f,-.248f},.009f,steel);
+    m.oval({0,.32f,-.248f},{.016f,.038f,.038f},rubber,16);
+    m.rod({-.68f,.068f,.128f},{-.68f,.235f,.128f},.004f,steel);
+    m.grid(64,1,[](float a,float r){
+        return V{r*.2286f*std::cos(tau*a),.471f,r*.2286f*std::sin(tau*a)};
+    },prop);
+    return std::move(m.v);
+}
 // Removable test fitting below the port wing. The mount is illustrative.
 std::vector<Vertex> buildProbe() {
     Mesh m;

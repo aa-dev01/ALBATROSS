@@ -76,6 +76,27 @@ awk -F, '$1 == 2500 && $2 == "Pitot tube"' "$case_dir/iron.csv"
 4. For a live regression use `python3 tools/level0.py --output "runs/truth-$(date +%s)"` on a prepared laptop with a fresh destination. The second run applies CPU load. A portable green check cannot promise live timing or flight readiness.
 5. Record the question, implementation, observations, limits, exact reproduction commands and next step in [PROGRESS.md](PROGRESS.md). Hand off at a reproducible boundary. Publish or merge only with Abdullah's authorization.
 
+## Optional rootless Tern display
+
+The prepared Debian worker had local GL headers under `$ZH` after sourcing `.deps/zed-host/activate`. The pinned lab builds SDL without sound. Reuse its source and build a separate audio-enabled library in this repository. These commands are specific to this worker. The portable checkout has no SDL dependency.
+
+```sh
+source .deps/zed-host/activate
+cmake -S ../Virtual_ZedBoard_Lab/.deps/src/sdl3-7f3ae3d57459e59943a4ecfefc8f6277ec6bf540 \
+  -B build/deck-sdl -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_AUDIO=ON -DSDL_OFFSCREEN=ON \
+  -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_SHARED=ON -DSDL_STATIC=OFF \
+  -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_DUMMYAUDIO=ON
+cmake --build build/deck-sdl -j2 --target SDL3-shared
+cmake -S . -B build/native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+  -DALBATROSS_DISPLAY=ON -DALBATROSS_SDL_RUNTIME="$PWD/build/deck-sdl/libSDL3.so" \
+  -DOPENGL_gl_LIBRARY=/usr/lib/x86_64-linux-gnu/libGL.so.1 -DOPENGL_INCLUDE_DIR="$ZH/include" \
+  -DOpenGL_GL_PREFERENCE=LEGACY
+cmake --build build/native -j2
+LP_NUM_THREADS=3 ctest --test-dir build/native --no-tests=error --output-on-failure
+```
+
+[The deck checks](tern-deck.md) use software rendering and dummy audio. Keep the build directory idle during CTest. Real display, audio device and input latency require a separate check.
+
 ## If setup fails
 
 - **Missing or corrupt archive** — inspect the pin and network policy. Quarantine a mismatched archive outside the checkout. Run setup again. Never bypass TLS or checksum verification.

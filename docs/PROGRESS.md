@@ -1,12 +1,12 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--two-failures-one-flight). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 simulation contract approved.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--tern-in-the-flight-deck). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
-- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Preserve the [approved logical connections](harness.md#agreed-wiring-direction). Keep device details and startup and failure policies open for review.
+- Abdullah writes flight C and VHDL. Only the test-only echo in `board/level0/` is authorized. No aircraft-side code, invented autopilot, compensation, trim or control laws. Preserve the [approved logical connections](harness.md#agreed-wiring-direction). Preserve the [approved simulation interface and startup and loss rules](first-breath.md).
 - Maximum **one** subagent. The recovery work was completed in the main session. No background report is pending.
-- Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. No later level gate has agreed criteria. Propose its numbers and obtain agreement before implementing it.
+- Level 0 correctness is mandatory. Performance remains a target. Run the second trial under load. Level 1 has approved criteria. Levels 2–5 remain open. Propose its numbers and obtain agreement before implementing it.
 - The old polling cutoff and unpaced transport experiment are historical. The current [protocol](level0.md) and [scorer](../tools/level0.py) supersede them. Preserve old evidence.
 
 ## Verified locally
@@ -223,6 +223,12 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Reproduction and assumptions](rig.md) cover one SystemC timeline and a second JSBSim flight derived from measured PWM edges. The four combinations at `runs/breath.LwqqI9ov` verified. Repeated clean and held folders matched byte for byte. The combined noise, drift, lost conversion, blockage, short stretch, lag, jam, motor interruption, late pulse, cut GNSS and missed shaft trial also passed its signal checks.
 - Chromium exercised 17 reads and 12 mechanical ticks in all four cases at 320, 375 and 1,150 pixels. `./tools/cloud-test.sh` passed 14 tests and five laptop matches. The full lab suite passed 31 of 32 initially. The new comparison used tuples for pin edges against JSON lists. Normalizing the excerpt to lists fixed it. `board.rig` then passed all four cases with unchanged hashes.
 - Next bring the paired recordings to the native deck. The combined bench precomputes the inputs. No closed-loop aircraft execution, native display or audio check in this checkpoint, fresh Level 0 pair or Level 1 verdict.
+
+## Round 5 · Tern in the flight deck
+
+- Run `./fly tern-loss`, press **T** and compare `./fly tern-demo` at acquisition 206. The [deck](tern-deck.md) shows separate servo travel and the archived gyro word and AXI time on matching input histories. New Tern tapes carry their own model ID. Both 2,000-tick flights matched the rig at the CSV precision. The Cub formats remain unchanged.
+- Abdullah approved [the synthetic instruments, five-channel output policy and Level 1 criteria](first-breath.md). The next step is to implement the world-side interlock and private scorer. Only Abdullah’s future board controller can fly a qualifying run.
+- At `runs/breath.LwqqI9ov` the portable script passed 15 tests, archive checks, replays and five laptop matches. The full board-enabled suite passed 33/33. The rootless [native build](CLOUD.md#optional-rootless-tern-display) uses a separate SDL with dummy audio. The Tern SDL check exercised the jump, resized the display and saved and replayed the 209-tick branch. Inspected the offscreen frames. A full desktop run overlapped relinking, so a fresh run was required. No physical input, speaker or GPU validation, active aircraft workload or new Level 0 pair.
 
 ## Next independent work
 

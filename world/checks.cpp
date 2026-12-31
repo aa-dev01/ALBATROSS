@@ -511,6 +511,26 @@ int main() try {
         throw std::runtime_error("NaN accepted");
     } catch (const std::invalid_argument&) {}
     require(a.frame().tick == 79, "bad input advanced world");
+    Session tern({demoSeed,{},Drive::tern});
+    require(tern.pilot.command.throttle==.3,"Tern spawn");
+    for (int i=0;i<210;++i) {
+        tern.pilot.command.roll=i>=200?.12:0.;
+        tern.pilot.hazards=i==200?unsigned(missRight):0u;
+        tern.step();
+    }
+    require(tern.hasTernTrace(),"Unrecognized loss prefix");
+    tern.seek(201);
+    require(tern.frame().right==0 && tern.frame().left==.015,"Missing pulse did not hold target");
+    tern.takeOver();
+    for (int i=201;i<210;++i) {
+        tern.step();
+        require(encode(tern.tape().rows[i])==encode(tern.ghost()[i]),"Tern branch lost servo state");
+    }
+    tern.seek(200);
+    tern.takeOver();
+    tern.pilot.command.roll=-.12;
+    tern.step();
+    require(tern.frame().right<0 && !tern.hasTernTrace(),"Tern branch did not diverge");
     Session session({987,{}});
     session.pilot.hazards=gust|noise|delay|drift|dropout;
     for (int i=0;i<800;++i) session.step();

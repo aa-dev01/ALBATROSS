@@ -45,6 +45,7 @@ struct DriveTest {
 };
 }
 Rack::Rack(const Tape& tape,unsigned enabled,std::array<size_t,Count> starts):begin(starts),mask(enabled) {
+    if (tape.drive==Drive::tern) throw std::invalid_argument("Iron Bird requires the Cub pack and test equipment");
     if (tape.rows.empty() || enabled>=(1u<<Count)) throw std::invalid_argument("Invalid Iron Bird experiment");
     for (auto tick:begin) if (!tick || tick>SIZE_MAX-length)
         throw std::invalid_argument("Invalid Iron Bird start tick");

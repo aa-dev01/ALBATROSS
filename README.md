@@ -6,7 +6,13 @@
 
 ![Tern A1 high-wing electric UAV](docs/evidence/Tern-A1.jpg)
 
-Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
+Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The study is a separate open-loop bench.
+
+## Fly Tern A1
+
+Run `./fly tern-loss` and press **T**. The ailerons have different travel at acquisition 206. Read the captured SPI word and AXI completion above the left wing. Try `./fly tern-demo` as a control or `./fly tern` for manual flight. See the [deck guide](docs/tern-deck.md) and [approved simulation contract](docs/first-breath.md).
+
+![Tern A1 over Tempelhof](docs/evidence/tern-deck.png)
 
 ## Two failures, one flight
 

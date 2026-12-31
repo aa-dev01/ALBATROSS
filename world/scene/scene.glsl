@@ -23,6 +23,7 @@ layout(location=0) in vec3 position;
 layout(location=1) in float kind;
 layout(location=2) in float hinge;
 uniform vec3 applied;
+uniform vec2 ailerons;
 vec2 rotateAbout(vec2 p,vec2 origin,float a){
     float c=cos(a),s=sin(a);
     return origin+mat2(c,s,-s,c)*(p-origin);
@@ -33,6 +34,13 @@ vec3 pose(vec3 p){
     if(hinge==1.)p.yz=rotateAbout(p.yz,vec2(-.381,.835+.027*abs(p.x)),-.31*applied.y*sign(p.x));
     if(hinge==2.)p.yz=rotateAbout(p.yz,vec2(-4.22,.16),-.14*applied.x);
     if(hinge==3.)p.xy=rotateAbout(p.xy,vec2(0.,-4.35),.52*applied.z);
+    if(hinge==4.) {
+        float c=mix(.34,.20,abs(p.x)/1.2);
+        float control=p.x<0.?-ailerons.x:ailerons.y;
+        p.yz=rotateAbout(p.yz,vec2(-.008927-.47*c,.09365+.05241*abs(p.x)-.01645*c),-.314159*control);
+    }
+    if(hinge==5.)p.yz=rotateAbout(p.yz,vec2(-.818927-.47*mix(.22,.14,abs(p.x)/.4),.037),-.349066*applied.x);
+    if(hinge==6.)p.xy=rotateAbout(p.xy,vec2(0.,-.808927-.47*mix(.28,.14,(p.z-.037)/.32)),.436332*applied.z);
     return p;
 }
 out vec3 local, point;
@@ -155,6 +163,8 @@ vec4 cub(vec3 n,vec3 v) {
     vec3 gold=paintColor.r>0.?paintColor:vec3(1.,.58,.058),trim=vec3(.026,.046,.078),white=vec3(.87,.86,.78);
     vec3 pigment=gold;
     float x=abs(local.x),y=local.y,z=local.z;
+    if(material==13) pigment=vec3(.88,.93,.91);
+    if(material==14) pigment=vec3(.02,.13,.17);
     if(material==2) pigment=trim;
     if(material==3){
         vec3 reflection=sky(reflected);

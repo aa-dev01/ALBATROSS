@@ -17,7 +17,7 @@ std::vector<float> emit(const Tape& tape, double startRPM) {
     uint32_t bits=0xf5237ab1;
     for (const auto& row:tape.rows) {
         const auto& p=row.frame.power;
-        const double load=p.electric?p.shaft_w/Power::rating:row.frame.applied.throttle;
+        const double load=p.electric?p.shaft_w/p.ratedWatts():row.frame.applied.throttle;
         double next=std::clamp(p.rpm,0.,6000.);
         for (int j=0;j<ListeningPost::block;++j) {
             double speed=std::lerp(rpm,next,(j+.5)/ListeningPost::block);

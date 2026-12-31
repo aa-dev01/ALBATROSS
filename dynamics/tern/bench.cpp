@@ -1,5 +1,5 @@
 // Recorded open-loop inputs only. No estimator, trim, sensor feedback or board interface.
-#include <albatross/dynamics.hpp>
+#include <albatross/tern_actuators.hpp>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -56,11 +56,7 @@ int main(int argc, char** argv) try {
     if (!playback && test!="neutral" && test!="roll" && test!="pitch" && test!="yaw" && test!="cut")
         throw std::invalid_argument("tern-bench neutral|roll|pitch|yaw|cut [--sources|--step-sources] or pulses --sources");
     const auto tape = playback ? readTape() : Tape{};
-    // Width order is elevator, left, right, rudder, motor. Integer units of
-    // 1e-8 normalized travel give exact rates even for a single microsecond.
-    std::array<int,5> actual{0,0,0,0,30000000}, target = actual;
-    constexpr std::array<int,5> rates{300,300,300,250,125};
-    constexpr double scale = 1e8;
+    TernActuators servos;
     constexpr double dt = .005;
     Dynamics aircraft(dt, Dynamics::Model::tern);
     if (std::abs(aircraft.spanMetres()-2.4) > 1e-5) throw std::runtime_error("Wrong airframe");
@@ -86,22 +82,11 @@ int main(int argc, char** argv) try {
             pos += std::clamp(target-pos, -rate*dt, rate*dt);
         };
         if (playback) {
-            for (unsigned i=0;i<actual.size();++i) {
+            for (unsigned i=0;i<5;++i) {
                 const auto [offset,width] = tape[tick-1][i];
-                auto travel = [&](int us) {
-                    // Independent world-side fixture effects. A jam holds the
-                    // actual travel, even when commanded widths keep changing.
-                    if (jam && i==2 && tick>200 && tick<=224) return;
-                    const int limit = us*rates[i]/(lag && i==2 ? 2 : 1);
-                    actual[i] += std::clamp(target[i]-actual[i],-limit,limit);
-                };
-                travel(offset);
-                target[i] = i==4 ? (width-1000)*100000 : (width-1500)*200000;
-                travel(5000-offset);
+                servos.advance(i,offset,width,jam && i==2 && tick>200 && tick<=224,lag && i==2);
             }
-            // Mirrored mount. The current model represents differential
-            // travel only. Keep both actual travels in the private log.
-            u = {actual[0]/scale,(actual[1]+actual[2])/(2*scale),actual[3]/scale,actual[4]/scale};
+            u = servos.controls();
         } else {
             move(u.pitch, test=="pitch" ? pulse : 0., 3.);
             move(u.roll, test=="roll" ? pulse : 0., 3.);
@@ -130,7 +115,7 @@ int main(int argc, char** argv) try {
                       << t.longitude_deg << ',' << t.altitude_m << ',' << t.north_mps
                       << ',' << t.east_mps << ',' << t.down_mps;
         }
-        if (playback) std::cout << ',' << actual[1]/scale << ',' << actual[2]/scale;
+        if (playback) std::cout << ',' << servos.position(1) << ',' << servos.position(2);
         std::cout << '\n';
         if (stepped) std::cout.flush();
     }

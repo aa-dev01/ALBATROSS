@@ -118,6 +118,11 @@ int main(int argc, char** argv) try {
         renderAudio(Tape::replay(argv[2]),argv[3]);
         return 0;
     }
+    if (argc==3 && (arg(1)=="--record-tern" || arg(1)=="--record-tern-loss")) {
+        auto tape=recordTern(arg(1)=="--record-tern-loss");
+        tape.save(argv[2]);
+        return 0;
+    }
     if (argc == 3 && arg(1) == "--check") {
         auto tape = Tape::replay(argv[2]);
         std::cout << "Exact replay of " << tape.rows.size() << " ticks on this build.\n";
@@ -143,6 +148,10 @@ int main(int argc, char** argv) try {
         {"--render-locate",Film::Backtrace},{"--render-iron",Film::Iron}};
     if (argc==3) for (const auto& [command,film]:films)
         if (arg(1)==command) {renderFrames(Tape::replay(argv[2]),film); return 0;}
+    if (argc==2 && arg(1)=="tern") {
+        display({seed,{},Drive::tern},{});
+        return 0;
+    }
     if (argc == 2 && arg(1) == "ocean") {
         display({seed, {}}, {}, true, 0, false, true);
         return 0;
@@ -165,12 +174,12 @@ int main(int argc, char** argv) try {
         return 0;
     }
 #endif
-    std::cerr << "albatross --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
+    std::cerr << "albatross --record-tern FILE | --record-tern-loss FILE | --record FILE [SEED] | --record-berlin FILE [SEED] | --record-tempest FILE [SEED] | --record-ocean FILE [SEED] | --check FILE | --render-audio FILE OUTPUT.wav"
               << " | --sweep FILE | --arrivals FILE | --render-mic FILE 1..5 OUTPUT.wav"
               << " | --locate-wav WEST INFIELD EAST NORTH SOUTH"
               << " | --iron-csv FILE [MASK [START1 ... START8]]"
 #ifdef ALBATROSS_DISPLAY
-              << " | --fly | berlin | tempest | ocean | --render-frames FILE | --render-comparison FILE | --render-prism FILE"
+              << " | --fly | tern | berlin | tempest | ocean | --render-frames FILE | --render-comparison FILE | --render-prism FILE"
               << " | --render-listen FILE | --render-locate FILE | --render-iron FILE | (--inspect | --replay | --prism | --listen | --locate | --iron) FILE [--snapshot OUTPUT.bmp [TICK]]"
 #endif
               << '\n';

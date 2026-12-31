@@ -21,7 +21,7 @@ void Sound::mix(const Frame& f, double azimuth, double distance, std::span<float
     if (out.size()%2) throw std::invalid_argument("Incomplete stereo pair");
     constexpr double pi = std::numbers::pi;
     const auto& p = f.power;
-    const double target = p.electric ? p.shaft_w/Power::rating : f.applied.throttle;
+    const double target = p.electric ? p.shaft_w/p.ratedWatts() : f.applied.throttle;
     const double angle = azimuth*pi/180;
     // Listener at the chase camera. The nose and the shower are separate sources.
     const double side = -.63*std::sin(angle);

@@ -19,6 +19,7 @@ bool prismTest{};
 bool listenTest{};
 bool locateTest{};
 bool ironTest{};
+bool ternTest{};
 bool heardSignal{};
 bool inspect{};
 void require(bool ok, const char* message) {
@@ -111,6 +112,33 @@ extern "C" bool __wrap_SDL_GL_SwapWindow(SDL_Window* window) {
     static int frame = -1;
     static std::vector<unsigned char> reference;
     auto id = SDL_GetWindowID(window);
+    if (ternTest) {
+        switch (++frame) {
+        case 0: SDL_SetWindowSize(window,1440,900); break;
+        case 2: reference=pixels(window); break;
+        case 3: case 4: key(id,SDLK_T,frame==3); break;
+        case 6:
+            require(changed(window,reference)>.01,"Tern jump ignored");
+            capture(window,"tern-loss");
+            SDL_SetWindowSize(window,1080,675);
+            break;
+        case 8: capture(window,"tern-small"); SDL_SetWindowSize(window,1440,900); break;
+        case 10: case 11: mouse(id,1340,860,frame==10); break;
+        case 13: key(id,SDLK_LEFT,true); break;
+        case 14: case 15: case 16: case 17: case 18: case 19:
+            key(id,SDLK_PERIOD,frame%2==0); break;
+        case 20: key(id,SDLK_LEFT,false); break;
+        case 21: capture(window,"tern-branch"); break;
+        case 22: {
+            SDL_Event e{};
+            e.type=SDL_EVENT_QUIT;
+            require(SDL_PushEvent(&e),"quit Tern");
+            break;
+        }
+        default: require(frame<25,"Tern did not close");
+        }
+        return __real_SDL_GL_SwapWindow(window);
+    }
     if (ironTest) {
         switch (++frame) {
         case 0: SDL_SetWindowSize(window,1440,900); break;
@@ -629,6 +657,23 @@ int main(int argc, char** argv) try {
         }
     } cleanup{cwd, directory};
     fs::current_path(directory);
+    ternTest=argc==2 && std::string(argv[1])=="--tern";
+    if (ternTest) {
+        const auto source=recordTern(true);
+        display(source,{});
+        bool saved=false;
+        for (const auto& file:fs::directory_iterator("runs")) {
+            auto result=Tape::replay(file.path());
+            if (result.rows.size()!=209) continue;
+            for (size_t i=0;i<206;++i)
+                require(encode(result.rows[i])==encode(source.rows[i]),"Changed branch prefix");
+            require(result.drive==Drive::tern && result.rows[208].input.command.roll<0 &&
+                    result.rows[208].frame.right<source.rows[208].frame.right,"Tern controls ignored");
+            saved=true;
+        }
+        require(saved,"Tern did not save branch after acquisition 206");
+        return 0;
+    }
     listenTest=argc>=2 && std::string(argv[1])=="--listen";
     locateTest=argc>=2 && std::string(argv[1])=="--locate";
     ironTest=argc>=2 && std::string(argv[1])=="--iron";

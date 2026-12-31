@@ -15,6 +15,7 @@ struct Tape {
     static Tape replay(const std::filesystem::path& path);
 };
 std::string encode(const Entry& row);
+Tape recordTern(bool loss);
 void recordDemo(Tape& tape, World& world, bool berlin = false, bool oceanDemo = false);
 void renderAudio(const Tape& tape, const std::filesystem::path& output,int station=-1);
 enum class Film { Flight, Comparison, Prism, Listening, Backtrace, Iron };
