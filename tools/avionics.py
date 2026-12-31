@@ -120,14 +120,14 @@ class Trace:
         return high.tick, low.tick, (high.codes[0] & ~255) | (low.codes[0] & 255)
 
 
-def capture(exe):
-    cmd = [exe,'roll','--sources']
+def capture(exe,scenario='roll'):
+    cmd = [exe,scenario,'--sources']
     raw = subprocess.check_output(cmd)
     if raw != subprocess.check_output(cmd):
-        raise ValueError('Nonrepeatable Tern roll')
+        raise ValueError(f'Nonrepeatable Tern {scenario}')
     rows = [{k:float(v) for k,v in row.items()} for row in csv.DictReader(io.StringIO(raw.decode()))]
     if len(rows) != 2000:
-        raise ValueError('Incomplete roll')
+        raise ValueError(f'Incomplete {scenario}')
     return raw,rows
 
 

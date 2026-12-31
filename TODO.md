@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Resume here — Round 5, First Breath.** Next build the independent shaft pulse input using the existing signal fixture.
+**Resume here — Round 5, First Breath.** Next bring the separate instrument and actuator benches onto one Tern simulation clock. Start with a repeatable open-loop recording and compare every signal against its isolated control.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-5--the-last-byte) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-5--the-silent-shaft) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -12,22 +12,16 @@
 - [x] Verify [dedicated SPI, separate DRDY and coherent six-axis reads](docs/imu-stream.md) on the isolated IMU bench.
 - [x] Verify [all four I²C devices](docs/shared.md) together, including a held clock and recovery.
 - [x] Replay [five independent actuator channels](docs/harness.md) from synthetic pulses, including a late or missing right aileron pulse.
+- [x] Replay [GNSS serial](docs/gnss.md) across a 5 ms boundary with valid, missing, incomplete and no-fix messages. Verify recovery.
+- [x] Replay [shaft pulses](docs/shaft.md) alongside GNSS. Compare motor cut, a missed turn, a stopped shaft and signal loss.
 
-The benches run separately. **Level 1 is open.** No integrated aircraft controller has flown. For the last verified test results and GitHub handoff, see [Progress](docs/PROGRESS.md).
+GNSS and shaft share an isolated fixture. The remaining benches run separately. **Level 1 is open.** No integrated aircraft controller has flown. For the last verified test results and GitHub handoff, see [Progress](docs/PROGRESS.md).
 
 ## Codex — world and simulation
 
-### Next session
-
-- [x] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
-- [x] [GNSS serial](docs/gnss.md). Start with the [existing conversion schedule](tools/avionics.py) and [serial proposal](docs/harness.md#remaining-signals-and-review). Document a provisional frame, units, datum, fix validity, baud rate and byte order.
-- [x] Emit timed serial data from a repeated Tern recording. Preserve acquisition, fix availability and last stop-bit times separately in the observer.
-- [x] Compare clean reception with startup without a fix, a missing message, a truncated frame and recovery. Trace a frame across a 5 ms boundary. Keep truth and fault labels private.
-- [ ] **Shaft pulses.** Extend the [existing edge estimates](tools/harness.py) to a world-side signal. Preserve phase between steps. Compare a running motor, coasting propeller, stopped shaft and lost pulses.
-- [ ] Give each prototype a reproducible test and a replay showing the first affected event. Distinguish generated waveforms from any traffic actually observed on the board.
-
 ### Integrate the aircraft
 
+- [ ] Check the branch, working tree and latest checkpoint. Follow [Cloud](docs/CLOUD.md) and reuse prepared dependencies. Run `./tools/cloud-test.sh` on a warm checkout.
 - [ ] Bring the instrument models and mechanical outputs onto one Tern simulation clock. Keep existing isolated benches as regression controls.
 - [ ] Expose the simulated SPI pins and DRDY, shared I²C nets, GNSS receive line and shaft input to the agreed board boundary. Verify reset and startup ordering.
 - [ ] Accept observed pulse edges for elevator, independent left and right ailerons, rudder and motor. Preserve sub-step timing and compare actual travel against the recorded controls.

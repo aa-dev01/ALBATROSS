@@ -73,6 +73,8 @@ if(BUILD_TESTING)
   string(JSON propeller GET "${design}" propeller)
   add_test(NAME gnss.replay COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/gnss_replay.py" "${CMAKE_BINARY_DIR}")
+  add_test(NAME shaft.replay COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/shaft_replay.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME shared.replay COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/shared.py" "${CMAKE_BINARY_DIR}")
   add_test(NAME pressure.replay COMMAND Python3::Interpreter

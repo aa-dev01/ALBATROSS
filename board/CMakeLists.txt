@@ -142,4 +142,6 @@ if(BUILD_TESTING AND ALBATROSS_WORLD)
   target_link_libraries(signal-bench PRIVATE lab-clock-deps)
   add_test(NAME board.gnss COMMAND Python3::Interpreter
     "${PROJECT_SOURCE_DIR}/tests/gnss_replay.py" "${CMAKE_BINARY_DIR}" --systemc)
+  add_test(NAME board.shaft COMMAND Python3::Interpreter
+    "${PROJECT_SOURCE_DIR}/tests/shaft_replay.py" "${CMAKE_BINARY_DIR}" --systemc)
 endif()

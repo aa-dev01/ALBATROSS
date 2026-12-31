@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The silent shaft · Tern A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;background:#eff3ef;color:#103344;padding:24px clamp(12px,4vw,36px);font:16px/1.5 system-ui,sans-serif}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{padding-bottom:14px;border-bottom:1px solid #b6c8c8}
+small,code,output{font:600 14px/1.5 ui-monospace,monospace}
+small{font-size:12px;letter-spacing:1.6px}
+h1{font-size:clamp(38px,6.3vw,60px);letter-spacing:-.05em;line-height:1.05;margin:27px 0 12px}
+h2{font-size:19px;margin:0}p,footer{max-width:76ch;color:#466372;margin:9px 0 16px}
+section{margin:14px 0;background:white;border-radius:16px;padding:clamp(13px,3vw,23px)}
+button,select{cursor:pointer;background:white;color:inherit;font:600 14px system-ui;min-height:42px;padding:8px 12px;border:1px solid #b9cdcd;border-radius:8px}
+nav button{flex:1}
+button:hover,select:hover{border-color:#168372}
+button[aria-pressed=true]{color:white;background:#103344;border-color:#103344}
+input{accent-color:#147365;vertical-align:middle}
+label{cursor:pointer;font-size:15px}
+nav{margin:14px 0}
+.dark{color:white;background:#102f3c}
+.dark p{color:#c6d9db}
+output{color:#ffb586}
+nav{margin:10px 0}
+nav button{white-space:nowrap}
+#inspect button[aria-pressed=true]{background:#92edda;color:#102f3c}
+#inspect button{background:#234958;color:white;border:1px solid #547985}
+#plot{width:100%;display:block}
+#range{display:flex;justify-content:space-between;font-size:12px}
+#key{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:18px}
+#key span:first-child{color:#ffb586}
+#key span+span{color:#92edda}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{border-radius:8px;padding:12px;background:#edf4f2;font-size:14px}
+.stats strong{font-size:clamp(20px,3vw,26px);display:block;font-variant-numeric:tabular-nums}
+#result{color:#b24815}
+#hash{display:block;overflow-wrap:anywhere;font-size:12px}
+p:last-child{margin-bottom:0}
+@media(max-width:540px){nav{display:grid;grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.stats div:last-child{grid-column:span 2}button{padding:7px 4px}footer{font-size:14px}}
+</style>
+<header><small>ALBATROSS / TERN A1</small><small>05 · SHAFT</small></header>
+<h1>The silent shaft</h1>
+<p>Can a spinning propeller look stationary? Compare the simulated turns with what reaches a single wire. Start by losing just one pulse.</p>
+<section>
+<h2>Motion</h2>
+<nav id="motion" aria-label="Motion">
+<button id="roll">Powered</button><button id="cut">Motor cut</button><button id="stop">Bench stop</button><button id="loss">Bench loss</button>
+</nav>
+<label><input type="checkbox" id="omit" checked> Omit first pulse after 1.240 s</label>
+<p id="source"></p>
+</section>
+<section class="dark">
+<h2 id="heading"></h2>
+<nav id="inspect" aria-label="Time selection">
+<button id="before">Before</button><button id="gap">Next rise</button><button id="after">Recovery</button><button id="late">Later</button>
+</nav>
+<code id="key"><span>Top · turns (private)</span><span>Bottom · input</span></code>
+<svg id="plot" role="img" aria-label="Mechanical turns above the input waveform. Highlighted interval spans two observed rises." viewBox="0 0 760 145"></svg>
+<code id="range"><span id="lo"></span><span id="hi"></span></code>
+<p id="caption"></p>
+<output id="edges"></output>
+</section>
+<section aria-live="polite">
+<h2 id="verdict"></h2>
+<div class="stats">
+<div>Shaft speed<strong id="ideal"></strong></div>
+<div>From pulses<strong id="result"></strong></div>
+<div>Rises in 10 s<strong id="count"></strong></div>
+</div>
+<p id="why"></p>
+<details><summary>Full transition log · SHA-256</summary><code id="hash"></code>
+<p>Flight logs include simultaneous GNSS. The two bench cases carry only the shaft input. Compare their hashes with the same omission setting.</p></details>
+</section>
+<footer>One pulse per turn · high for 0.5 ms · 5 ms motion steps. The observer divides 60 by the interval in seconds to show rpm. No board capture or timeout policy. The cut flight exceeds the propeller data from 1.860 s. Later counts depend on the model.</footer>
+<script>
+const data=/*DATA*/, el=id=>document.getElementById(id), put=(id,t)=>el(id).textContent=t
+let mode='cut', view='gap'
+const sec=t=>(t/1e9).toFixed(9)+' s', rate=(a,b)=>Math.round(6e10/(b-a)).toLocaleString('en-US')+' rpm'
+function draw(){
+ const d=data[mode], drop=el('omit').checked, r=d.trials[+drop], bench=d.end!==null, late=view==='late'
+ const quiet=late&&bench, a=r.rises, t=d.turns
+ for(const [id,value] of [['motion',mode],['inspect',view]])
+  for(const button of el(id).children)button.setAttribute('aria-pressed',button.id===value)
+ put('source',bench ? 'Synthetic ramp from 5,200 rpm. '+(mode==='stop'?'Speed reaches zero at 1.640 s. The line remains connected.':'Speed holds at 520 rpm from 1.600 s. The signal is lost at that instant and stays low.') :
+  'Tern A1 at 1.240 s · '+d.watts+' W shaft input · '+Math.round(d.rpm).toLocaleString('en-US')+' rpm. '+(mode==='cut'?'The propeller is coasting.':'Motor power stays on.'))
+ const lo=late?(bench?1460000000:1775000000):1200000000, hi=late?(bench?1890000000:1859000000):1290000000
+ const x=n=>760*(n-lo)/(hi-lo)
+ const i=quiet?a.length-1:late?a.findIndex(n=>n>1820000000):a.findIndex(n=>n>d.target)+({before:drop?-1:-2,gap:0,after:1}[view])
+ const b=a[i], f=a[i-1], j=t.indexOf(b)
+ const missing=drop&&view==='gap'
+ let marks=''
+ if(!quiet)marks+='<rect fill="#255363" y="0" height="145" x="'+x(f)+'" width="'+(x(b)-x(f))+'"/>'
+ const line=(u,y,v,z,c,w=2)=>'<line x1="'+u+'" x2="'+v+'" y1="'+y+'" y2="'+z+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+ for(let n=lo;n<=hi;n+=bench&&late?20000000:5000000)marks+=line(x(n),0,x(n),145,'#39616e',1)
+ for(const n of t)marks+=line(x(n),14,x(n),52,'#ffb586',4)
+ let path='M0 126'
+ for(const n of a)if(n+500000>=lo&&n<hi)path+=' H'+x(n)+' V82 H'+x(n+500000)+' V126'
+ marks+='<path d="'+path+' H760" stroke="#92edda" stroke-width="3" fill="none"/>'
+ if(!late&&drop)marks+='<circle cx="'+x(d.target)+'" cy="126" r="10" stroke="#ffb586" fill="#102f3c" stroke-width="3"/>'
+ if(quiet)marks+=line(x(1600000000),0,x(1600000000),145,'white')
+ el('plot').innerHTML=marks
+ el('plot').setAttribute('aria-label',quiet?'Input remains low from 1.600 s. '+(mode==='stop'?'No further turns.':'Turns continue above it.'):'Mechanical turns above the input waveform. Highlighted interval spans two observed rises.')
+ put('lo',(lo/1e9).toFixed(3)+' s')
+ put('hi',(hi/1e9).toFixed(3)+' s')
+ put('heading',quiet?'After 1.600 s':missing?'Two turns between pulses':'One turn between pulses')
+ put('caption',quiet?'White line at 1.600 s. Compare Bench stop and Bench loss.':'Shaded interval between input rises.'+(!late&&drop?' The ring marks the omitted pulse.':''))
+ put('edges',quiet?'Last rise · '+sec(r.last):sec(f)+' → '+sec(b)+' · '+((b-f)/1e6).toFixed(6)+' ms')
+ put('count',r.count)
+ put('ideal',quiet?(d.end?'520 rpm':'Stopped'):rate(t[j-1],b))
+ put('result',quiet?'No pair':rate(f,b))
+ put('verdict',quiet?'Identical input, different motion':missing?'One missed turn nearly halves the reading':'Both intervals agree')
+ put('why',quiet?'The complete ten-second input logs match exactly. One shaft stops. The other keeps turning unseen. Silence gives no new period to measure.':
+  missing?'The last mechanical turn took '+((b-t[j-1])/1e6).toFixed(6)+' ms. The wire spans two turns. Clear the omission to compare at the same instant, then select Recovery.':
+  'Both rates use the interval ending at the highlighted rise. They average motion over a turn. '+(bench?'Select Later to compare the two bench cases.':'Try Bench stop and Bench loss to compare two reasons for a quiet input.'))
+ put('hash',r.sha)
+}
+for(const btn of el('motion').children)btn.onclick=()=>{mode=btn.id;view=['stop','loss'].includes(mode)?'late':'gap';draw()}
+for(const btn of el('inspect').children)btn.onclick=()=>{view=btn.id;draw()}
+el('omit').onchange=draw
+draw()
+</script>
+</html>

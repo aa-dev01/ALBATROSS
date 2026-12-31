@@ -8,6 +8,10 @@
 
 Open [the interactive study](docs/evidence/tern.html) locally. Choose **Motor cut** and **0 W · 1.24 s**. The simulated propeller still turns at 5,196 rpm. Compare all four inputs with neutral flight. The new aircraft runs on its own bench.
 
+## The silent shaft
+
+Open [the shaft replay](docs/evidence/shaft.html) locally. Clear the omission to watch the apparent speed jump from 2,590 to 5,165 rpm. Compare **Bench stop** and **Bench loss** for two different motions with identical input traces. The [pulse study](docs/shaft.md) explains the ambiguity.
+
 ## The last byte
 
 Open [the GNSS replay](docs/evidence/gnss.html) locally at **Message 5**. All six measurements are in, but the checksum finishes 83.333 µs after the physics boundary. Try **Cut byte 24** and **Next fix**. The [serial study](docs/gnss.md) shows how old the last verified position becomes.

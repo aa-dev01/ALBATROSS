@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 31 December 2026
 
-**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--the-last-byte). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 5 in design review.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-5--the-silent-shaft). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -209,6 +209,13 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Open [the replay](evidence/gnss.html) on **Message 5**. At 1.125 s all six measurements have arrived. The final checksum byte finishes 83.333 µs later. Cut that byte and advance to the next fix. The last verified position is now 525 ms old at the boundary.
 - [Reproduction and protocol](gnss.md) cover 12 cases. All continuous and stepped SystemC transition logs matched the stimuli at `runs/signals.wk9fPYvr/gnss`. Both builds passed `gnss.replay` and the lab build passed `board.gnss`. Chromium checked the controls and byte selections at 320, 375 and 1,150 pixels. The pre-change portable suite passed with all five laptop matches.
 - Next reuse the isolated fixture for shaft pulses. The GNSS format is provisional. No board UART, guest, RTL, native display, audio, fresh Level 0 pair or Level 1 verdict.
+
+## Round 5 · The silent shaft
+
+- In [the replay](evidence/shaft.html) toggle the omitted pulse on **Motor cut**. At 1.258719124 s the apparent speed changes between 5,165 and 2,590 rpm. The next interval agrees at 5,138 rpm. **Bench stop** and **Bench loss** produce identical ten-second signal histories with the same omission setting. One stops and the other keeps turning at 520 rpm.
+- [Reproduction and assumptions](shaft.md) cover eight paired SystemC cases. The final live and portable reports matched exactly at `runs/signals.wk9fPYvr/shaft-final` and `shaft-portable`. The two recorded flights carry GNSS simultaneously. The two synthetic ramps isolate the shaft. Chromium checked motion, omission, time selection and the trace hash at 320, 375 and 1,150 pixels.
+- `./tools/cloud-test.sh` passed 13 portable tests, archive and comparison checks, exact replays and five laptop matches. `ctest --test-dir build/cloud-board --no-tests=error --output-on-failure -j2` passed 30/30. Repeated the shaft tests in both builds after clarifying the speed labels. No native display, audio, fresh Level 0 pair, aircraft firmware, new RTL or Level 1 verdict.
+- Next use one open-loop Tern timeline to compare the instrument and mechanical outputs with their isolated controls. The signal fixture uses preloaded edges. No board UART or shaft counter sees them yet. Pulse properties, electrical failure states and the serial format remain provisional.
 
 ## Next independent work
 

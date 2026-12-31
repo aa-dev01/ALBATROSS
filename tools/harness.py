@@ -87,7 +87,7 @@ def shaft_edges(rows):
     phase,prev = 0.,5200.
     for index,row in enumerate(rows):
         turns = (prev+row['rpm'])/24000
-        require(0 < turns < 1, 'Outside tachometer experiment')
+        require(row['rpm'] >= 0 and 0 <= turns < 1, 'Outside tachometer experiment')
         if phase+turns >= 1:
             yield index*STEP + round(STEP*(1-phase)/turns)
         phase = (phase+turns)%1
