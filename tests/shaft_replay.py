@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from shaft_phase import crossings, study
+from shaft_phase import crossings, delay, partition, study
 from shaft import (END, LOSS, ROOT, STEP, WIDTH, audit, campaign, capture, coast_fixture,
                    observe, pulses, shaft_edges)
 
@@ -58,6 +58,34 @@ class Shaft(unittest.TestCase):
         for bad in (-1,12000,float('nan')):
             with self.assertRaises(ValueError):
                 crossings([dict(rpm=bad)],True)
+
+    def test_delayed_recording(self):
+        results = study(BUILD,delay)
+        self.assertEqual(results,json.loads((ROOT/'docs/evidence/shaft-delay.json').read_text()))
+        cut = results['cut_before_limit']
+        self.assertEqual((cut['omitted_turn'],cut['retarget_turn']),(112,111))
+        self.assertEqual(cut['retarget_ns'],1235548762+STEP)
+        self.assertEqual(cut['omitted_ns'],1247103289+STEP)
+        roll = results['roll']
+        self.assertEqual((roll['visible'],roll['pending_rises'],roll['pending_falls']),(986,1,1))
+        self.assertEqual(roll['next_ns'],10003350402)
+
+    def test_delayed_boundaries(self):
+        edge = END-STEP
+        self.assertEqual(partition([edge-1,edge,edge+1], END),([END-1],[END,END+1]))
+        self.assertEqual(partition([edge-WIDTH],END),([END-WIDTH],[]))
+        self.assertEqual(partition([edge],END),([],[END]))
+        # Delay the original visible histories, including falls and omission.
+        for omit in (False,True):
+            traces = []
+            for loss in (False,True):
+                rises = list(shaft_edges(coast_fixture(loss)))
+                target = next(r for r in rises if r>=248*STEP)
+                edges = [t for t,_,_ in pulses(rises) if (not loss or t<LOSS)
+                         and not (omit and target<=t<=target+WIDTH)]
+                traces.append(partition(edges,END))
+            self.assertEqual(traces[0],traces[1])
+            self.assertEqual(traces[0][0][-1],1559087912+WIDTH)
 
     def test_silence(self):
         stopped,turning = [list(shaft_edges(coast_fixture(loss))) for loss in (False,True)]

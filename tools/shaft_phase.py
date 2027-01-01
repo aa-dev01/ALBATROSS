@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from shaft import END, LOSS, STEP, WIDTH, capture, check, coast_fixture, shaft_edges
+from shaft import END, LOSS, PIVOT, STEP, WIDTH, capture, check, coast_fixture, shaft_edges
 
 
 def crossings(rows, previous_only):
@@ -49,11 +49,36 @@ def measure(rows, stop):
                 last_replay_ns=ref[-1], last_held_ns=alt[-1])
 
 
-def study(build):
+def partition(times, stop):
+    """Separate pending transitions. The right edge of a recording is excluded."""
+    cut = bisect_left(times,stop-STEP)
+    return [t+STEP for t in times[:cut]], [t+STEP for t in times[cut:]]
+
+
+def delay(rows, stop):
+    """Compare selecting an omission before and after the timestamp shift."""
+    check(0 < stop <= len(rows)*STEP, 'Observation beyond recording')
+    rises = [t for t in shaft_edges(rows) if t<stop]
+    late,pending = partition(rises,stop)
+    falls,tail = partition([t+WIDTH for t in rises if t+WIDTH<stop],stop)
+    check(falls==[t+WIDTH for t in late if t+WIDTH<stop], 'Pulse width changed')
+    check(all(b-a==d-c for a,b,c,d in zip(rises,rises[1:],late,late[1:])),
+          'Delay changed a measured period')
+    source = bisect_left(rises,PIVOT)
+    visible = bisect_left(late,PIVOT)
+    check(source<len(late) and visible<len(late),'Missing fault window')
+    return dict(stop_ns=stop,rises=len(rises),visible=len(late),
+                pending_rises=len(pending),pending_falls=len(tail),
+                first_ns=late[0],last_ns=late[-1],next_ns=pending[0] if pending else None,
+                omitted_turn=source+1,source_ns=rises[source],omitted_ns=late[source],
+                retarget_turn=visible+1,retarget_ns=late[visible])
+
+
+def study(build, metric=measure):
     exe = build/'dynamics/tern-bench'
     roll,cut = (capture(exe,name)[1] for name in ('roll','cut'))
     stop,loss = (coast_fixture(flag) for flag in (False,True))
-    return {name:measure(rows,end) for name,rows,end in (
+    return {name:metric(rows,end) for name,rows,end in (
         ('constant',[dict(rpm=5200)]*2000,END), ('roll',roll,END),
         ('cut_before_limit',cut[:371],371*STEP), ('cut_full',cut,END),
         ('bench_stop',stop,END), ('bench_before_loss',loss[:320],LOSS))}
@@ -62,4 +87,6 @@ def study(build):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build',type=Path)
-    print(json.dumps(study(parser.parse_args().build),indent=2))
+    parser.add_argument('--delay',action='store_true',help='Measure a one-step reporting delay')
+    args = parser.parse_args()
+    print(json.dumps(study(args.build,delay if args.delay else measure),indent=2))

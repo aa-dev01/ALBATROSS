@@ -36,12 +36,30 @@ Match rises by turn number from the common phase origin. Count the unmatched fin
 
 **Keep the replay convention and identify any future timing rule separately.** A turn count alone misses the 57 changed rise intervals on the powered recording. A median alone misses the final extra turn in the stop. These observations leave the live timing choice open. No aircraft input or implementation changed.
 
+## What if every pulse arrives one step later?
+
+The second [timing proposal](first-breath.md#clock-and-integration-checks) waits for both speeds, reconstructs the original turn and delays its report by exactly 5 ms. The [offline comparison](evidence/shaft-delay.json) shifts every recorded transition, including the end of each 500 µs pulse. It preserves every complete period but makes the observation one step older.
+
+**Choose the missing turn before shifting its timestamp.** In the existing cut case, the fault omits the first mechanical rise at or after 1.240 s. Applying the same time threshold to the delayed signal silently selects a different fault.
+
+| Turn | Original rise | Delayed rise | First after 1.240 s |
+|---:|---:|---:|---|
+| 111 | 1.235548762 s | 1.240548762 s | On the delayed clock |
+| 112 | 1.247103289 s | 1.252103289 s | On the original clock |
+
+If the intent is to lose turn 112, omit the rise at 1.252103289 s and its matching fall. An interruption defined at the receiving pin at a fixed time is a different experiment.
+
+The powered roll’s first rise moves from 11.5295 to 16.5295 ms. The last rise moves from 9.998350402 to 10.003350402 s. Only **986 of 987** rises are visible in the ten-second window. Both remaining transitions are pending. A fall exactly at the observation horizon is also pending, even if its rise was visible. Never invent a closing edge to produce a tidy record.
+
+The stop and disconnect histories still match with this delay, both with and without the selected omission. Their final visible rise is at 1.559087912 s. By contrast, the starting-speed approximation gives the stop another rise. If preserving turn identity and measured periods is the priority, the fixed delay is the better candidate in these recordings. Its latency still needs review against the other instruments. Neither alternative has been adopted.
+
 ## Reproduce
 
 After [portable setup](CLOUD.md), run
 
 ```sh
 python3 tools/shaft_phase.py build/cloud
+python3 tools/shaft_phase.py build/cloud --delay
 python3 tests/shaft_replay.py build/cloud
 ```
 

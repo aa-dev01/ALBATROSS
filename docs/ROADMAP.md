@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 17 measures shaft phase sensitivity. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 18 compares both shaft timing proposals. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -98,7 +98,11 @@ Use the [14-boot check](dispatch.md#check-just-the-two-irq-schedules) to compare
 
 ## Round 17 · One more turn
 
-Using the previous RPM for each interval [adds one pulse](shaft-phase.md) to the synthetic stop. The powered roll keeps its turn count but 57 rises move to a different world step. Keep the existing recordings and compare the other timing proposal before any live decision.
+Using the previous RPM for each interval [adds one pulse](shaft-phase.md) to the synthetic stop. The powered roll keeps its turn count but 57 rises move to a different world step.
+
+## Round 18 · A pulse in transit
+
+[Delaying the report](shaft-phase.md#what-if-every-pulse-arrives-one-step-later) preserves periods while changing startup, omission timing and end-of-record counts. Both timing options remain offline studies. The [reader-only plan](host-bridge.md#minimal-live-runner-plan) awaits Abdullah’s approval or SPI reader. TernPack is still on hold.
 
 ## Flight qualification
 

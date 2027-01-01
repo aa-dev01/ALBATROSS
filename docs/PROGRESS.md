@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 17 measured [shaft phase sensitivity](shaft-phase.md). Next, compare a one-step reporting delay offline.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-17--one-more-turn). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 18 compared [both shaft timing options](shaft-phase.md). Next integration step is the reader-only review. TernPack and live integration remain on hold.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-18--a-pulse-in-transit). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -315,9 +315,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - From `d4d0aeb`, [recomputed turn crossings](shaft-phase.md#reproduce) by inverting decimal cumulative RPM totals. The reference matched every existing rise. Holding the preceding speed produced a 125th turn where the replay stops after 124 full turns. No changes to the harness, live code or physical assumptions.
 - `python3 tests/shaft_replay.py build/cloud`, the same command with `build/native`, and `python3 tests/shaft_replay.py build/cloud-board --systemc` each passed seven tests. SystemC sees only the unchanged tape. `./tools/cloud-test.sh` passed 23/23, archived checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches.
 
+## Round 18 · A pulse in transit
+
+- From `2b1f19d`, ran [both offline calculations](shaft-phase.md#reproduce). The original phase summary still matched byte for byte. The 5 ms delay preserved complete periods but moved one powered rise and fall beyond 10 s. Selecting the first rise after the fault time on the shifted clock removed turn 111 instead of 112.
+- `python3 tests/shaft_replay.py build/cloud`, the same command with `build/native`, and `python3 tests/shaft_replay.py build/cloud-board --systemc` each passed nine tests. They check the original histories and compare the alternatives offline. No new board input, live shaft implementation or model version. Full portable checks last ran in Round 17.
+- Reviewed the [reader-only prerequisites](host-bridge.md#minimal-live-runner-plan). Only `board/level0/echo.vhd` is tracked. No reader top or completion signal is available. Preserve the hold on TernPack and live integration. Review the acquisition interface when supplied. The shaft proposals need a separate decision before binding.
+
 ## Next independent work
 
-- Compare delayed replay with held speeds on the same recordings. Include the missing turn and the last half-open interval. Do not bind a live signal.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

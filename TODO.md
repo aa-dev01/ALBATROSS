@@ -1,6 +1,6 @@
 # ALBATROSS · Remaining work
 
-**Round 17 measured [shaft phase sensitivity](docs/shaft-phase.md).** Next, compare a one-step reporting delay on the same recordings. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
+**Round 18 compared [both shaft timing proposals](docs/shaft-phase.md).** The next integration step is the reader-only review. The only tracked VHDL is the Level 0 echo. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
 
 [Latest engineering checkpoint](docs/PROGRESS.md#round-10--qemu-dispatch) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
@@ -56,7 +56,7 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Reproduce and address an [initial connection refusal](docs/clock.md#before-the-first-instruction) while the socket is bound but the listener is still starting. Preserve the single connection and simulated start time.
 - [x] Run [both IRQ schedules](docs/dispatch.md#check-just-the-two-irq-schedules) independently of the polling and load study. Reject damaged copies.
 - [x] Measure how using only the [preceding RPM](docs/shaft-phase.md) changes recorded shaft timing. Preserve the existing recordings.
-- [ ] Compare the alternative one-step delay against the original shaft histories. Check the recording horizon and missing-pulse attribution.
+- [x] Compare the [one-step delay](docs/shaft-phase.md#what-if-every-pulse-arrives-one-step-later) against the original shaft histories. Check the recording horizon and missing-pulse attribution.
 - [ ] Measure the active aircraft workload unloaded and under load. Report ARM throughput, simulation rate and tail latency separately. Recheck Level 0 if its execution path changes.
 - [ ] Validate Tern mass, centre of gravity, inertia, low-speed aerodynamics and stability against independent evidence. Check packaging and the avionics power budget.
 - [ ] Extend the [propeller data](docs/tern.md#why-the-last-2066-rpm-need-a-warning) beyond the current table limit. Validate motor, ESC, pack sag, discharge and temperature behavior.
@@ -81,7 +81,7 @@ Codex can review designs, traces and code, explain concepts and build world-side
 - [ ] Review [the agreed wiring](docs/harness.md#agreed-wiring-direction). Choose device-specific addresses, pin assignments, electrical levels, rails, grounding and reset ownership.
 - [x] For the [synthetic devices](docs/first-breath.md), confirm frames, units, signs, ranges, resolution, clipping, conversion delay, latching, freshness, startup and missing-data behavior for each measurement.
 - [x] Accept the simulated GNSS frame, datum, shaft pulse and bus behaviour. Verify startup, loss and recovery on the fixture.
-- [ ] Settle live DRDY routing and acknowledgement, recovery ownership, shaft edge scheduling and electrical behaviour.
+- [ ] Settle live DRDY routing and acknowledgement, recovery ownership, [shaft timing and fault attribution](docs/shaft-phase.md) and electrical behaviour.
 - [x] Agree on simulated pulse ranges, surface directions, disabled reset, timeout and explicit restart.
 - [ ] Confirm the actual enable source, electrical disconnection behaviour and the simulated global timeout and tie choices against real equipment.
 - [x] Document clock boundaries, private observer fields and stop conditions for the host.
