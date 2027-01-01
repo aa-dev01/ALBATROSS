@@ -87,8 +87,11 @@ def compare(root, label, name, read_only):
     return clock.counters(case)
 
 
-def check_irq(root, cpu):
-    for name in ('control', *CHANGES, 'profile'):
+IRQ_ARMS = ('control', *CHANGES, 'profile')
+
+
+def check_irq(root, cpu, arms=IRQ_ARMS):
+    for name in arms:
         for label in IRQ:
             ls.run_case(root, label, name, WORK[label], shared_cpu=cpu, **options(name))
             compare(root, label, name, False)
@@ -107,7 +110,7 @@ def schedule(loaded):
         yield f'profile-{i+1}', ('profile',)
 
 
-def timings(root, cpu):
+def timings(root, cpu, *, plan=schedule, select=options):
     cpus = sorted(os.sched_getaffinity(0))
     hashes = json.loads((root/'inputs.json').read_text())
     check(cpu in cpus and hashes == identities(), 'Missing CPU or changed binaries')
@@ -120,12 +123,12 @@ def timings(root, cpu):
             targets = [cpu]+[c for c in cpus if c != cpu]
             for w, core in zip(workers, targets):
                 os.sched_setaffinity(w.pid, {core})
-            for trial, order in schedule(bool(workers)):
+            for trial, order in plan(bool(workers)):
                 key = mode+'-'+trial
                 before = ls.cpu_snapshot(workers)
                 for name in order:
                     ls.run_case(root, 'poll', key+'-'+name, WORK['poll'],
-                                shared_cpu=cpu, **options(name))
+                                shared_cpu=cpu, **select(name))
                 load = ls.load_report(before, ls.cpu_snapshot(workers))
                 load['worker_cpus'] = [sorted(os.sched_getaffinity(w.pid)) for w in workers]
                 meta['load'][key] = load
@@ -197,7 +200,7 @@ def check_load(load, cpu, cpus, loaded):
           and load['worker_cpus'] == [[c] for c in targets[:count]], 'Missing or misplaced load')
 
 
-def inspect(root, obs):
+def inspect(root, obs, *, plan=schedule, arms=IRQ_ARMS):
     meta = json.loads((root/'capture.json').read_text())
     hashes = json.loads((root/'inputs.json').read_text())
     cpu = meta['cpu']
@@ -206,10 +209,10 @@ def inspect(root, obs):
     check(hashes['qemu-direct'] == hashes['qemu-control'] and
           hashes['blink.elf'] == clock.FIXTURE['BLINK_SHA'], 'Unknown control')
     irq = {label:{arm:inspect_case(root,label,arm,arm,cpu)
-                  for arm in ('control', *CHANGES, 'profile')} for label in IRQ}
+                  for arm in arms} for label in IRQ}
     cases = {}
     for mode in ('idle','loaded'):
-        for trial, order in schedule(mode == 'loaded'):
+        for trial, order in plan(mode == 'loaded'):
             key = mode+'-'+trial
             check_load(meta['load'][key], cpu, meta['cpus'], mode == 'loaded')
             cases[key] = {arm:inspect_case(root, 'poll', key+'-'+arm, arm, cpu) for arm in order}

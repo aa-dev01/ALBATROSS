@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 598" role="img">
+<title>Elapsed time changes for cached clock settings and identical binaries</title>
+<rect width="960" height="598" rx="14" fill="#101b29"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="30" y="43" text-anchor="start" font-size="25" fill="#e5ecf4">Does caching the clock flag save time?</text>
+<text x="30" y="72" text-anchor="start" font-size="15" fill="#a8bbce">Wall time relative to the paired control     /     Left is faster     /     One row per four boots</text>
+<text x="168.0" y="111" text-anchor="middle" font-size="14" fill="#a8bbce">-30%</text>
+<path d="M 168.0 123 V 554" stroke="#304053" stroke-dasharray="4 4"/>
+<text x="298.0" y="111" text-anchor="middle" font-size="14" fill="#a8bbce">-15%</text>
+<path d="M 298.0 123 V 554" stroke="#304053" stroke-dasharray="4 4"/>
+<text x="428.0" y="111" text-anchor="middle" font-size="14" fill="#a8bbce">0%</text>
+<path d="M 428.0 123 V 554" stroke="#a8bbce" stroke-dasharray="4 4"/>
+<text x="558.0" y="111" text-anchor="middle" font-size="14" fill="#a8bbce">+15%</text>
+<path d="M 558.0 123 V 554" stroke="#304053" stroke-dasharray="4 4"/>
+<text x="688.0" y="111" text-anchor="middle" font-size="14" fill="#a8bbce">+30%</text>
+<path d="M 688.0 123 V 554" stroke="#304053" stroke-dasharray="4 4"/>
+<text x="798" y="111" text-anchor="end" font-size="15" fill="#57e1ca">Cached</text>
+<text x="926" y="111" text-anchor="end" font-size="15" fill="#ffc376">Identical</text>
+<text x="30" y="154" text-anchor="start" font-size="15" fill="#e5ecf4">Idle</text>
+<text x="132" y="154" text-anchor="end" font-size="14" fill="#a8bbce">1</text>
+<path d="M 269.77 149 H 560.60" stroke="#63788f" stroke-width="2"/>
+<circle cx="560.60" cy="149" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="269.77" cy="149" r="5" fill="#57e1ca"/>
+<text x="798" y="154" text-anchor="end" font-size="16" fill="#57e1ca">-18.3%</text>
+<text x="926" y="154" text-anchor="end" font-size="16" fill="#ffc376">+15.3%</text>
+<text x="132" y="193" text-anchor="end" font-size="14" fill="#a8bbce">2</text>
+<path d="M 271.25 188 H 500.72" stroke="#63788f" stroke-width="2"/>
+<circle cx="500.72" cy="188" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="271.25" cy="188" r="5" fill="#57e1ca"/>
+<text x="798" y="193" text-anchor="end" font-size="16" fill="#57e1ca">-18.1%</text>
+<text x="926" y="193" text-anchor="end" font-size="16" fill="#ffc376">+8.4%</text>
+<text x="132" y="232" text-anchor="end" font-size="14" fill="#a8bbce">3</text>
+<path d="M 402.01 227 H 471.78" stroke="#63788f" stroke-width="2"/>
+<circle cx="471.78" cy="227" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="402.01" cy="227" r="5" fill="#57e1ca"/>
+<text x="798" y="232" text-anchor="end" font-size="16" fill="#57e1ca">-3.0%</text>
+<text x="926" y="232" text-anchor="end" font-size="16" fill="#ffc376">+5.1%</text>
+<text x="132" y="271" text-anchor="end" font-size="14" fill="#a8bbce">4</text>
+<path d="M 367.86 266 H 446.45" stroke="#63788f" stroke-width="2"/>
+<circle cx="446.45" cy="266" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="367.86" cy="266" r="5" fill="#57e1ca"/>
+<text x="798" y="271" text-anchor="end" font-size="16" fill="#57e1ca">-6.9%</text>
+<text x="926" y="271" text-anchor="end" font-size="16" fill="#ffc376">+2.1%</text>
+<text x="132" y="310" text-anchor="end" font-size="14" fill="#a8bbce">5</text>
+<path d="M 458.95 305 H 279.56" stroke="#63788f" stroke-width="2"/>
+<circle cx="279.56" cy="305" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="458.95" cy="305" r="5" fill="#57e1ca"/>
+<text x="798" y="310" text-anchor="end" font-size="16" fill="#57e1ca">+3.6%</text>
+<text x="926" y="310" text-anchor="end" font-size="16" fill="#ffc376">-17.1%</text>
+<text x="132" y="349" text-anchor="end" font-size="14" fill="#a8bbce">6</text>
+<path d="M 235.48 344 H 482.85" stroke="#63788f" stroke-width="2"/>
+<circle cx="482.85" cy="344" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="235.48" cy="344" r="5" fill="#57e1ca"/>
+<text x="798" y="349" text-anchor="end" font-size="16" fill="#57e1ca">-22.2%</text>
+<text x="926" y="349" text-anchor="end" font-size="16" fill="#ffc376">+6.3%</text>
+<text x="30" y="424" text-anchor="start" font-size="15" fill="#e5ecf4">Loaded</text>
+<text x="132" y="424" text-anchor="end" font-size="14" fill="#a8bbce">1</text>
+<path d="M 264.60 419 H 292.97" stroke="#63788f" stroke-width="2"/>
+<circle cx="292.97" cy="419" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="264.60" cy="419" r="5" fill="#57e1ca"/>
+<text x="798" y="424" text-anchor="end" font-size="16" fill="#57e1ca">-18.9%</text>
+<text x="926" y="424" text-anchor="end" font-size="16" fill="#ffc376">-15.6%</text>
+<text x="132" y="463" text-anchor="end" font-size="14" fill="#a8bbce">2</text>
+<path d="M 435.06 458 H 373.52" stroke="#63788f" stroke-width="2"/>
+<circle cx="373.52" cy="458" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="435.06" cy="458" r="5" fill="#57e1ca"/>
+<text x="798" y="463" text-anchor="end" font-size="16" fill="#57e1ca">+0.8%</text>
+<text x="926" y="463" text-anchor="end" font-size="16" fill="#ffc376">-6.3%</text>
+<text x="132" y="502" text-anchor="end" font-size="14" fill="#a8bbce">3</text>
+<path d="M 331.64 497 H 286.39" stroke="#63788f" stroke-width="2"/>
+<circle cx="286.39" cy="497" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="331.64" cy="497" r="5" fill="#57e1ca"/>
+<text x="798" y="502" text-anchor="end" font-size="16" fill="#57e1ca">-11.1%</text>
+<text x="926" y="502" text-anchor="end" font-size="16" fill="#ffc376">-16.3%</text>
+<text x="132" y="541" text-anchor="end" font-size="14" fill="#a8bbce">4</text>
+<path d="M 376.89 536 H 537.68" stroke="#63788f" stroke-width="2"/>
+<circle cx="537.68" cy="536" r="8" fill="#101b29" stroke="#ffc376" stroke-width="2"/>
+<circle cx="376.89" cy="536" r="5" fill="#57e1ca"/>
+<text x="798" y="541" text-anchor="end" font-size="16" fill="#57e1ca">-5.9%</text>
+<text x="926" y="541" text-anchor="end" font-size="16" fill="#ffc376">+12.7%</text>
+<path d="M 30 380 H 930" stroke="#304053"/>
+<text x="30" y="577" text-anchor="start" font-size="14" fill="#a8bbce">Filled circle   Cached flag vs control                Open circle   Same binary on both sides</text>
+</g>
+</svg>

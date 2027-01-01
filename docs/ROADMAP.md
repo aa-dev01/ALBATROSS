@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 10 isolates QEMU dispatch costs. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 11 measures variation between identical QEMU runs. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -70,7 +70,11 @@ The [active RTL study](host-bridge.md) retains the original clock path after an 
 
 ## Round 10 · QEMU dispatch
 
-The [pinned study](dispatch.md) splits CPU time from elapsed time for one active diagnostic. All three isolated changes retained the recorded observations. Only the cached clock setting won every unloaded pair. Repeat it against identical-binary controls. Keep the default, battery model and live integration unchanged.
+The [pinned study](dispatch.md) splits CPU time from elapsed time for one active diagnostic. All three isolated changes retained the recorded observations. Only the cached clock setting won every unloaded pair.
+
+## Round 11 · Cache repeat
+
+The [repeat](cache-repeat.md) found a median 12.51% reduction in unloaded wall time. Under load even identical builds differed by a median absolute 14.12%. Cache stays optional. Next, compare off-grid power cuts and restarts.
 
 ## Flight qualification
 

@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 10 measured [QEMU dispatch](dispatch.md). Repeat the cache result against identical-binary controls.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-10--qemu-dispatch). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 11 measured [identical-binary variation](cache-repeat.md). Next, check power across off-grid losses and restarts.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-11--cache-repeat). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -277,9 +277,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The [profile build](../board/clock/dispatch/profile.patch) separates TCG, GP0 setup, engine, completion through timer restart, sync callbacks and unassigned time. Both clocks balance. One terminal sync inside GP0 completion explains 666,659 TCG entries and 666,658 returns. No guest, aircraft, upstream lab, Level 0 path or flight criteria changed. Abdullah put TernPack and the live bridge on hold.
 - `ALBATROSS_JOBS=1 ./tools/cloud-test.sh` passed 22/22, archived checks including four new dispatch tests, four exact replay pairs, 96,000 Iron Bird rows and five laptop hashes. Built with two jobs and ran `ctest --test-dir build/native -j2 --no-tests=error --output-on-failure` (32/32) and the same in `build/cloud-board` (41/41). Software GL and dummy audio, no skips. Use `python3 tools/dispatch.py --report docs/evidence/dispatch.json` to see the breakdown offline.
 
+## Round 11 · Cache repeat
+
+- Starting at `8bf1e14`, ran [ten four-boot blocks](cache-repeat.md#reproduce) and four fresh IRQ boots. Reused six raw SystemC controls. Caching won 5/6 idle and 3/4 loaded pairs. The loaded improvement fell inside the observed identical-binary spread. Leave it optional.
+- The capture wrapper returned a nonzero status after printing the report. The saved study was complete. Independently ran `python3 tools/cache_repeat.py --verify runs/cache.8D4gSCsa/study` and `python3 tools/dispatch.py --verify runs/dispatch.4GuSmchs/final/study` successfully. Both rechecked raw observations including microscope and sleep.
+- `./tools/cloud-test.sh` passed 22/22, archived checks including two repeat tests, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. Inspected the rendered chart. Only experiment scripts, offline tests and documentation changed. Full board and native suites last ran in Round 10.
+
 ## Next independent work
 
-- Repeat the [cache experiment](dispatch.md) with interleaved identical-binary pairs to measure ordinary variation before selecting any default.
 - Compare shutdown and restart power integration inside a 5 ms step. Keep the [current sampling control](interlock-audit.md) and check convergence of motion and loads before changing the versioned model.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.

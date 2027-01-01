@@ -1,6 +1,6 @@
 # Inside one QEMU polling boot
 
-**Reading a process setting 666,656 times was the most promising lead.** Reusing the clock configuration already validated at startup reduced elapsed time in all six unloaded pairs. The median paired reduction was **13.62%**. The first pair alone improved by 39.3%. That spread warrants an independent repeat with identical-binary controls before changing the default.
+**Reading a process setting 666,656 times was the most promising lead.** Reusing the clock configuration already validated at startup reduced elapsed time in all six unloaded pairs. The median paired reduction was **13.62%**. The first pair alone improved by 39.3%. The [independent repeat](cache-repeat.md) found substantial variation even between identical binaries. Keep the default.
 
 [Saved measurements](evidence/dispatch.json) · [Run the experiment](../tools/dispatch.py) · [Inspect a transfer crossing a hold](polling.md)
 
