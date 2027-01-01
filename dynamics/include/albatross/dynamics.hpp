@@ -47,6 +47,7 @@ public:
     Dynamics(double dt_s, Model model);
     double rpm() const;
     double thrustN() const;
+    double propulsionRollNm() const;
     double motorWatts() const;
     // Last propeller evaluation, using the pre-integration shaft speed.
     double densityKgM3() const;

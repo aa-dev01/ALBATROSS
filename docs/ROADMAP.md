@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 11 measures variation between identical QEMU runs. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 12 checks the energy and current recorded across a restart. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -74,7 +74,11 @@ The [pinned study](dispatch.md) splits CPU time from elapsed time for one active
 
 ## Round 11 · Cache repeat
 
-The [repeat](cache-repeat.md) found a median 12.51% reduction in unloaded wall time. Under load even identical builds differed by a median absolute 14.12%. Cache stays optional. Next, compare off-grid power cuts and restarts.
+The [repeat](cache-repeat.md) found a median 12.51% reduction in unloaded wall time. Under load even identical builds differed by a median absolute 14.12%. Cache stays optional.
+
+## Round 12 · Cut and restart
+
+The [restart study](restart.md) replays five loss and enable timings. Averaging power preserves commanded shaft energy but can move the next current reading by 15 counts. Keep both the current dynamics and the instantaneous acquisition path. Revisit peak loads and moving surfaces independently.
 
 ## Flight qualification
 

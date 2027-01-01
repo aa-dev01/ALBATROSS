@@ -1,6 +1,6 @@
 # ALBATROSS · Remaining work
 
-**Round 11 repeated [the cache comparison](docs/cache-repeat.md).** Next, measure off-grid shutdown and restart. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
+**Round 12 measured [off-grid shutdown and restart](docs/restart.md).** Next, map which synchronization intervals change the interrupted instruction. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
 
 [Latest engineering checkpoint](docs/PROGRESS.md#round-10--qemu-dispatch) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
@@ -47,7 +47,7 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Run alternating pinned pairs with clock flag caching, deferred packet encoding and buffered traces separately. Repeat with CPU contention.
 - [x] Repeat the [cache comparison](docs/cache-repeat.md) against identical-binary pairs. Keep it optional given the loaded variation.
 - [x] Propose a [shared Tern pack](docs/tern.md#one-pack-for-the-bench-and-deck) and trace its path through the battery monitor.
-- [ ] Evaluate power integration through off-grid losses and restarts. Check force, moment, energy and recorded electrical timing before revising the versioned model.
+- [x] Compare [off-grid losses and restarts](docs/restart.md) at six step sizes. Keep interval energy separate from electrical samples. Retain the published dynamics.
 - [ ] Verify a nominal compatibility path for both callers before adding a switchable loaded pack and checking 0x40 against terminal voltage and current.
 - [x] Restore the Tern wing gradient, preserve old tapes and measure the paired gust response. Flag out-of-range propeller lookups.
 - [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).

@@ -92,6 +92,9 @@ double Dynamics::rpm() const {
 double Dynamics::thrustN() const {
     return impl_->fdm.GetPropulsion()->GetEngine(0)->GetThrust() * 4.4482216152605;
 }
+double Dynamics::propulsionRollNm() const {
+    return impl_->fdm.GetPropulsion()->GetMoments(1) * (4.4482216152605 * m_per_ft);
+}
 double Dynamics::motorWatts() const {
     return impl_->fdm.GetPropulsion()->GetEngine(0)->GetPowerAvailable() * (745.7 / 550.);
 }

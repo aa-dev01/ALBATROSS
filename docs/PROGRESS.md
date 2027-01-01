@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 11 measured [identical-binary variation](cache-repeat.md). Next, check power across off-grid losses and restarts.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-11--cache-repeat). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 12 measured [off-grid shutdown and restart](restart.md). Next, map the IRQ timing split.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-12--cut-and-restart). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -283,9 +283,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - The capture wrapper returned a nonzero status after printing the report. The saved study was complete. Independently ran `python3 tools/cache_repeat.py --verify runs/cache.8D4gSCsa/study` and `python3 tools/dispatch.py --verify runs/dispatch.4GuSmchs/final/study` successfully. Both rechecked raw observations including microscope and sleep.
 - `./tools/cloud-test.sh` passed 22/22, archived checks including two repeat tests, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. Inspected the rendered chart. Only experiment scripts, offline tests and documentation changed. Full board and native suites last ran in Round 10.
 
+## Round 12 · Cut and restart
+
+- Starting at `2fdebe7`, [ran 60 integrations](restart.md#reproduce) under `runs/restart.EfmoGm35`. Added a read-only propulsion roll moment accessor. Checked the five edge sequences against the existing recorder, including nominal energy draw and publication at 110 ms. The two late cuts benefit from averaging, but the early 85 ms restart has a slightly larger rpm error and the mean biases current by 14–15 counts. The experiment leaves all production integration and sensor behavior unchanged.
+- `./tools/cloud-test.sh` passed 23/23, archive checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop hashes. Built with two jobs. Ran `ctest --test-dir build/native -j2 --no-tests=error --output-on-failure` (33/33) and the same in `build/cloud-board` (42/42), software GL and dummy audio, no skips. The saved CSV also passed the recorder check. No new Level 0 pair, live bridge or loaded pack.
+
 ## Next independent work
 
-- Compare shutdown and restart power integration inside a 5 ms step. Keep the [current sampling control](interlock-audit.md) and check convergence of motion and loads before changing the versioned model.
+- Test the [3,990 ns alignment](clock.md#finding-a-shorter-replay) against its divisors and neighboring intervals. Compare the interrupted PC, GP0 request, read completion and UART independently on both drivers.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

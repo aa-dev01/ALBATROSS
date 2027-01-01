@@ -39,6 +39,8 @@ The [bench](../dynamics/tern/bench.cpp) advances the receiver through a half-ope
 
 In the second case the absolute error falls from 18.279 to 0.229 rpm. See [all twelve comparisons](evidence/trip-resolution.csv). Mean power preserves the integral here. It cannot reproduce the timing of peak loads, guarantee correct motion during surface travel or resolve the [independent propulsion discrepancy](flight-audit.md). The published 200 Hz dynamics remain unchanged. Before adopting a different integration scheme, compare irregular cuts and restarts, actual ESC response, pack draw, surface travel and convergence of the forces and moments. Keep the approved timeout independent of any integration method.
 
+The [restart study](restart.md) continues through explicit re-enable. Mean power improves some motion estimates while biasing a 100 ms current sample by nearly 0.15 A.
+
 ## What a real trace needs to show
 
 For a ground review with propulsion inhibited, keep the raw capture of all five channels, reset, the independent enable path and the actual output of the inhibit mechanism on one calibrated timebase. Record hardware and software revisions, sample resolution, clock drift and uncertainty. Compare the last valid falling edge, timeout, first complete set of new widths, explicit enable and first evidence of resumed drive separately. If uncertainty spans the deadline, report the ordering as unresolved. A 200 Hz record cannot distinguish any of the first six cases above.
