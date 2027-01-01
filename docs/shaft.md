@@ -28,6 +28,8 @@ Both start at 5,200 rpm. After 1.240 s, speed falls by 65 rpm every 5 ms. The la
 
 A quiet interval alone supplies no fresh period. Assigning a timeout, declaring a stop or responding to lost data are open aircraft decisions.
 
+A [second calculation](shaft-phase.md) changes the result. Holding each starting speed for a full 5 ms pushes the stop just past turn 125. The viewer preserves the original two-endpoint interpolation.
+
 ## Signal assumptions
 
 [Phase integration](../tools/harness.py) starts at zero phase and 5,200 rpm. For each 5 ms interval it adds the average of the two endpoint speeds times the duration in minutes. It carries the fractional turn through pauses and interpolates each crossing at that interval's average speed. Negative speeds and intervals of a full turn or more are outside this model. Rounding to the nearest nanosecond sets simulation order only.

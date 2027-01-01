@@ -1,9 +1,11 @@
 """Independent turn timing, silence and paired SystemC replay checks."""
+import json
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from shaft_phase import crossings, study
 from shaft import (END, LOSS, ROOT, STEP, WIDTH, audit, campaign, capture, coast_fixture,
                    observe, pulses, shaft_edges)
 
@@ -26,6 +28,36 @@ class Shaft(unittest.TestCase):
         for speed in (-1,18800,float('nan')):
             with self.assertRaises(ValueError):
                 list(shaft_edges([dict(rpm=speed)]))
+
+    def test_recorded_phase(self):
+        results = study(BUILD)
+        self.assertEqual(results,json.loads((ROOT/'docs/evidence/shaft-phase.json').read_text()))
+        self.assertEqual(results['constant']['max_ns'],0)
+        self.assertEqual(results['constant']['min_ns'],0)
+        self.assertEqual(results['roll']['changed_rise_windows'],57)
+        self.assertEqual(results['cut_before_limit']['changed_rise_windows'],2)
+        self.assertEqual(results['cut_before_limit']['matched'],159)
+
+    def test_stop_and_loss_with_preceding_speed(self):
+        stop,loss = (coast_fixture(flag) for flag in (False,True))
+        reference,total = crossings(stop,False)
+        held,starting = crossings(stop,True)
+        turning,_ = crossings(loss,True)
+        self.assertEqual(total,1497600)
+        self.assertEqual(starting-total,2600)
+        self.assertEqual((len(reference),len(held)),(124,125))
+        self.assertEqual(held[-1],1629871795)
+        self.assertEqual(held[:-1],[t for t in turning if t<LOSS])
+        self.assertGreater(held[-1],LOSS)
+        # With starting speed held, an interval's final sample cannot
+        # change any turn in that interval or the prefix before it.
+        left,right = [dict(rpm=v) for v in (5200,0)]
+        a,b = [left,left,left],[left,left,right]
+        self.assertEqual(crossings(a,True),crossings(b,True))
+        self.assertNotEqual(crossings(a,False),crossings(b,False))
+        for bad in (-1,12000,float('nan')):
+            with self.assertRaises(ValueError):
+                crossings([dict(rpm=bad)],True)
 
     def test_silence(self):
         stopped,turning = [list(shaft_edges(coast_fixture(loss))) for loss in (False,True)]

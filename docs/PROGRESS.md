@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 16 isolated [both IRQ schedules](dispatch.md#check-just-the-two-irq-schedules). Next, measure the offline shaft timing approximation.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-16--two-schedules). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 17 measured [shaft phase sensitivity](shaft-phase.md). Next, compare a one-step reporting delay offline.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-17--one-more-turn). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -310,9 +310,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Ran the IRQ checks](dispatch.md#check-just-the-two-irq-schedules) from `36bce97` under `runs/guard.aNN1kVWt/quick`. All 14 boots passed. Verified again without a board build. Rejected five corrupted copies and both mismatched verification modes. No polling, load workers or timing claim in this mode.
 - Reverified the full Round 10 and 11 raw studies with the refactored reference checks. All 12 offline dispatch, repeat, alignment and hold tests passed. No changes to board execution, guest code, performance defaults or model versions.
 
+## Round 17 · One more turn
+
+- From `d4d0aeb`, [recomputed turn crossings](shaft-phase.md#reproduce) by inverting decimal cumulative RPM totals. The reference matched every existing rise. Holding the preceding speed produced a 125th turn where the replay stops after 124 full turns. No changes to the harness, live code or physical assumptions.
+- `python3 tests/shaft_replay.py build/cloud`, the same command with `build/native`, and `python3 tests/shaft_replay.py build/cloud-board --systemc` each passed seven tests. SystemC sees only the unchanged tape. `./tools/cloud-test.sh` passed 23/23, archived checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches.
+
 ## Next independent work
 
-- Measure shaft edge timing offline against the current flight and prescribed recordings when each interval has only the starting speed. Leave the live bridge on hold.
+- Compare delayed replay with held speeds on the same recordings. Include the missing turn and the last half-open interval. Do not bind a live signal.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.
