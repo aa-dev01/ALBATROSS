@@ -54,6 +54,10 @@ struct Driver {
     void* model{};
     vzlab_arm_pins in{};
     vzlab_arm_values out{};
+#ifdef ALB_BUFFER_TRACE
+    // Storage must outlive the filebufs, including across bus segment rotation.
+    char bus_buffer[256 * 1024], clock_buffer[256 * 1024];
+#endif
     std::ofstream bus, clock, log;
     std::string path;
     Timer::time_point begin;
@@ -74,6 +78,10 @@ struct Driver {
         if (!dir || !lib) fail("Missing model or log directory");
         path = std::string(dir) + "/bus.log";
         for (auto f : {&bus, &log, &clock}) f->exceptions(std::ios::badbit | std::ios::failbit);
+#ifdef ALB_BUFFER_TRACE
+        bus.rdbuf()->pubsetbuf(bus_buffer, sizeof bus_buffer);
+        clock.rdbuf()->pubsetbuf(clock_buffer, sizeof clock_buffer);
+#endif
         bus.open(path);
         clock.open(path + ".clock");
         log.open(std::string(dir) + "/worker.log");
@@ -104,6 +112,10 @@ struct Driver {
         ALB_SCOPE(world);
         if (now != next) fail("Missed boundary");
         const auto id = next / host.period;
+#ifdef ALB_BUFFER_TRACE
+        bus.flush();
+        clock.flush();
+#endif
         host.window(host.port, id, now);
         auto key = to_string(id) + " " + to_string(now);
         auto row = "WINDOW " + key + " " + phase + " issued=" + to_string(issued) +

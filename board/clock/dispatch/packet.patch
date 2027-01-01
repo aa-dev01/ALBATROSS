@@ -1,0 +1,30 @@
+--- a/hw/core/remote-port-memory-master.c
++++ b/hw/core/remote-port-memory-master.c
+@@ -89,8 +89,6 @@
+     in.attr |= tr->attr.secure ? RP_BUS_ATTR_SECURE : 0;
+     in.size = tr->size;
+     in.stream_width = tr->size;
+-    len = rp_encode_busaccess(peer, &pay.pkt, &in);
+-    len += tr->rw ? tr->size : 0;
+
+     trace_remote_port_memory_master_tx_busaccess(rp_cmd_to_string(in.cmd),
+         in.id, in.flags, in.dev, in.addr, in.size, in.attr);
+@@ -102,12 +100,18 @@
+         }
+         rp->alb_gp0_busy = true;
+         if (rp->engine) {
++            /* The skipped legacy packet encoder checks this invariant. */
++            if (!peer->caps.busaccess_ext_base && !(in.attr & RP_BUS_ATTR_EXT_BASE)) {
++                assert(in.master_id < UINT16_MAX);
++            }
+             end = rp->engine->access(in.clk, addr, tr->size, tr->rw,
+                                      &tr->data.u64);
+             ret = MEMTX_OK;
+             goto complete;
+         }
+     }
++    len = rp_encode_busaccess(peer, &pay.pkt, &in);
++    len += tr->rw ? tr->size : 0;
+     rp_write(rp, (void *) &pay, len);
+
+     rsp_slot = rp_dev_wait_resp(rp, in.dev, in.id);

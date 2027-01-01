@@ -103,8 +103,8 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
     check(not rtl_lto or direct, "LTO comparison requires direct mode")
     launcher = []
     if shared_cpu is not None:
-        check(not direct and not stock and shared_cpu in os.sched_getaffinity(0), 'Invalid shared CPU')
-        # Pin just the two board processes. The coordinator and world keep their affinity.
+        check(not stock and shared_cpu in os.sched_getaffinity(0), 'Invalid board CPU')
+        # Pin the board processes, including direct QEMU threads. The coordinator and world keep their affinity.
         launcher = ['taskset', '--cpu-list', str(shared_cpu)]
     folder.mkdir()
     uart = folder / 'uart.log'
@@ -155,6 +155,13 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
             model = BUILD / "board/libclock-rtl-lto.so" if rtl_lto else RTL
             env.update(ALB_DIRECT_PATH=str(direct.resolve()), ALB_MODEL=str(model),
                        ALB_LOG_DIR=str(folder.resolve()))
+        pinned = direct and shared_cpu is not None
+        if pinned:
+            # Only the emulator is reaped during this interval. The world
+            # process stays alive until SAVE, after invoke returns.
+            import resource
+            check(period, 'Pinned direct comparison needs stepped execution')
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
         sim = start(stack, cmd, stdout=qlog, stderr=qlog, env=env,
                     stdin=channel if direct else subprocess.DEVNULL)
         deadline = time.monotonic() + 8
@@ -182,11 +189,23 @@ def invoke(folder, binary, dtb, quantum=1000, horizon=25_000, *, stock=False,
                     key = f'{i} {i*period}'
                     event = host.recv(1024).decode('ascii')
                     check(event.startswith(f'WINDOW {key} '), f'Wrong window {event!r}, expected {key}')
+                    if pinned and i == 1:
+                        # The guest is blocked at its first hold. Check every
+                        # live emulator thread, including the TCG vCPU.
+                        tasks = Path(f'/proc/{sim.pid}/task')
+                        masks = [sorted(os.sched_getaffinity(int(t.name))) for t in tasks.iterdir()]
+                        check(len(masks) >= 2 and all(m == [shared_cpu] for m in masks),
+                              'QEMU affinity mismatch')
                     step(i, i*period, event)
                     host.sendall(f'RESUME {key}'.encode('ascii'))
                 started.result()  # A QMP error or timeout still fails the run.
             check(worker.wait(timeout=max(45, horizon / 1e6, host_wait)) == 0 and
                   (direct or sim.wait(timeout=5) == 0), 'Unclean clock exit')
+            if pinned:
+                after = resource.getrusage(resource.RUSAGE_CHILDREN)
+                usage = dict(masks=masks, user_us=round((after.ru_utime-before.ru_utime)*1e6),
+                             system_us=round((after.ru_stime-before.ru_stime)*1e6))
+                (folder/'host.json').write_text(json.dumps(usage)+'\n')
 
 
 def guest(folder):

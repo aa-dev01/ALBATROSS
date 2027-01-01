@@ -1,0 +1,12 @@
+--- a/hw/core/remote-port-memory-master.c
++++ b/hw/core/remote-port-memory-master.c
+@@ -95,7 +95,8 @@
+     trace_remote_port_memory_master_tx_busaccess(rp_cmd_to_string(in.cmd),
+         in.id, in.flags, in.dev, in.addr, in.size, in.attr);
+
+-    if (getenv("ALB_AXI_CLOCK")) {
++    /* Realize already required a positive stop when ALB_AXI_CLOCK was set. */
++    if (rp->alb_stop_ns) {
+         if (rp->alb_gp0_busy || !current_cpu || in.dev != 7) {
+             error_report("Unsupported ALBATROSS GP0 request");
+             exit(EXIT_FAILURE);

@@ -1,0 +1,103 @@
+--- a/accel/tcg/tcg-accel-ops-rr.c
++++ b/accel/tcg/tcg-accel-ops-rr.c
+@@ -24,6 +24,7 @@
+  */
+
+ #include "qemu/osdep.h"
++#include "dispatch.h"
+ #include "qemu/lockable.h"
+ #include "system/tcg.h"
+ #include "system/replay.h"
+@@ -289,7 +290,9 @@
+                 if (icount_enabled()) {
+                     icount_prepare_for_run(cpu, cpu_budget);
+                 }
++                enum AlbBin caller = alb_enter(ALB_TCG);
+                 r = tcg_cpu_exec(cpu);
++                alb_leave(caller);
+                 if (icount_enabled()) {
+                     icount_process_data(cpu);
+                 }
+--- a/hw/core/remote-port-memory-master.c
++++ b/hw/core/remote-port-memory-master.c
+@@ -8,6 +8,7 @@
+  */
+
+ #include "qemu/osdep.h"
++#include "dispatch.h"
+ #include "qemu/log.h"
+ #include "exec/icount.h"
+ #include "hw/core/cpu.h"
+@@ -49,6 +50,7 @@
+                                        bool relative, uint64_t offset,
+                                        uint32_t def_attr)
+ {
++    enum AlbBin caller = alb_enter(ALB_SETUP);
+     uint64_t addr = tr->addr;
+     RemotePortRespSlot *rsp_slot = NULL;
+     uint64_t end = 0;
+@@ -102,8 +104,10 @@
+         }
+         rp->alb_gp0_busy = true;
+         if (rp->engine) {
++            alb_enter(ALB_ACCESS);
+             end = rp->engine->access(in.clk, addr, tr->size, tr->rw,
+                                      &tr->data.u64);
++            alb_enter(ALB_COMPLETE);
+             ret = MEMTX_OK;
+             goto complete;
+         }
+@@ -171,6 +175,7 @@
+
+     /* Reads are sync-points, roll the sync timer.  */
+     rp_restart_sync_timer(rp);
++    alb_leave(caller);
+     DB_PRINT_L(1, "\n");
+     return ret;
+ }
+--- a/hw/core/remote-port.c
++++ b/hw/core/remote-port.c
+@@ -8,6 +8,7 @@
+  */
+
+ #include "qemu/osdep.h"
++#include "dispatch.inc"
+ #include <dlfcn.h>
+ #include "qemu/cutils.h"
+ #include "system/memory.h"
+@@ -288,8 +289,11 @@
+     size_t len;
+
+     if (s->engine) {
++        enum AlbBin caller = alb_enter(ALB_SYNC);
+         s->engine->sync(clk);
++        alb_leave(caller);
+         if (clk == s->alb_stop_ns) {
++            alb_report();
+             rp_exit(s, "Completed direct diagnostic", 0);
+         }
+         return;
+@@ -320,6 +324,7 @@
+
+ static void sync_timer_hit(void *opaque)
+ {
++    enum AlbBin caller = alb_enter(ALB_TIMER);
+     RemotePort *s = REMOTE_PORT(opaque);
+     int64_t clk;
+     RemotePortDynPkt rsp;
+@@ -329,6 +334,7 @@
+         RP_TRACE("%s: sync while delaying a resp! clk=%lu\n", s->prefix, clk);
+         s->sync.need_sync = true;
+         rp_restart_sync_timer_bare(s);
++        alb_leave(caller);
+         return;
+     }
+
+@@ -346,6 +352,7 @@
+     s->doing_sync = false;
+
+     rp_restart_sync_timer_bare(s);
++    alb_leave(caller);
+ }
+
+ static char *rp_sanitize_prefix(RemotePort *s)

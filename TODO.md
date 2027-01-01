@@ -1,8 +1,8 @@
 # ALBATROSS · Remaining work
 
-**Round 9 checked the [host boundary](docs/host-bridge.md).** Next, isolate QEMU dispatch and timer overhead on the pinned polling boot. When Abdullah’s SPI reader is available, start with a single live conversion and observed read. Flight feedback and Level 1 remain open.
+**Round 10 measured [QEMU dispatch](docs/dispatch.md).** Retest the cached clock setting with identical-binary pairs. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
 
-[Latest engineering checkpoint](docs/PROGRESS.md#round-9--host-boundary-review) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
+[Latest engineering checkpoint](docs/PROGRESS.md#round-10--qemu-dispatch) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
 ## Where we stopped
 
@@ -43,7 +43,9 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 
 - [x] Check timeout priority across half-open grants and all five channels. Quantify energy and rpm errors against [finer integration](docs/interlock-audit.md#a-finer-control).
 - [x] Compare direct and LTO model builds with the [stepped SystemC reference](docs/host-bridge.md#active-rtl-experiment). Retain the default driver.
-- [ ] Measure GP0 setup, timer restart and translated execution exits in a separate [QEMU profile](docs/host-bridge.md#next-performance-experiment). Preserve both IRQ schedules.
+- [x] Measure GP0 setup, timer restart, unassigned time and TCG exits in a separate [QEMU profile](docs/dispatch.md#where-the-dispatch-time-went). Verify both IRQ schedules.
+- [x] Run alternating pinned pairs with clock flag caching, deferred packet encoding and buffered traces separately. Repeat with CPU contention.
+- [ ] Repeat the cache comparison against interleaved identical-binary pairs. Check whether the speed difference exceeds host variation.
 - [x] Propose a [shared Tern pack](docs/tern.md#one-pack-for-the-bench-and-deck) and trace its path through the battery monitor.
 - [ ] Evaluate power integration through off-grid losses and restarts. Check force, moment, energy and recorded electrical timing before revising the versioned model.
 - [ ] Verify a nominal compatibility path for both callers before adding a switchable loaded pack and checking 0x40 against terminal voltage and current.

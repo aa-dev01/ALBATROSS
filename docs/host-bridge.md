@@ -28,6 +28,8 @@ The [offline regression](../tests/polling.py) compares all 60 polling observatio
 
 ### Next performance experiment
 
+**Completed in [Round 10](dispatch.md).** The original plan below explains why the profile separates QEMU work from model evaluation.
+
 In the direct profile, model evaluation cost 0.821 s of 2.936 s, logging 0.471 s and the remaining dispatch and between-callback interval 1.232 s. The LTO values were 0.891, 0.651 and 1.408 s of 3.404 s. Timers include measurement overhead and preemption. Even removing the whole direct model bin with everything else fixed would yield only about 1.39×. The residual includes unsampled work and cannot be attributed entirely to QEMU.
 
 1. In a separate profile build, count and time translated execution exits, GP0 entry to `engine->access`, completion to `rp_restart_sync_timer` and timer callbacks in the [private emulator](../board/clock/direct.patch). Charge nested intervals once and report unassigned time. Pair wall with thread CPU time to expose descheduling.

@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 9 tests the host boundary before live acquisition. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 10 isolates QEMU dispatch costs. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -66,7 +66,11 @@ Abdullah wants a simulation people can explore and inspect on GitHub. Start at [
 
 ## Round 9 · Host boundary review
 
-The [active RTL study](host-bridge.md) retains the original clock path after an inconclusive optimization. The stock SPI controller gives 70 ns of deselect hold. The combined fixture checks a device timer and three edges at an exact grant boundary. Next isolate QEMU dispatch. Bind the first reader when available, then progress from acquisition to observed output and mechanical feedback. The [pack proposal](tern.md#one-pack-for-the-bench-and-deck) preserves the reference path.
+The [active RTL study](host-bridge.md) retains the original clock path after an inconclusive optimization. The stock SPI controller gives 70 ns of deselect hold. The combined fixture checks a device timer and three edges at an exact grant boundary. Bind the first reader when available, then progress from acquisition to observed output and mechanical feedback. The [pack proposal](tern.md#one-pack-for-the-bench-and-deck) preserves the reference path.
+
+## Round 10 · QEMU dispatch
+
+The [pinned study](dispatch.md) splits CPU time from elapsed time for one active diagnostic. All three isolated changes retained the recorded observations. Only the cached clock setting won every unloaded pair. Repeat it against identical-binary controls. Keep the default, battery model and live integration unchanged.
 
 ## Flight qualification
 
