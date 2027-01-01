@@ -1,0 +1,2774 @@
+{
+  "inputs": {
+    "hardware.dtb": "030e8f9e29b6f1d450291549f0de4ccfb2c3b41168fbef92f2d110d49a6904f4",
+    "firmware.elf": "e0230ddac0ee758ce4db1706dcdafdef528c0660d112933c265633e0243d8c99",
+    "clock-entry": "f331d7a6633d09a4d8e805c4ed4258614ecd18c74e5705dd80357fb15fb78da0",
+    "vzlab_arm_native.so": "926e1da51ddcff7e97e66faa6e587af357b727aa55ea9bbaad8b6e982251e805",
+    "qemu-clock": "09a7576ed9369025f4cc25ac61d42715fedd184cda432e284bdea8e5fced1fbd",
+    "qemu-direct": "a3be31f9e4951fef1638d0c3df37091872d8be9e888e64e199394496359cf79c",
+    "libclock-direct.so": "76084650ebb0a88c34fbaf8379912848f67829f9fac707b08f37872066703a81"
+  },
+  "calibration": {
+    "gaps_ns": [
+      3990,
+      3990
+    ],
+    "candidate_ns": 3990
+  },
+  "rows": [
+    {
+      "interval_ns": 1,
+      "syncs": 21014,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "f9c118e5719053db0b8a0ac47d3743b4291dd3fb2548c1cd304d55313291d9cc",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 2,
+      "syncs": 10425,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "d4284e35edd4b0ab84379e0a991acf0e864cb5c7d5773004f134a888946e9fa9",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3,
+      "syncs": 6985,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "279ad8b3029247bf86126ccb90d54a5e1ae4bc4ed2edf3c7c97bd382d949133d",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 4,
+      "syncs": 5205,
+      "insns": 8617,
+      "wait_ns": 3790,
+      "idle_ns": 12593,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4962,
+        "entry_ns": 4962,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4968,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "8cbe5482abbeef7bbef7ff7346c1fac12c8d77c8dd7154eb69cacbcf3a534946",
+        "irq.txt": "e5a2f17ed56b7a79b465908fb736a47ea439649d3bea4e16bc618785de264c18",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "15b8d54434347b3653a033830f8044f0be153295d37ac2a5ddd88d5d07aa6139"
+      }
+    },
+    {
+      "interval_ns": 5,
+      "syncs": 4079,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "29ca910e3e14652215d0da16c6471839b2726ba6003d3cbfc1f567bae1479da0",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 6,
+      "syncs": 3414,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "6fbae2db9d96617f99c07b8d99fe2ea1e524b43b214c3e932f5357691f282390",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 7,
+      "syncs": 2941,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "f0c59b06986e4d88432280d9e399870b01e6d5ea8aa9bd7170281f62eca59276",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 8,
+      "syncs": 2593,
+      "insns": 8617,
+      "wait_ns": 3790,
+      "idle_ns": 12593,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4962,
+        "entry_ns": 4962,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4968,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "f5dd0aa046a98543548572eb7cfb38fbdff5cf8c94278dd7b04924bc37602b06",
+        "irq.txt": "e5a2f17ed56b7a79b465908fb736a47ea439649d3bea4e16bc618785de264c18",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "15b8d54434347b3653a033830f8044f0be153295d37ac2a5ddd88d5d07aa6139"
+      }
+    },
+    {
+      "interval_ns": 10,
+      "syncs": 1967,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c859eec49c96b1957d3ec4ea80998e009ed610d12372ea4f26543d4f6cb40a6f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 11,
+      "syncs": 1790,
+      "insns": 8628,
+      "wait_ns": 3788,
+      "idle_ns": 12584,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4963,
+        "entry_ns": 4963,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4969,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "86af8a0d295032e4df9a625f93cb1faa997d59b3afb8e82d4035c2bd952e8a40",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 14,
+      "syncs": 1401,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c27a265f123165a0f8753aef0323f80429fdd3d62ee5890e842e5c2ec97ce9fc",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 15,
+      "syncs": 1308,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "b08ac011872fd1b9365b1a4d7a1a4031642413adaf6a7867f781a12792599826",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 16,
+      "syncs": 1226,
+      "insns": 8628,
+      "wait_ns": 3801,
+      "idle_ns": 12571,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4970,
+        "entry_ns": 4970,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4976,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "ff0a1073c90024bf35f7e854b8c886aba4a0a31ba1556a8284722af55993326a",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 19,
+      "syncs": 1031,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "4a03dc123ee00a28855a597e14244e973b2110e78e45e4189c39719089fad3b1",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 20,
+      "syncs": 981,
+      "insns": 8628,
+      "wait_ns": 3801,
+      "idle_ns": 12571,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4970,
+        "entry_ns": 4970,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4976,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "0b206e6eb309d1a559e77bbab864ae81916edf0410c3a953944e80f6b6d52642",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 21,
+      "syncs": 932,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "dfbe74748b2794bd16fadfcc6f9062f71ec220df801e0bc472e89e11ae9b3f22",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 22,
+      "syncs": 891,
+      "insns": 8639,
+      "wait_ns": 3806,
+      "idle_ns": 12555,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4974,
+        "entry_ns": 4974,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4980,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "8cc6d89b97acd6f7b36a8019d0b17bb02fa193babf50a5747056254530d7b543",
+        "irq.txt": "25f7fbe03366b576b85344d0f9ec037935fad0487f6a1ec1f6931ef7f28dcb83",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "1df3a6f66d9b0e6e2e34cf3852b49c18554febdf7c4632479200d2346a92e066"
+      }
+    },
+    {
+      "interval_ns": 30,
+      "syncs": 651,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "46f549de8367eba1e87bce631fe98a3b023838eff912f23ced43d41bc5494e83",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 31,
+      "syncs": 632,
+      "insns": 8628,
+      "wait_ns": 3802,
+      "idle_ns": 12570,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4969,
+        "entry_ns": 4969,
+        "pc": "1002f4",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4975,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "fad6cf144fefb2b28e1ab28c8134b2e3d3db1ed3780e9c6293f722aa6e910b5f",
+        "irq.txt": "c7724c75bd2fbefee648e660267ab92b6766b2ae418a4d4bc9a5d032cb47b798",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "8719cc0457872785c4bc17d379e2d075e105824c7b5f2dbea23b3d9558823fba"
+      }
+    },
+    {
+      "interval_ns": 35,
+      "syncs": 559,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "ed56fc01fe06bc05001eb54a9b6451bca84aa4b070b857664ceb981555960f55",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 36,
+      "syncs": 541,
+      "insns": 8628,
+      "wait_ns": 3805,
+      "idle_ns": 12567,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4966,
+        "entry_ns": 4966,
+        "pc": "100314",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4972,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "a2cab4de13733db6e182252e7b22da08fa7f83e83982549afefa9126b91757ed",
+        "irq.txt": "f4ef2c0d047946d582a49c447a76fc312c94771667f292646b9891ac34444c1b",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "e3552b5f1bdd9c6f1fe52aae95f3c20310aa0a919d96efde0b1dfeeefe8399ad"
+      }
+    },
+    {
+      "interval_ns": 38,
+      "syncs": 513,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "cf6ef3c18bac7804fb29a0cd0ab8491fdd9e5b0abdf21a69b4759bb5ae97579e",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 39,
+      "syncs": 500,
+      "insns": 8650,
+      "wait_ns": 3802,
+      "idle_ns": 12548,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4987,
+        "entry_ns": 4987,
+        "pc": "100310",
+        "edge_tick": 459,
+        "read_ns": 5010,
+        "bus_row": 23,
+        "tick": 462,
+        "clear_ns": 5060
+      },
+      "request_ns": 4993,
+      "ticks": [
+        462,
+        965,
+        1471
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "1e200426838b017b5342889e985aa82f89d60128cde7b4aea3fae151592aa191",
+        "bus.log.clock": "1cc850d5c5da603df1d5452f96e852e073fd960be8a2c675d1afe740ab90621a",
+        "irq.txt": "d337662d6ab6dad69c20899927f9c8f27bd1e6815186999ac1b873d2b99b1962",
+        "uart.log": "b8ed7bb114e2a85ee3c2a0755cc6013fda7c8b236df0b993d9d5ee521569068b",
+        "transfers": "f47b3cf3f7805df361f75907be6c1f94c05ec4ca77144e089e7ae03484a792bf"
+      }
+    },
+    {
+      "interval_ns": 42,
+      "syncs": 466,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "a0934234299d58950281f681ffc11b31a4396b14c4db74d3fc6def3e0ba675c5",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 43,
+      "syncs": 453,
+      "insns": 8628,
+      "wait_ns": 3802,
+      "idle_ns": 12570,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4969,
+        "entry_ns": 4969,
+        "pc": "1002f4",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4975,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "bc8611f22d1858226f6e4916ab2abb5d81b45d5a5b266340bcde8cf668e15ad7",
+        "irq.txt": "c7724c75bd2fbefee648e660267ab92b6766b2ae418a4d4bc9a5d032cb47b798",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "8719cc0457872785c4bc17d379e2d075e105824c7b5f2dbea23b3d9558823fba"
+      }
+    },
+    {
+      "interval_ns": 57,
+      "syncs": 341,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "7dda9666e2a698d597585355ad1e81e37021ace277bdb2b2ead9130ffc39b073",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 58,
+      "syncs": 336,
+      "insns": 8628,
+      "wait_ns": 3789,
+      "idle_ns": 12583,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4972,
+        "entry_ns": 4972,
+        "pc": "100300",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4978,
+      "ticks": [
+        460,
+        962,
+        1466
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "e22880eccc95bb6eeb95368dd658c6393d243c42fc6c4f05022c17043445b993",
+        "bus.log.clock": "2ee7c9d4ae21181875e5101ac6ee555e9f4f15576591431a8be1e1b7b4339f87",
+        "irq.txt": "b65d9a8b2d638d590b805627c47032137e940cc23817dd8c4c0c7f9c2a348930",
+        "uart.log": "78be820895164dd50c99deb43b29526ede9b8db28b18f4337f60dbfd81d3e3fb",
+        "transfers": "c466073b56102232a9caf0e2cc011f09cb2d345758f4a28a260fb689ecb14574"
+      }
+    },
+    {
+      "interval_ns": 70,
+      "syncs": 278,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "33bd5e517940058e08228899fd219750641cbd85329e95aadc84c0669b60d568",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 71,
+      "syncs": 275,
+      "insns": 8672,
+      "wait_ns": 3800,
+      "idle_ns": 12528,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 5017,
+        "entry_ns": 5017,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 5040,
+        "bus_row": 23,
+        "tick": 465,
+        "clear_ns": 5090
+      },
+      "request_ns": 5023,
+      "ticks": [
+        465,
+        967,
+        1476
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "397e6b242d85c6a663c10f17190453d9574abc551fd7e24d06d2def7a6645caf",
+        "bus.log.clock": "1e853d0487ed4a26d084ca8a9ad786cd0cb08ba56b8a4dfd3d0211b32107b102",
+        "irq.txt": "ce4d678b5884e079793189b33d1c4cee0d3c0409294b583253bcd00f6cb23d7e",
+        "uart.log": "1bfa469e59587d8109d27ea844633a9cf1de23a4dcd4fee6529b95c27666819d",
+        "transfers": "62c94a0ec30a828d9d2377630636e30425528e71e2cd850c7b8957bbd3618757"
+      }
+    },
+    {
+      "interval_ns": 95,
+      "syncs": 206,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "7c6c2a2786b3c3e6e1a8b528d73d6e0f39325a6156069c33a6863c7f0d6280e4",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 96,
+      "syncs": 203,
+      "insns": 8661,
+      "wait_ns": 3796,
+      "idle_ns": 12543,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 5002,
+        "entry_ns": 5002,
+        "pc": "1002f4",
+        "edge_tick": 459,
+        "read_ns": 5020,
+        "bus_row": 23,
+        "tick": 463,
+        "clear_ns": 5070
+      },
+      "request_ns": 5008,
+      "ticks": [
+        463,
+        966,
+        1473
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "95eed6955affb143895c5ad38e749fa3aa9e100911607f585b2b8bcea3a4bf2e",
+        "bus.log.clock": "013c0344a9f98822dbb1d32115b875941df1dbd558ed77e380b554a97164ec14",
+        "irq.txt": "af2f61e26fe50fdc6cdaf1fb9c6cf70eed4fa5fc468a7d827041474650677114",
+        "uart.log": "9a6be96b28c37dbe999139e8b7160680a37d82f8dbbaa10ac575c4da47487892",
+        "transfers": "fc80aeea9dddaff92f14ab1e8202ece4a8eca40cc5516b2c4d54ae66c9b09a0c"
+      }
+    },
+    {
+      "interval_ns": 105,
+      "syncs": 185,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "ebfdba46114881142e60e54a2a4d47de5f3fcff789a4281eda2956da524f3c1f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 106,
+      "syncs": 184,
+      "insns": 8661,
+      "wait_ns": 3800,
+      "idle_ns": 12539,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4998,
+        "entry_ns": 4998,
+        "pc": "100310",
+        "edge_tick": 459,
+        "read_ns": 5020,
+        "bus_row": 23,
+        "tick": 463,
+        "clear_ns": 5070
+      },
+      "request_ns": 5004,
+      "ticks": [
+        463,
+        966,
+        1473
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "95eed6955affb143895c5ad38e749fa3aa9e100911607f585b2b8bcea3a4bf2e",
+        "bus.log.clock": "bac800bc1d94535f151ef431a68decb23a0ca300fc9e6b9692f3b27fe847e59b",
+        "irq.txt": "4416ded6a6f7982aa7f31e46d471ff0f09b2725ae80154fefd31c38becb6f118",
+        "uart.log": "9a6be96b28c37dbe999139e8b7160680a37d82f8dbbaa10ac575c4da47487892",
+        "transfers": "0919a5475e8ffd5f0fb6f7cb76183c542797fd17d30a1241aebd9a4f0d87f6e2"
+      }
+    },
+    {
+      "interval_ns": 114,
+      "syncs": 170,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "b1792c4445aa65614a65468f1f5945e6ad457b21892baebaecb4ca408c78b9b5",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 115,
+      "syncs": 168,
+      "insns": 8650,
+      "wait_ns": 3804,
+      "idle_ns": 12546,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4995,
+        "entry_ns": 4995,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 5020,
+        "bus_row": 23,
+        "tick": 463,
+        "clear_ns": 5070
+      },
+      "request_ns": 5001,
+      "ticks": [
+        463,
+        965,
+        1472
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "983ceea3fa95c994b28bf97daeb8386363f55555d725201673aaeecdf992fbde",
+        "bus.log.clock": "3052740ad0114a2a4aa220e4533034a130864b0fbf42329f0912141e25963fe1",
+        "irq.txt": "5ff9cc380743b1471fb7a25d571e9133248c87a982b939f7249a17b0f08c1bc2",
+        "uart.log": "bdc11459da308114ae81629ea96acc3951fd87cdcda0182981816426defbbb89",
+        "transfers": "97a0cf1ea9c7813c4cde59e5801f0a9af2acd2cc433510d0e89aad537bc3990e"
+      }
+    },
+    {
+      "interval_ns": 133,
+      "syncs": 146,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "a1f2dd0bcfb13ef7b9ec0e0608a00b93eb21b10a2cfed87ecc9b044232196305",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 134,
+      "syncs": 145,
+      "insns": 8650,
+      "wait_ns": 3799,
+      "idle_ns": 12551,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4990,
+        "entry_ns": 4990,
+        "pc": "1002f0",
+        "edge_tick": 459,
+        "read_ns": 5010,
+        "bus_row": 23,
+        "tick": 462,
+        "clear_ns": 5060
+      },
+      "request_ns": 4996,
+      "ticks": [
+        462,
+        965,
+        1471
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "1e200426838b017b5342889e985aa82f89d60128cde7b4aea3fae151592aa191",
+        "bus.log.clock": "ed9a9005aff992a6633e61cdc4356b54475281cd6bbd5a8ffc3196cb213472cd",
+        "irq.txt": "0f4b123a6e43e580ec227060cd229b4bcf5ead13631bfbaeb3341028785cc775",
+        "uart.log": "b8ed7bb114e2a85ee3c2a0755cc6013fda7c8b236df0b993d9d5ee521569068b",
+        "transfers": "9b9a00a0198857beb1429655c286b6c2766e38f928523dbdb606ce68c944ea57"
+      }
+    },
+    {
+      "interval_ns": 190,
+      "syncs": 102,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "9f645040661f9c150d555483dba70fbc0503010556f2cb29e0a16d6bb75c6923",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 191,
+      "syncs": 102,
+      "insns": 8639,
+      "wait_ns": 3799,
+      "idle_ns": 12562,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4981,
+        "entry_ns": 4981,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4987,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "52939dff221a9e10eff7d450d20b0c46d47d970628b5d452af5c3b993ee50a44",
+        "irq.txt": "5941bab53ebcabf53ba7395f2ba71978dfb6ddd0a916d5c1ce6c5c1594146e7b",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "5f14adca6295eede323ebc48c3f0687a1e8ccb540e4ff137da791e45b4deb7d8"
+      }
+    },
+    {
+      "interval_ns": 210,
+      "syncs": 92,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "dc6f2190d2ce48da49873b160bac86c35015920ba81ce39bfe932fd4dfaedd18",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 211,
+      "syncs": 92,
+      "insns": 8639,
+      "wait_ns": 3801,
+      "idle_ns": 12560,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4979,
+        "entry_ns": 4979,
+        "pc": "1002f0",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4985,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "eb11006a07d5b506f1235c470686a68f88a81dc29047ce9f49924eec8e0ba9e6",
+        "irq.txt": "40e7707ac105b2f0487b24fdf4289d1e6a1c309efb4ae80d3e7d29c0b38f5a6a",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "36a59baf3df2cccc70016ae32291a73e7ce418a27c41b1f0c21a1b7a4304a6f7"
+      }
+    },
+    {
+      "interval_ns": 266,
+      "syncs": 72,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "824ef229a20b9a1fb3e7859c20adb663dec915f4b201d11a911a3511349f9e5a",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 267,
+      "syncs": 72,
+      "insns": 8639,
+      "wait_ns": 3805,
+      "idle_ns": 12556,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4975,
+        "entry_ns": 4975,
+        "pc": "10030c",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4981,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "ea1be45f8c3c660fe7dfee6dff3bb808fe99c1f18b59081720f1cac15f588ca2",
+        "irq.txt": "b6fc260b5adaca9b97b2e558d8ab2644f35c26a0ac89ec4e555119cd94a07344",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "3f909b02bc66cedbb75af2bc2fed734e1fd8dd5966cef17978fbee5343d028bf"
+      }
+    },
+    {
+      "interval_ns": 285,
+      "syncs": 68,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "ae36ca433d938806f5c400dedb7f3b2e1ff8531683fbc57313397f47f0cbc3a5",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 286,
+      "syncs": 68,
+      "insns": 8639,
+      "wait_ns": 3806,
+      "idle_ns": 12555,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4974,
+        "entry_ns": 4974,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4980,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "4a4660b42ff932d3997762f0e5301ef92c934a25200441176f7062fdeabdb9e3",
+        "irq.txt": "25f7fbe03366b576b85344d0f9ec037935fad0487f6a1ec1f6931ef7f28dcb83",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "1df3a6f66d9b0e6e2e34cf3852b49c18554febdf7c4632479200d2346a92e066"
+      }
+    },
+    {
+      "interval_ns": 399,
+      "syncs": 47,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "785d064f2c7f254e2ed5d650c94c5309f45ab7d642fda07bf17a018ccc88eca2",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 400,
+      "syncs": 47,
+      "insns": 8628,
+      "wait_ns": 3801,
+      "idle_ns": 12571,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4970,
+        "entry_ns": 4970,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4976,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "fac342c44b8312bddd849e336251fd50a17b4141d76a60119b6b6561852b7ca7",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 570,
+      "syncs": 34,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c8fbc795db4c82f776ff242494384bbb85af5877868e04527f6d1eb904ed7255",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 571,
+      "syncs": 34,
+      "insns": 8628,
+      "wait_ns": 3804,
+      "idle_ns": 12568,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4967,
+        "entry_ns": 4967,
+        "pc": "100318",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4973,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "bbbae037b575c37056b7ab605f429b8d4c9e1537c1f956862e49be9ac02897b0",
+        "irq.txt": "db46dd63e3376c89cb42ba0e7358122e6d733a805abc875effd41e2346abbe3f",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "d9dcdc0e4b00628d714b2dc6a0beeb5d97820f769f35e05048c84856ac735300"
+      }
+    },
+    {
+      "interval_ns": 665,
+      "syncs": 29,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5c1e01d7e94f8cded27c2e7a0d46d35b4f76a3181e9361d249a6070b1bdebc0c",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 666,
+      "syncs": 29,
+      "insns": 8628,
+      "wait_ns": 3805,
+      "idle_ns": 12567,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4966,
+        "entry_ns": 4966,
+        "pc": "100314",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4972,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "11554a8b0d980004e4f05c4364f943856f973d1ae610c3d372b962da9fcf8c45",
+        "irq.txt": "f4ef2c0d047946d582a49c447a76fc312c94771667f292646b9891ac34444c1b",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "e3552b5f1bdd9c6f1fe52aae95f3c20310aa0a919d96efde0b1dfeeefe8399ad"
+      }
+    },
+    {
+      "interval_ns": 798,
+      "syncs": 23,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c62c43ba2733bbaf0a86c0523700396c116628508a322724a9511ea4f2c81144",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 799,
+      "syncs": 23,
+      "insns": 8628,
+      "wait_ns": 3806,
+      "idle_ns": 12566,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4965,
+        "entry_ns": 4965,
+        "pc": "100310",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4971,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "00bfeaa40345ce3762c321f3e6790b064b02d5bf930fe833c831536527e4a52b",
+        "irq.txt": "1cc84348ecef9e1104ac8b4a82888df8916db82fe0c8c666d62854a884ce53f8",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "cdc03828f06a079b80a9f0326cba98dd41b82b4bd7d4f05e5845833f03a24a34"
+      }
+    },
+    {
+      "interval_ns": 1000,
+      "syncs": 18,
+      "insns": 8628,
+      "wait_ns": 3801,
+      "idle_ns": 12571,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4970,
+        "entry_ns": 4970,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4976,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "1bc245b410e85c9007ea3556411114b1e11aeff43f52a2b420184596c536f9ff",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 1330,
+      "syncs": 14,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "a8e9e0469aac09e0c97a03b374950e9ab66d52c9f9825487dc33f19b606b61c0",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 1331,
+      "syncs": 14,
+      "insns": 8628,
+      "wait_ns": 3788,
+      "idle_ns": 12584,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4963,
+        "entry_ns": 4963,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4969,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "f94d1b42c94cfb3f8ac66f46cd2c00fd8c07c488e2696cdd02e25104425c188f",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 1995,
+      "syncs": 9,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "60bb885ab86f0f0e28df0e226dcb4051d217e444ffd12358bd5ccee6600abd4f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 1996,
+      "syncs": 9,
+      "insns": 8617,
+      "wait_ns": 3790,
+      "idle_ns": 12593,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4962,
+        "entry_ns": 4962,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4968,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "119f0e3c656b75f3b68fa11089521588e8af35a1640bd8516eb4a5b65b22b21d",
+        "irq.txt": "e5a2f17ed56b7a79b465908fb736a47ea439649d3bea4e16bc618785de264c18",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "15b8d54434347b3653a033830f8044f0be153295d37ac2a5ddd88d5d07aa6139"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "syncs": 5,
+      "insns": 8617,
+      "wait_ns": 3802,
+      "idle_ns": 12581,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4960,
+        "entry_ns": 4960,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4966,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": true,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5b25888b7204ba08bc32d13517419f1a3d05c2b919bac7de63a6f2f3ca39893e",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "syncs": 5,
+      "insns": 8617,
+      "wait_ns": 3791,
+      "idle_ns": 12592,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4961,
+        "entry_ns": 4961,
+        "pc": "100300",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4967,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "9a771a0565c141b39bd0133e7e201cf0a0aae717cb752dd37f61e12267b4103e",
+        "irq.txt": "b92b2bdac57bdfb562921081c810a1004d9d0ba6f2c301a697f42e2448b12e11",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "dd2d7c0fc8c936e60c4cf1f162ec1d6d4dc21425041ea0f77e858c7a358450d3"
+      }
+    },
+    {
+      "interval_ns": 3992,
+      "syncs": 5,
+      "insns": 8617,
+      "wait_ns": 3790,
+      "idle_ns": 12593,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4962,
+        "entry_ns": 4962,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4968,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "a264ccc861bcf6161921e289d024765765d232962007983d518f32a31a094666",
+        "irq.txt": "e5a2f17ed56b7a79b465908fb736a47ea439649d3bea4e16bc618785de264c18",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "15b8d54434347b3653a033830f8044f0be153295d37ac2a5ddd88d5d07aa6139"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3788,
+      "idle_ns": 12584,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4963,
+        "entry_ns": 4963,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 4980,
+        "bus_row": 23,
+        "tick": 459,
+        "clear_ns": 5030
+      },
+      "request_ns": 4969,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5b945c037d1b4f711b89eadff25003695af87281fb77b7a369a27bae7be725f9",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 3994,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3807,
+      "idle_ns": 12565,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4964,
+        "entry_ns": 4964,
+        "pc": "10030c",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4970,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "97b4c93d7f34ddce94a69e03b0145eecd4a8a95ed9ea76c2caf6c4dfecb79287",
+        "irq.txt": "2f4e999cc4520933c3fc0180eb6e0c818f3e6f1633c2917cbaca52054b729957",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "07ec670f4a6a6e148e4b3086110f82e170b880b6d274ec2ccac00465b319e368"
+      }
+    },
+    {
+      "interval_ns": 3995,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3806,
+      "idle_ns": 12566,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4965,
+        "entry_ns": 4965,
+        "pc": "100310",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4971,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "1b852d21bc4090debe640b40f68ca6df6ff220ba9954a2819b208031d78a7d65",
+        "irq.txt": "1cc84348ecef9e1104ac8b4a82888df8916db82fe0c8c666d62854a884ce53f8",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "cdc03828f06a079b80a9f0326cba98dd41b82b4bd7d4f05e5845833f03a24a34"
+      }
+    },
+    {
+      "interval_ns": 3996,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3805,
+      "idle_ns": 12567,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4966,
+        "entry_ns": 4966,
+        "pc": "100314",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4972,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "27f1805447c8f98ff410b93524e2a02fc7e38c30ed02abfe8a6ab780e67b1bc7",
+        "irq.txt": "f4ef2c0d047946d582a49c447a76fc312c94771667f292646b9891ac34444c1b",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "e3552b5f1bdd9c6f1fe52aae95f3c20310aa0a919d96efde0b1dfeeefe8399ad"
+      }
+    },
+    {
+      "interval_ns": 3997,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3804,
+      "idle_ns": 12568,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4967,
+        "entry_ns": 4967,
+        "pc": "100318",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4973,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "1228be5609ab328210240996d95c81858a39822cb4b2a3bd3bf5b188d59ac191",
+        "irq.txt": "db46dd63e3376c89cb42ba0e7358122e6d733a805abc875effd41e2346abbe3f",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "d9dcdc0e4b00628d714b2dc6a0beeb5d97820f769f35e05048c84856ac735300"
+      }
+    },
+    {
+      "interval_ns": 3998,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3803,
+      "idle_ns": 12569,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4968,
+        "entry_ns": 4968,
+        "pc": "1002f0",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4974,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "0629ab204dc49971751f450e73ca6ed44923cb9232d648620c531aa0170c6dfa",
+        "irq.txt": "3290b1dc1da5448ced7f9bdfa0946a0e6a4cbcf587f6924728fc86a320c84470",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "eea6acb5bdd2f48b4df2e2fa8026889277491b20abad26fe84d52cbc017d91e2"
+      }
+    },
+    {
+      "interval_ns": 3999,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3802,
+      "idle_ns": 12570,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4969,
+        "entry_ns": 4969,
+        "pc": "1002f4",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4975,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "0a1bdb933f46a287d2c8dfe0aa61ef2c46d350bc60ba264d5deae0b904316723",
+        "irq.txt": "c7724c75bd2fbefee648e660267ab92b6766b2ae418a4d4bc9a5d032cb47b798",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "8719cc0457872785c4bc17d379e2d075e105824c7b5f2dbea23b3d9558823fba"
+      }
+    },
+    {
+      "interval_ns": 4000,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3801,
+      "idle_ns": 12571,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4970,
+        "entry_ns": 4970,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4976,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "a3d6bb3f16ee1f7d386499d59d283598aad2684694de08c84e1050d91884cab7",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3800,
+      "idle_ns": 12572,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4971,
+        "entry_ns": 4971,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4977,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "b558a88328c90892242b96c03e9777bf0eaa1dcd4e36af7406dc41b3d3ca4b3f",
+        "irq.txt": "3bbe64a4cb17524e04cacc1d9a6b7f8b476a957a1b8bb139c4a6b7428926f2ca",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "f1c58e1bae7549824dedb3d4c0d1c2d5bd25d724ca3295c23c6f6be87b2206ae"
+      }
+    },
+    {
+      "interval_ns": 4002,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3789,
+      "idle_ns": 12583,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4972,
+        "entry_ns": 4972,
+        "pc": "100300",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4978,
+      "ticks": [
+        460,
+        962,
+        1466
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "e22880eccc95bb6eeb95368dd658c6393d243c42fc6c4f05022c17043445b993",
+        "bus.log.clock": "efa42b28748e7d7d5e121968a0d9e8e652fc09fae1ad78c92aab969cebc49f09",
+        "irq.txt": "b65d9a8b2d638d590b805627c47032137e940cc23817dd8c4c0c7f9c2a348930",
+        "uart.log": "78be820895164dd50c99deb43b29526ede9b8db28b18f4337f60dbfd81d3e3fb",
+        "transfers": "c466073b56102232a9caf0e2cc011f09cb2d345758f4a28a260fb689ecb14574"
+      }
+    },
+    {
+      "interval_ns": 4003,
+      "syncs": 5,
+      "insns": 8628,
+      "wait_ns": 3788,
+      "idle_ns": 12584,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4973,
+        "entry_ns": 4973,
+        "pc": "100304",
+        "edge_tick": 459,
+        "read_ns": 4990,
+        "bus_row": 23,
+        "tick": 460,
+        "clear_ns": 5040
+      },
+      "request_ns": 4979,
+      "ticks": [
+        460,
+        962,
+        1466
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "e22880eccc95bb6eeb95368dd658c6393d243c42fc6c4f05022c17043445b993",
+        "bus.log.clock": "245d4bd5e2c3da807b1eb8fd3a340418d5425016679e1a8872e78cca8c2452de",
+        "irq.txt": "2ad4ff7894954dcef7a98417c16b2f6866f95d10cd40309c27fd59e0d3b0b56a",
+        "uart.log": "78be820895164dd50c99deb43b29526ede9b8db28b18f4337f60dbfd81d3e3fb",
+        "transfers": "af2689d40a8a250f4815e8c9ac9605aca9f468de1133337c13494356c3ef51cf"
+      }
+    },
+    {
+      "interval_ns": 4004,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3806,
+      "idle_ns": 12555,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4974,
+        "entry_ns": 4974,
+        "pc": "100308",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4980,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "856c03592ad121d44fe535c8807e54b9ca713a9bde7af893c657c455e8eb7b49",
+        "irq.txt": "25f7fbe03366b576b85344d0f9ec037935fad0487f6a1ec1f6931ef7f28dcb83",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "1df3a6f66d9b0e6e2e34cf3852b49c18554febdf7c4632479200d2346a92e066"
+      }
+    },
+    {
+      "interval_ns": 4005,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3805,
+      "idle_ns": 12556,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4975,
+        "entry_ns": 4975,
+        "pc": "10030c",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4981,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "727c422150ff3fc6627da5d35dfc682a8fb5d0388590b8f7cdd2438bb7a768b5",
+        "irq.txt": "b6fc260b5adaca9b97b2e558d8ab2644f35c26a0ac89ec4e555119cd94a07344",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "3f909b02bc66cedbb75af2bc2fed734e1fd8dd5966cef17978fbee5343d028bf"
+      }
+    },
+    {
+      "interval_ns": 4006,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3804,
+      "idle_ns": 12557,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4976,
+        "entry_ns": 4976,
+        "pc": "100310",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4982,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "c9bf1a39441a8ad57f54620d2c351953918cdbd4c809d9fa19b09deeee133257",
+        "irq.txt": "1fe614cc5ff817c8f6aa8597b16d5155b3c88911167c60f0ef9848e42e6e9e50",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "9bd88b3c84e6d7c7144e269c4915ef400acefe1cff0a53f5623f4713dcd93a7a"
+      }
+    },
+    {
+      "interval_ns": 4007,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3803,
+      "idle_ns": 12558,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4977,
+        "entry_ns": 4977,
+        "pc": "100314",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4983,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "9726d26249b13c0ae56d2d1472cb380c1670b8fe6bd42268cbb08763dded94c4",
+        "irq.txt": "b832532ba351b299062cbe2645ecb41b8c1837fe48ca62882374e451bd0bd8e6",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "b4cd0221d20681d1bf6b20c4bfcf043cbb3cc65540fdaba6e064d9184209828d"
+      }
+    },
+    {
+      "interval_ns": 4008,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3802,
+      "idle_ns": 12559,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4978,
+        "entry_ns": 4978,
+        "pc": "100318",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4984,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "79b13724eae6a3cbf0173e9d5385723e9e89144bf7489c43a5b5ee35b03a9a1e",
+        "irq.txt": "b272bc56ca1b75af3ce086611f46110e2b61c45af108ede4f9117c8428cd8e47",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "f7865962876d5841f5885f6321a9491c8e7d103068efad0de4ef41ed107639a3"
+      }
+    },
+    {
+      "interval_ns": 4009,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3801,
+      "idle_ns": 12560,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4979,
+        "entry_ns": 4979,
+        "pc": "1002f0",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4985,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "cf7c70e000a1c7ad2cadb462ed471476dacbaf87cca5d20804619ba0679ede48",
+        "irq.txt": "40e7707ac105b2f0487b24fdf4289d1e6a1c309efb4ae80d3e7d29c0b38f5a6a",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "36a59baf3df2cccc70016ae32291a73e7ce418a27c41b1f0c21a1b7a4304a6f7"
+      }
+    },
+    {
+      "interval_ns": 4010,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3800,
+      "idle_ns": 12561,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4980,
+        "entry_ns": 4980,
+        "pc": "1002f4",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4986,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "105d921bda4987d740ee96b926ad201e00e901734cf6320c55ae33f8b91cbf95",
+        "irq.txt": "4c9d8fcaca85b18aea361a3b597093bcf8253d2c7a9bb8a03752ccd529a92d76",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "37fe197703e04d487534335541862bf69e7ecd96457c2a2757586816cca97e48"
+      }
+    },
+    {
+      "interval_ns": 4011,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3799,
+      "idle_ns": 12562,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4981,
+        "entry_ns": 4981,
+        "pc": "1002f8",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4987,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "48bfa5af606d91acd122712510ae3e1c217603691fc32d2c9ed2a452fa688490",
+        "irq.txt": "5941bab53ebcabf53ba7395f2ba71978dfb6ddd0a916d5c1ce6c5c1594146e7b",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "5f14adca6295eede323ebc48c3f0687a1e8ccb540e4ff137da791e45b4deb7d8"
+      }
+    },
+    {
+      "interval_ns": 4012,
+      "syncs": 5,
+      "insns": 8639,
+      "wait_ns": 3798,
+      "idle_ns": 12563,
+      "previous_ns": 970,
+      "first": {
+        "mode": "compute",
+        "edge_ns": 4960,
+        "receipt_ns": 4982,
+        "entry_ns": 4982,
+        "pc": "1002fc",
+        "edge_tick": 459,
+        "read_ns": 5000,
+        "bus_row": 23,
+        "tick": 461,
+        "clear_ns": 5050
+      },
+      "request_ns": 4988,
+      "ticks": [
+        461,
+        964,
+        1469
+      ],
+      "match": false,
+      "sha256": {
+        "bus.log": "5d2a9b53f49e644df56fdb240d6face06a332a6d807f52ddeb1d898943f2629d",
+        "bus.log.clock": "b51bd0af903e51d9ea9f0611aee95664e8657a940e567531f4da7ded64012c83",
+        "irq.txt": "3f0ca9f65d9f4274a9343560ad9393225cdd4b1795fe737ac0d18b879ad9a13a",
+        "uart.log": "f80dcc640b5548f5c9f2f8923b58c0bd3453115aac1b51d77a46874b3fc4a0eb",
+        "transfers": "f0b4fe3f1b5004e55c2dd5c4e5da206d7d3d21dc2b388c23b7fe3a0c3e132e8e"
+      }
+    }
+  ]
+}

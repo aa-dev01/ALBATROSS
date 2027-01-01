@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 12 measured [off-grid shutdown and restart](restart.md). Next, map the IRQ timing split.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-12--cut-and-restart). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 13 mapped [interrupt alignment](irq-alignment.md). Next, check whether added holds can change IRQ delivery.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-13--same-bus-different-instruction). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -288,9 +288,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Starting at `2fdebe7`, [ran 60 integrations](restart.md#reproduce) under `runs/restart.EfmoGm35`. Added a read-only propulsion roll moment accessor. Checked the five edge sequences against the existing recorder, including nominal energy draw and publication at 110 ms. The two late cuts benefit from averaging, but the early 85 ms restart has a slightly larger rpm error and the mean biases current by 14–15 counts. The experiment leaves all production integration and sensor behavior unchanged.
 - `./tools/cloud-test.sh` passed 23/23, archive checks, four exact replay pairs, 96,000 Iron Bird rows and five laptop hashes. Built with two jobs. Ran `ctest --test-dir build/native -j2 --no-tests=error --output-on-failure` (33/33) and the same in `build/cloud-board` (42/42), software GL and dummy audio, no skips. The saved CSV also passed the recorder check. No new Level 0 pair, live bridge or loaded pack.
 
+## Round 13 · Same bus, different instruction
+
+- [Reproduce the 162 boots](irq-alignment.md#reproduce). The raw run at `runs/irq.njcRd5kQ/study` used the same driver, firmware and model hashes as Round 10. Every SystemC/direct pair matched. Only 32 of 81 intervals kept the cross-interval observations. At 11, 1,331 and 3,993 ns, all bus and UART bytes matched despite a different interrupted instruction. Saved a small [counterexample](evidence/clock/same-uart).
+- `python3 tools/irq_alignment.py --verify runs/irq.njcRd5kQ/study` reproduced the report from raw logs. Three new offline tests passed with and without a board build. `python3 tests/clock_diff.py` passed 12 tests and `python3 tests/clock_contract.py contract build/cloud` passed. Full suites last ran in Round 12. New scripts and evidence only. No timing claims or default changes.
+
 ## Next independent work
 
-- Test the [3,990 ns alignment](clock.md#finding-a-shorter-replay) against its divisors and neighboring intervals. Compare the interrupted PC, GP0 request, read completion and UART independently on both drivers.
+- Compare holds inside and outside the delay from RTL assertion to IRQ receipt. Preserve existing lockstep references and check every intermediate handshake.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

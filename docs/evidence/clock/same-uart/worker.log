@@ -1,0 +1,6 @@
+
+        SystemC 3.0.2-Accellera --- Dec 29 2026 11:24:19
+        Copyright (c) 1996-2025 by all Contributors,
+        ALL RIGHTS RESERVED
+PINS ar=152 r=152 aw=32 w=32 b=32
+STOP peer_ns=25000 systemc_ps=25000000 transactions=184 wait_ns=3788 syncs=5 wall_ns=17768993

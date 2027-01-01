@@ -106,6 +106,8 @@ Across intervals the comparison includes raw UART and bus records, every GP0 sta
 
 **A 43.8× speedup for this diagnostic** compares the baseline clean medians at 1 ns and 3,990 ns. It excludes calibration. This only works for the observed timer sequence. At 3,991 ns the first handler interrupted a different PC, even though its read returned the same tick. The clock setting belongs in every replay identity. Never apply the learned value to a new aircraft or fault scenario without its own reference check.
 
+The [81-interval follow-up](irq-alignment.md) gives a stronger counterexample. At 3,993 ns the complete UART and bus logs match the reference and the first exception interrupts a different instruction.
+
 ## Five milliseconds of useful work
 
 The 1,000 ns setting here is the original lab interval. The workloads use the existing, hash-checked [CPU fixtures](cpu.md). The spin case enters the NOP and branch at `0x1001c8` with the RTL continuously clocked in reset. Polling boots the original blink example and uses the running AXI peripheral. Both workloads evaluate the FPGA clock continuously.
