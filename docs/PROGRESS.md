@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 13 mapped [interrupt alignment](irq-alignment.md). Next, check whether added holds can change IRQ delivery.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-13--same-bus-different-instruction). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 14 tested [diagnostic holds](irq-holds.md). Next, investigate startup before the first instruction.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-14--observer-timing). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -293,9 +293,15 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Reproduce the 162 boots](irq-alignment.md#reproduce). The raw run at `runs/irq.njcRd5kQ/study` used the same driver, firmware and model hashes as Round 10. Every SystemC/direct pair matched. Only 32 of 81 intervals kept the cross-interval observations. At 11, 1,331 and 3,993 ns, all bus and UART bytes matched despite a different interrupted instruction. Saved a small [counterexample](evidence/clock/same-uart).
 - `python3 tools/irq_alignment.py --verify runs/irq.njcRd5kQ/study` reproduced the report from raw logs. Three new offline tests passed with and without a board build. `python3 tests/clock_diff.py` passed 12 tests and `python3 tests/clock_contract.py contract build/cloud` passed. Full suites last ran in Round 12. New scripts and evidence only. No timing claims or default changes.
 
+## Round 14 · Observer timing
+
+- [Reproduce the 50 boots](irq-holds.md#reproduce). The first batch stopped before the guest ran in the 3,990 ns sync / 10 ns hold case. The SystemC worker reported connection refused while the launcher timed out in QMP. Preserved that incomplete capture. A fresh complete run at `runs/holds.9naMOeNd/repeat` passed `python3 tools/irq_holds.py --verify runs/holds.9naMOeNd/repeat`.
+- Eight of 20 stepped schedules changed the uninterrupted observations. SystemC and direct agreed within all 25 schedules. The archived tests check the divergence at the WFI interrupt even when the bus and UART agree. No lockstep acceptance rule or schedule changed.
+- `./tools/cloud-test.sh` passed 23/23, all archived checks including both new hold tests, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. Ran the inspector on the 8 and 10 ns cases. First change at GP0 request 180. Native and board suites last ran in Round 12.
+
 ## Next independent work
 
-- Compare holds inside and outside the delay from RTL assertion to IRQ receipt. Preserve existing lockstep references and check every intermediate handshake.
+- Reproduce a socket that is bound before listen. Test bounded recovery before the first connection. Keep the guest paused and retain the original clock traces.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

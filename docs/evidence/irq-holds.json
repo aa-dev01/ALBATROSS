@@ -1,0 +1,849 @@
+{
+  "inputs": {
+    "hardware.dtb": "030e8f9e29b6f1d450291549f0de4ccfb2c3b41168fbef92f2d110d49a6904f4",
+    "firmware.elf": "e0230ddac0ee758ce4db1706dcdafdef528c0660d112933c265633e0243d8c99",
+    "clock-entry": "f331d7a6633d09a4d8e805c4ed4258614ecd18c74e5705dd80357fb15fb78da0",
+    "vzlab_arm_native.so": "926e1da51ddcff7e97e66faa6e587af357b727aa55ea9bbaad8b6e982251e805",
+    "qemu-clock": "09a7576ed9369025f4cc25ac61d42715fedd184cda432e284bdea8e5fced1fbd",
+    "qemu-direct": "a3be31f9e4951fef1638d0c3df37091872d8be9e888e64e199394496359cf79c",
+    "libclock-direct.so": "76084650ebb0a88c34fbaf8379912848f67829f9fac707b08f37872066703a81"
+  },
+  "rows": [
+    {
+      "interval_ns": 1000,
+      "hold_ns": 0,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4970,
+        10000,
+        15040
+      ],
+      "pc": "1002f8",
+      "syncs": 18,
+      "windows": {
+        "reads": 152,
+        "writes": 32
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "1bc245b410e85c9007ea3556411114b1e11aeff43f52a2b420184596c536f9ff",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 1000,
+      "hold_ns": 8,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1466
+      ],
+      "entries": [
+        4960,
+        9990,
+        15024
+      ],
+      "pc": "1002fc",
+      "syncs": 2617,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 2602,
+          "transfer": 475,
+          "reply": 48
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "33ff5894cafbcdd5f60ba551cc63541f7b6d1b01640153897d546d396443dc76",
+        "bus.log.clock": "e5e067290825e5d8e710f46d74df155f094f7437802992993244cf62ee8736fb",
+        "irq.txt": "548d163b0e283d1ed9e93b08d6e6768ac6a2858b6f3eb222e2dd03c1178879c0",
+        "uart.log": "2b4b23d9ad333b9279257b9098859af0bccda77a0fa70a8b87bd171a5c7d49d6",
+        "transfers": "18af6ab5791c953bdf1dc63577b924d1d44201dc7e494a877a92eca19c6b17b2"
+      }
+    },
+    {
+      "interval_ns": 1000,
+      "hold_ns": 10,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 1967,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 1967,
+          "transfer": 349,
+          "reply": 184
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c859eec49c96b1957d3ec4ea80998e009ed610d12372ea4f26543d4f6cb40a6f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 1000,
+      "hold_ns": 25,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4970,
+        10000,
+        15040
+      ],
+      "pc": "1002f8",
+      "syncs": 836,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 819,
+          "reply": 40,
+          "transfer": 141
+        },
+        "held_reads": 56,
+        "held_writes": 24
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "aa622eaef801c291c12b3c6ccb5a7c86e4867ded13176e6a36b0aea739ec5ac0",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 1000,
+      "hold_ns": 5000,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4970,
+        10000,
+        15040
+      ],
+      "pc": "1002f8",
+      "syncs": 21,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 4,
+          "reply": 1
+        },
+        "held_reads": 0,
+        "held_writes": 0
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "68e37ec9fcc7a4b41c61db5e033368ebad57ee332b5b36e00e9d9798c2592353",
+        "irq.txt": "32ffd9c6f8e847e0b5f36d350b3e7afa02a1419bdc56920b238a7670dde0a865",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "6c68b973b312f9c08718ccb1005c19b70ce46beeb61b11ba6e224f10f50c22af"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "hold_ns": 0,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 5,
+      "windows": {
+        "reads": 152,
+        "writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5b25888b7204ba08bc32d13517419f1a3d05c2b919bac7de63a6f2f3ca39893e",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "hold_ns": 8,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 2606,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 2603,
+          "transfer": 473,
+          "reply": 49
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "af47080c812f318a221a17518e90fc12d44d1275c86b6f4fe083a5426962ab93",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "hold_ns": 10,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 1967,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 1967,
+          "transfer": 349,
+          "reply": 184
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "c859eec49c96b1957d3ec4ea80998e009ed610d12372ea4f26543d4f6cb40a6f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "hold_ns": 25,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 820,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 817,
+          "reply": 38,
+          "transfer": 145
+        },
+        "held_reads": 61,
+        "held_writes": 23
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "7bfeacd1ea890f9fbb13594eafc90b725df19f38bf4dd48228775507775dcd48",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3990,
+      "hold_ns": 5000,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 7,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "transfer": 2,
+          "sync": 3
+        },
+        "held_reads": 2,
+        "held_writes": 0
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "b6f40f89b56e701f42cf4b63b36fc5b9024c39e1a84a1bef22b42cff96e83efb",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "hold_ns": 0,
+      "same": true,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "entries": [
+        4961,
+        9980,
+        15011
+      ],
+      "pc": "100300",
+      "syncs": 5,
+      "windows": {
+        "reads": 152,
+        "writes": 32
+      },
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "9a771a0565c141b39bd0133e7e201cf0a0aae717cb752dd37f61e12267b4103e",
+        "irq.txt": "b92b2bdac57bdfb562921081c810a1004d9d0ba6f2c301a697f42e2448b12e11",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "dd2d7c0fc8c936e60c4cf1f162ec1d6d4dc21425041ea0f77e858c7a358450d3"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "hold_ns": 8,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15021
+      ],
+      "pc": "1002fc",
+      "syncs": 2607,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 2603,
+          "transfer": 473,
+          "reply": 49
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "6e55f3ac0236a5aba6ad1a628c53c5e1a6cb027a81781c4aea00120cedbc7df8",
+        "irq.txt": "698b978618da28f870c8df727ed131cdd6939901d99bb23cbb0d81d2aa9a72f1",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "92a71e7e2bc1b610351cd10dc1317fbbbfb4d4a546830da33830f573b1610749"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "hold_ns": 10,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 1971,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 1967,
+          "transfer": 349,
+          "reply": 184
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "0222962810daf15ac58ea8fdc4fee44edfff800191b484965b958ddf3d06282f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "hold_ns": 25,
+      "same": true,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "entries": [
+        4961,
+        9980,
+        15011
+      ],
+      "pc": "100300",
+      "syncs": 822,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 818,
+          "reply": 39,
+          "transfer": 143
+        },
+        "held_reads": 61,
+        "held_writes": 26
+      },
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "b52e104acc720805079ee8d9d1cbb9d34e368a71ebeda7ebdc6dd5b048e298eb",
+        "irq.txt": "b92b2bdac57bdfb562921081c810a1004d9d0ba6f2c301a697f42e2448b12e11",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "dd2d7c0fc8c936e60c4cf1f162ec1d6d4dc21425041ea0f77e858c7a358450d3"
+      }
+    },
+    {
+      "interval_ns": 3991,
+      "hold_ns": 5000,
+      "same": true,
+      "ticks": [
+        459,
+        961,
+        1464
+      ],
+      "entries": [
+        4961,
+        9980,
+        15011
+      ],
+      "pc": "100300",
+      "syncs": 7,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "transfer": 1,
+          "reply": 1,
+          "sync": 3
+        },
+        "held_reads": 1,
+        "held_writes": 0
+      },
+      "sha256": {
+        "bus.log": "cbfd0db9d6ed5d9206150c18bad766bc2fbf7a573914e94cd0a2e08ff5269c0c",
+        "bus.log.clock": "392f72b3f6714701394e1f0eba732f2c724d22c65bd5f659cacc11fdbddfefbd",
+        "irq.txt": "b92b2bdac57bdfb562921081c810a1004d9d0ba6f2c301a697f42e2448b12e11",
+        "uart.log": "ba1508282bb8e8b87f4bf677d7a6492605d31ce05120dc4000989a11bfad1d86",
+        "transfers": "dd2d7c0fc8c936e60c4cf1f162ec1d6d4dc21425041ea0f77e858c7a358450d3"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "hold_ns": 0,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4963,
+        9990,
+        15023
+      ],
+      "pc": "100308",
+      "syncs": 5,
+      "windows": {
+        "reads": 152,
+        "writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5b945c037d1b4f711b89eadff25003695af87281fb77b7a369a27bae7be725f9",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "hold_ns": 8,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15023
+      ],
+      "pc": "1002fc",
+      "syncs": 2607,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 2603,
+          "transfer": 473,
+          "reply": 49
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "a45d5ed1e4eae58c68f665a32ddb7cffd53daf049444942e33ce03a23cf2c580",
+        "irq.txt": "e9122d6823cae529d65efeb64c6d19e09b15150a6ea2ccaabde87000cf21c1bd",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "4389cecbb01059665c4a2c41f6774e549a95275bc66bcfb189bd394b4f8139ad"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "hold_ns": 10,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 1971,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 1967,
+          "transfer": 349,
+          "reply": 184
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "11b1377b4b0ae3b1f8fd5f9fa92b1cb0f2ef8daf17a90e0aeaef14228ade84d7",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "hold_ns": 25,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4963,
+        9990,
+        15023
+      ],
+      "pc": "100308",
+      "syncs": 821,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 817,
+          "reply": 38,
+          "transfer": 145
+        },
+        "held_reads": 61,
+        "held_writes": 23
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "193c401409f282dde56fcac4a57398703539350cca644c9f0320c5e68abfcfca",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 3993,
+      "hold_ns": 5000,
+      "same": true,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4963,
+        9990,
+        15023
+      ],
+      "pc": "100308",
+      "syncs": 7,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "transfer": 2,
+          "sync": 3
+        },
+        "held_reads": 2,
+        "held_writes": 0
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "9b60b6a319654ddc498c7b2fbe4c386f1dea2c89e3f495bf21b82a57a311a168",
+        "irq.txt": "0f2f58070fecf5acc81f32e36fa8330acb569385cec4626f28f86e182138a549",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "d28129959995befd07e641bc2fcb2c44dc80aa91bcb3a01e272b33c8ba83d168"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "hold_ns": 0,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4971,
+        10000,
+        15041
+      ],
+      "pc": "1002fc",
+      "syncs": 5,
+      "windows": {
+        "reads": 152,
+        "writes": 32
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "b558a88328c90892242b96c03e9777bf0eaa1dcd4e36af7406dc41b3d3ca4b3f",
+        "irq.txt": "3bbe64a4cb17524e04cacc1d9a6b7f8b476a957a1b8bb139c4a6b7428926f2ca",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "f1c58e1bae7549824dedb3d4c0d1c2d5bd25d724ca3295c23c6f6be87b2206ae"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "hold_ns": 8,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1466
+      ],
+      "entries": [
+        4960,
+        9990,
+        15024
+      ],
+      "pc": "1002fc",
+      "syncs": 2604,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 2602,
+          "transfer": 475,
+          "reply": 48
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "33ff5894cafbcdd5f60ba551cc63541f7b6d1b01640153897d546d396443dc76",
+        "bus.log.clock": "46083eee821642a24e7a9b23eff1533930e3b5dda08f4efe2b95f9f704a6d85e",
+        "irq.txt": "548d163b0e283d1ed9e93b08d6e6768ac6a2858b6f3eb222e2dd03c1178879c0",
+        "uart.log": "2b4b23d9ad333b9279257b9098859af0bccda77a0fa70a8b87bd171a5c7d49d6",
+        "transfers": "18af6ab5791c953bdf1dc63577b924d1d44201dc7e494a877a92eca19c6b17b2"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "hold_ns": 10,
+      "same": false,
+      "ticks": [
+        459,
+        962,
+        1465
+      ],
+      "entries": [
+        4960,
+        9990,
+        15020
+      ],
+      "pc": "1002fc",
+      "syncs": 1969,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 1967,
+          "transfer": 349,
+          "reply": 184
+        },
+        "held_reads": 152,
+        "held_writes": 32
+      },
+      "sha256": {
+        "bus.log": "83c78d2ac9c9be3d85d664527843ff8f84a4bbff55befd8626b488397338473d",
+        "bus.log.clock": "5de3c91b6c2f4748a029c08579462e99ead379cbf9b2400e9d043f5067820c5f",
+        "irq.txt": "ea258847ad19fe590f0a8b96efae7b52d551506023c6c62f65416ddf7da063d3",
+        "uart.log": "59aa48b4664d8ca1501045257fc94757a84bcce1ea394fda900e234ee894fcdf",
+        "transfers": "24ed8a982f51523850b9f3d851596bebadf1e84443a013417d4a01c202b99156"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "hold_ns": 25,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4971,
+        10000,
+        15041
+      ],
+      "pc": "1002fc",
+      "syncs": 823,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 819,
+          "reply": 40,
+          "transfer": 141
+        },
+        "held_reads": 56,
+        "held_writes": 24
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "5788afc38d51f200d97d2752280deebfc422b1075968cab2b0152b19070832f3",
+        "irq.txt": "3bbe64a4cb17524e04cacc1d9a6b7f8b476a957a1b8bb139c4a6b7428926f2ca",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "f1c58e1bae7549824dedb3d4c0d1c2d5bd25d724ca3295c23c6f6be87b2206ae"
+      }
+    },
+    {
+      "interval_ns": 4001,
+      "hold_ns": 5000,
+      "same": true,
+      "ticks": [
+        460,
+        963,
+        1467
+      ],
+      "entries": [
+        4971,
+        10000,
+        15041
+      ],
+      "pc": "1002fc",
+      "syncs": 8,
+      "windows": {
+        "reads": 152,
+        "writes": 32,
+        "phases": {
+          "sync": 4,
+          "reply": 1
+        },
+        "held_reads": 0,
+        "held_writes": 0
+      },
+      "sha256": {
+        "bus.log": "01f2b3406f383c1e3e05e708798643bd54d4cb841a0fac4ae3f6b174cd103bcc",
+        "bus.log.clock": "e71f1ae40764d8fcdd8b8042ffa0e5aec6a3e7f8c08dca4bc4dcd1dbbbe43d5c",
+        "irq.txt": "3bbe64a4cb17524e04cacc1d9a6b7f8b476a957a1b8bb139c4a6b7428926f2ca",
+        "uart.log": "7beef0de786606d87ab40382e70aa8e0e7ad695362bf438c590e6388c3be4fdc",
+        "transfers": "f1c58e1bae7549824dedb3d4c0d1c2d5bd25d724ca3295c23c6f6be87b2206ae"
+      }
+    }
+  ]
+}

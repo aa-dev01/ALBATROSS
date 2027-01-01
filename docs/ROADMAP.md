@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 13 maps the guest-visible IRQ split. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 14 shows when an extra clock hold changes IRQ delivery. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -83,6 +83,10 @@ The [restart study](restart.md) replays five loss and enable timings. Averaging 
 ## Round 13 · Same bus, different instruction
 
 [Compare the two captures](irq-alignment.md). Three sync intervals reproduce both UART and bus bytes while interrupting a different instruction. The measured 3,990 ns gap and the 11-instruction compute loop explain the first interrupted address across 81 settings. This prediction is specific to the diagnostic.
+
+## Round 14 · Observer timing
+
+[Look at GP0 request 180](irq-holds.md). The 8 ns hold grid misses an IRQ assertion that lands on the 10 ns grid. Record both clocks and compare with an uninterrupted control. Review a separate startup refusal seen before the successful repeat.
 
 ## Flight qualification
 

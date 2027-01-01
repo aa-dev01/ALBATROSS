@@ -8,6 +8,8 @@ Run `./fly lockstep` from the ALBATROSS directory. This opens the [one-second re
 
 The board runs existing lab diagnostics. The aircraft flies from recorded pilot inputs. Only the tick number and simulated timestamp pass to the world process. The guest receives no aircraft truth or sensor packet and commands no surfaces. The experiment leaves flight C, VHDL and the aircraft interface to Abdullah.
 
+An additional hold can also change an interrupt. [Compare 8 and 10 ns grids](irq-holds.md) before generalizing these results to a new schedule.
+
 ## Catch an unfinished read
 
 In the [scope](evidence/lockstep.html), select **5 ms windows**. By 10 ms the FPGA has accepted 333,322 read addresses and returned 333,321 results. A single earlier write makes the outstanding access transaction **333,323**.

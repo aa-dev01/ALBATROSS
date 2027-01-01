@@ -18,5 +18,6 @@ python3 tests/polling.py
 python3 tests/dispatch.py
 python3 tests/cache_repeat.py
 python3 tests/irq_alignment.py
+python3 tests/irq_holds.py
 python3 tests/gate.py
 python3 tests/cloud_replay.py build/cloud/albatross --require-reference
