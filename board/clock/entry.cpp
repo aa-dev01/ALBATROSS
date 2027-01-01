@@ -13,6 +13,7 @@
 #include <cstring>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 
 namespace {
 using namespace sc_core;
@@ -187,13 +188,30 @@ void settle() {
         sc_start(SC_ZERO_TIME);
 }
 
-void connect_peer(int fd, const char* path) {
+int connect_peer(const char* path) {
     sockaddr_un addr{};
     addr.sun_family = AF_UNIX;
-    if (fd < 0 || std::strlen(path) >= sizeof(addr.sun_path)) throw std::runtime_error("Invalid RP socket");
+    if (std::strlen(path) >= sizeof(addr.sun_path)) throw std::runtime_error("Invalid RP socket");
     std::strcpy(addr.sun_path, path);
-    if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0)
-        throw std::runtime_error(std::strerror(errno));
+
+    // The launcher sees the socket at bind(). QEMU may still be about to
+    // listen(). A probe connection would consume its one Remote-Port peer.
+    using namespace std::chrono;
+    const auto deadline = steady_clock::now() + seconds(1);
+    bool waiting = false;
+    for (;;) {
+        const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+        if (fd < 0) throw std::runtime_error(std::strerror(errno));
+        if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0) return fd;
+        const int error = errno;
+        ::close(fd); // A failed connect leaves the socket state unspecified.
+        if (error != ECONNREFUSED) throw std::runtime_error(std::strerror(error));
+        if (steady_clock::now() >= deadline)
+            throw std::runtime_error("Remote-Port startup timed out after connection refused");
+        if (!waiting) std::cerr << "clock-entry: waiting for Remote-Port listener\n";
+        waiting = true;
+        std::this_thread::sleep_for(milliseconds(1));
+    }
 }
 
 void ready(vzlab::arm::Endpoint& rp) {
@@ -226,8 +244,7 @@ int sc_main(int argc, char** argv) try {
     if (period && horizon % period) throw std::runtime_error("Incomplete last window");
     sc_set_time_resolution(1, SC_PS);
     tlm_utils::tlm_quantumkeeper::set_global_quantum(sc_time(1000, SC_NS));
-    const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    connect_peer(fd, argv[2]);
+    const int fd = connect_peer(argv[2]);
     Clock clock(argv[3], horizon);
     vzlab::arm::Platform board("platform", fd, argv[1], argv[3], 1, 1);
     std::unique_ptr<Pins> pins;

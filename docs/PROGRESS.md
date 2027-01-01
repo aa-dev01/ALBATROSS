@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 14 tested [diagnostic holds](irq-holds.md). Next, investigate startup before the first instruction.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-14--observer-timing). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 15 addressed [initial connection refusal](clock.md#before-the-first-instruction). Next, isolate IRQ correctness checks.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-15--before-the-first-instruction). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -299,9 +299,15 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - Eight of 20 stepped schedules changed the uninterrupted observations. SystemC and direct agreed within all 25 schedules. The archived tests check the divergence at the WFI interrupt even when the bus and UART agree. No lockstep acceptance rule or schedule changed.
 - `./tools/cloud-test.sh` passed 23/23, all archived checks including both new hold tests, four exact replay pairs, 96,000 Iron Bird rows and five laptop matches. Ran the inspector on the 8 and 10 ns cases. First change at GP0 request 180. Native and board suites last ran in Round 12.
 
+## Round 15 · Before the first instruction
+
+- From `0f5cff7`, reproduced a refusal with the old private SystemC worker. Added bounded initial retry on ECONNREFUSED only. The first test could exit on a missing clock flag, so the final [startup regression](../tests/clock_startup.py) requires Remote-Port traffic before closing the session. Rebuilt `clock-entry` and `clock-entry-profile`. The latter was compiled only.
+- [Ten repeats](clock.md#before-the-first-instruction) passed. Ran `ctest --test-dir build/cloud-board -R '^board[.](clock-.*|stalled-clock|lockstep|direct|cpu-fixtures)$' --output-on-failure --no-tests=error -j2` (8/8, no skips). Repeated and verified both studies at `runs/ready.0wFmbXea/{alignment,holds}`. The only difference in the two complete summaries was the worker hash, now `4a361d4c`. Those 212 boots never needed a retry.
+- At `runs/ready.0wFmbXea/schedules` used `tools.dispatch` to capture and audit all six continuous and stepped SystemC references. Matched Round 10 and checked all ten direct IRQ cases twice. No new performance comparison. Only the private clock worker changed. The full portable suite last ran in Round 14 and full native and board suites in Round 12.
+
 ## Next independent work
 
-- Reproduce a socket that is bound before listen. Test bounded recovery before the first connection. Keep the guest paused and retain the original clock traces.
+- Make the paired microscope and sleep checks available independently of the timed polling batches. Keep full verification strict.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

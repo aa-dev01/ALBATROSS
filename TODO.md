@@ -1,6 +1,6 @@
 # ALBATROSS · Remaining work
 
-**Round 14 tested [diagnostic holds](docs/irq-holds.md).** Next, address a Remote-Port refusal during cold start. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
+**Round 15 addressed [Remote-Port startup](docs/clock.md#before-the-first-instruction).** Next, isolate the two IRQ checks from performance capture. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
 
 [Latest engineering checkpoint](docs/PROGRESS.md#round-10--qemu-dispatch) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
@@ -53,7 +53,8 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Compare the model with ten independent UIUC propeller series and APC simulation data. [Reproduce the study](docs/flight-audit.md#reproduce).
 - [x] Investigate the [guest-visible interrupt timing split](docs/irq-alignment.md). Separate [active RTL cost](docs/host-bridge.md), [CPU dispatch and logging](docs/dispatch.md) and synchronization. Preserve continuous and stepped references.
 - [x] Compare continuous and [stepped IRQ execution](docs/irq-holds.md) with intermediate holds inside the delivery delay.
-- [ ] Reproduce and address a connection refused between Remote-Port socket creation and listen. Preserve the single connection and the simulated start time.
+- [x] Reproduce and address an [initial connection refusal](docs/clock.md#before-the-first-instruction) while the socket is bound but the listener is still starting. Preserve the single connection and simulated start time.
+- [ ] Make the two IRQ correctness checks independently repeatable without running the full polling and load study.
 - [ ] Measure the active aircraft workload unloaded and under load. Report ARM throughput, simulation rate and tail latency separately. Recheck Level 0 if its execution path changes.
 - [ ] Validate Tern mass, centre of gravity, inertia, low-speed aerodynamics and stability against independent evidence. Check packaging and the avionics power budget.
 - [ ] Extend the [propeller data](docs/tern.md#why-the-last-2066-rpm-need-a-warning) beyond the current table limit. Validate motor, ESC, pack sag, discharge and temperature behavior.

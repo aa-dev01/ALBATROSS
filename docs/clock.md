@@ -81,6 +81,21 @@ The pinned `libremote-port/remote-port-tlm.cc` sends the reply between `pre_sync
 
 An [unpaused loaded boot](evidence/clock/unpaused/bus.log.clock) requested GP0 at 383 ns without the 100, 200 or 300 ns syncs. It printed PASS. The verifier rejected that batch. The timer is started by a main-loop poll notifier. The [runner](../tools/clock_study.py) now launches the paired side paused, completes a QMP round trip, checks the CPU model and zero instruction count, then starts execution. It also sets the interval on a private device tree. A CLI-only change left the original 1,000 ns device property active. Every actual periodic request must match the effective interval, shortened only at the terminal deadline.
 
+### Before the first instruction
+
+The [hold study](irq-holds.md) first stopped at QMP startup with the guest still paused. The SystemC worker log showed an earlier failure, `clock-entry: Connection refused`. On a Unix stream socket the pathname appears at `bind()`. A client can see the file before the server calls `listen()`. We reproduced the refusal by separating those two calls. The failed boot alone cannot establish exactly when the server called each one.
+
+The [private clock worker](../board/clock/entry.cpp) now retries only an initial `ECONNREFUSED` for up to one wall second, closing the failed descriptor before each new attempt. There is no test connection that could consume QEMU’s single peer. The wait ends before platform creation and any advancement of the guest clock. A missing socket, invalid path or disconnected session still fails. This change is local to the private SystemC worker. The direct driver, Level 0 instrument and upstream lab keep their original startup paths.
+
+The [regression](../tests/clock_startup.py) waits for the first actual refusal before enabling the listener. It requires traffic on the accepted socket, closes it and rejects any reconnection. A second listener stays unready through the deadline. The final case omits the socket entirely. Reproduce in the [board build](direct.md#repeat-on-the-prepared-cloud-host) with
+
+```sh
+cmake --build build/cloud-board -j2 --target clock-entry
+ctest --test-dir build/cloud-board -R '^board[.]clock-startup$' --repeat until-fail:10 --no-tests=error --output-on-failure
+```
+
+All ten repetitions passed. Rerunning the [alignment](irq-alignment.md) and [hold](irq-holds.md) studies produced identical recorded results across 212 fresh boots, with only the worker binary hash changing. None of those fresh boots logged a retry. The controlled refusal establishes recovery.
+
 ## Trial design and outcome
 
 One independent 1 ns calibration boot proposed an interval. Each of the 13 intervals then got 40 new 25 µs boots, split equally across clean, stretched WFI, loaded clean and loaded stretched configurations. The batch with eight local arithmetic workers averaged 61.1% host busy, up from 9.7%. The firmware and netlist identities stayed fixed.
