@@ -90,3 +90,18 @@ python3 tools/dispatch.py --verify "$out/study"
 ```
 
 For a portable check of the saved observations, alternating order, CPU placement, load and profiler accounting, run `python3 tests/dispatch.py`. Full verification needs the local raw logs.
+
+## Check just the two IRQ schedules
+
+Use the same builds and environment as above. This command runs **14 fresh boots**. Each schedule has continuous and stepped SystemC controls, then direct control, cache, packet, buffer and profile boots. It skips polling, alternating pairs and background load. It cannot establish a speedup.
+
+```sh
+out=$(mktemp -d "$PWD/runs/irq-check.XXXXXXXX")
+python3 tools/dispatch.py --irq-only --output "$out/study" --cpu 0
+python3 tools/dispatch.py --irq-only --verify "$out/study"
+python3 tests/dispatch_irq.py "$out/study"
+```
+
+The microscope uses 1 ns sync and holds across 25 µs. Sleep uses 1 µs sync and 5 ms holds across 20 ms. Each continuous control must agree with its own stepped observation, allowing the additional hold syncs. Each stepped control must also reproduce its archived hashes. Every direct run is compared byte for byte with that schedule, including the sleep recording. The same affinity checks and exclusive profile accounting apply.
+
+The [mutation test](../tests/dispatch_irq.py) copies the study before damaging five different records. It expects rejection of an IRQ extract, UART, world recording, transfer clock and profile log. The shorter run has an `irq-summary.json` and cannot satisfy the full verifier. Use the complete experiment above for performance work.

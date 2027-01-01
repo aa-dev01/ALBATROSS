@@ -44,6 +44,21 @@ class Dispatch(unittest.TestCase):
             self.assertNotIn('profile', variant['emulator'].name)
             self.assertNotIn('profile', variant['direct'].name)
 
+    def test_irq_only_inputs(self):
+        obs = {k:RUN['observations'][k] for k in ('microscope','sleep')}
+        hashes = RUN['sha256']
+        source,dtb = RUN['source_sha256'],RUN['dtb_sha256']
+        dispatch.check_irq_inputs(obs,hashes,source,dtb)
+        for altered in (RUN['observations'], {'sleep':obs['sleep']},
+                        dict(obs, microscope=obs['sleep'])):
+            self.assertRaises(ValueError, dispatch.check_irq_inputs, altered,hashes,source,dtb)
+        for key in ('firmware.elf','qemu-direct'):
+            changed = dict(hashes)
+            changed[key] = '0'*64
+            self.assertRaises(ValueError, dispatch.check_irq_inputs, obs,changed,source,dtb)
+        self.assertRaises(ValueError, dispatch.check_irq_inputs, obs,hashes,source,'')
+        self.assertRaises(ValueError, dispatch.check_irq_inputs, obs,hashes,'',dtb)
+
     def check_case(self, case, label, name):
         self.assertGreaterEqual(case['threads'],2)
         self.assertGreater(case['user_us'],0)

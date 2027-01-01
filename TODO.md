@@ -1,6 +1,6 @@
 # ALBATROSS · Remaining work
 
-**Round 15 addressed [Remote-Port startup](docs/clock.md#before-the-first-instruction).** Next, isolate the two IRQ checks from performance capture. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
+**Round 16 isolated the [two IRQ checks](docs/dispatch.md#check-just-the-two-irq-schedules).** Next, quantify the shaft replay’s dependence on future RPM offline. TernPack and the live bridge are on hold pending Abdullah’s approval or SPI reader. Level 1 remains open.
 
 [Latest engineering checkpoint](docs/PROGRESS.md#round-10--qemu-dispatch) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Working agreement](AGENTS.md)
 
@@ -54,7 +54,8 @@ The [combined rig](docs/rig.md) now checks the open-loop signal paths together. 
 - [x] Investigate the [guest-visible interrupt timing split](docs/irq-alignment.md). Separate [active RTL cost](docs/host-bridge.md), [CPU dispatch and logging](docs/dispatch.md) and synchronization. Preserve continuous and stepped references.
 - [x] Compare continuous and [stepped IRQ execution](docs/irq-holds.md) with intermediate holds inside the delivery delay.
 - [x] Reproduce and address an [initial connection refusal](docs/clock.md#before-the-first-instruction) while the socket is bound but the listener is still starting. Preserve the single connection and simulated start time.
-- [ ] Make the two IRQ correctness checks independently repeatable without running the full polling and load study.
+- [x] Run [both IRQ schedules](docs/dispatch.md#check-just-the-two-irq-schedules) independently of the polling and load study. Reject damaged copies.
+- [ ] Measure how using only the preceding RPM changes shaft timing in existing recordings, without binding a live signal.
 - [ ] Measure the active aircraft workload unloaded and under load. Report ARM throughput, simulation rate and tail latency separately. Recheck Level 0 if its execution path changes.
 - [ ] Validate Tern mass, centre of gravity, inertia, low-speed aerodynamics and stability against independent evidence. Check packaging and the avionics power budget.
 - [ ] Extend the [propeller data](docs/tern.md#why-the-last-2066-rpm-need-a-warning) beyond the current table limit. Validate motor, ESC, pack sag, discharge and temperature behavior.

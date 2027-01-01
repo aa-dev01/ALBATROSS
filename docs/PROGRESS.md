@@ -1,6 +1,6 @@
 # ALBATROSS handoff · 1 January 2027
 
-**Round 15 addressed [initial connection refusal](clock.md#before-the-first-instruction). Next, isolate IRQ correctness checks.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-15--before-the-first-instruction). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
+**Round 16 isolated [both IRQ schedules](dispatch.md#check-just-the-two-irq-schedules). Next, measure the offline shaft timing approximation.** Resume from the [checklist by owner](../TODO.md). See the [latest checkpoint](#round-16--two-schedules). Read [AGENTS.md](../AGENTS.md), the [roadmap](ROADMAP.md) and the [architecture](ARCHITECTURE.md). On a new machine start with [Cloud](CLOUD.md). The native rig uses `./fly` and `./fly demo` from the repository root. The sibling lab stays separate. Raw paths under `runs/` are local to the host. A new clone has only the curated evidence.
 
 ## Decisions to preserve
 
@@ -305,9 +305,14 @@ The [lockstep guide](lockstep.md) documents the running board and JSBSim handsha
 - [Ten repeats](clock.md#before-the-first-instruction) passed. Ran `ctest --test-dir build/cloud-board -R '^board[.](clock-.*|stalled-clock|lockstep|direct|cpu-fixtures)$' --output-on-failure --no-tests=error -j2` (8/8, no skips). Repeated and verified both studies at `runs/ready.0wFmbXea/{alignment,holds}`. The only difference in the two complete summaries was the worker hash, now `4a361d4c`. Those 212 boots never needed a retry.
 - At `runs/ready.0wFmbXea/schedules` used `tools.dispatch` to capture and audit all six continuous and stepped SystemC references. Matched Round 10 and checked all ten direct IRQ cases twice. No new performance comparison. Only the private clock worker changed. The full portable suite last ran in Round 14 and full native and board suites in Round 12.
 
+## Round 16 · Two schedules
+
+- [Ran the IRQ checks](dispatch.md#check-just-the-two-irq-schedules) from `36bce97` under `runs/guard.aNN1kVWt/quick`. All 14 boots passed. Verified again without a board build. Rejected five corrupted copies and both mismatched verification modes. No polling, load workers or timing claim in this mode.
+- Reverified the full Round 10 and 11 raw studies with the refactored reference checks. All 12 offline dispatch, repeat, alignment and hold tests passed. No changes to board execution, guest code, performance defaults or model versions.
+
 ## Next independent work
 
-- Make the paired microscope and sleep checks available independently of the timed polling batches. Keep full verification strict.
+- Measure shaft edge timing offline against the current flight and prescribed recordings when each interval has only the starting speed. Leave the live bridge on hold.
 - Keep the conflicting rotor evidence visible. Check independent airfoil and electrical data when available. Validate terrain registration and the equivalent roll approximation independently. Keep new physics independently switchable.
 - Keep the manual deck usable as the observer. Extend the fixed acquisition 206 jump to live aircraft traces once available. Maintain a strict separation between private truth and the board-facing process.
 - Preserve the approved synthetic devices and Level 1 criteria. Validate the real wiring and shaft scheduling with Abdullah when the aircraft interface is available.

@@ -22,21 +22,22 @@ EMU = ROOT/'build/dispatch-qemu/current'
 DRIVER = polling.accelerate.DIRECT
 BUFFER = clock.BUILD/'board/libclock-direct-buffer.so'
 CHANGES = ('cache', 'packet', 'buffer')
+ALL_SCHEDULES = (*IRQ, 'poll')
 
 
-def references(root, cpu):
+def references(root, cpu, labels=ALL_SCHEDULES):
     root.mkdir(parents=True)
     subprocess.run([ls.WORLD, '--record', root/'source.alb'], check=True)
     subprocess.run([ls.WORLD, '--check', root/'source.alb'], check=True)
-    for label in (*IRQ, 'poll'):
+    for label in labels:
         (root/label).mkdir()
         for mode in ('continuous', 'stepped'):
             ls.run_case(root, label, mode, WORK[label], shared_cpu=cpu)
 
 
-def audit_references(root, read_only):
+def audit_references(root, read_only, labels=ALL_SCHEDULES):
     evidence = {}
-    for label in (*IRQ, 'poll'):
+    for label in labels:
         work, q, stop, period = WORK[label]
         folder = root/label
         for mode in ('continuous', 'stepped'):
@@ -242,6 +243,40 @@ def report(summary):
                   f"  {mean(r['cpu_ns'] for r in rows)/1e6:10.4f}")
 
 
+def check_irq_inputs(obs, hashes, source, dtb):
+    ref = json.loads((ROOT/'docs/evidence/dispatch.json').read_text())
+    check(obs == {k:ref['observations'][k] for k in IRQ}, 'IRQ reference changed')
+    check(source == ref['source_sha256'] and dtb == ref['dtb_sha256'],
+          'Changed source or microscope DTB')
+    check(hashes['firmware.elf'] == ref['sha256']['firmware.elf'] and
+          hashes['qemu-direct'] == hashes['qemu-control'], 'Unknown IRQ control')
+
+
+def irq_check(root, capture, cpu):
+    manifest = root/'irq-summary.json'
+    if capture:
+        hashes = identities()
+        references(root, cpu, IRQ)
+        (root/'inputs.json').write_text(json.dumps(hashes, indent=2)+'\n')
+    else:
+        saved = json.loads(manifest.read_text())
+        hashes = json.loads((root/'inputs.json').read_text())
+        cpu = saved['cpu']
+    obs = audit_references(root, not capture, IRQ)
+    check_irq_inputs(obs, hashes, digest(root/'source.alb'), digest(root/'interval-1.dtb'))
+    if capture:
+        check_irq(root,cpu)
+        check(hashes==identities(), 'Binaries changed during capture')
+    cases = {label:{arm:inspect_case(root,label,arm,arm,cpu) for arm in IRQ_ARMS}
+             for label in IRQ}
+    result = dict(cpu=cpu,sha256=hashes,observations=obs,irq=cases)
+    if capture:
+        manifest.write_text(json.dumps(result,indent=2)+'\n')
+    else:
+        check(result==saved,'Changed IRQ summary')
+    print('IRQ checks passed for microscope and sleep. Four SystemC boots and ten direct boots.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
@@ -249,13 +284,24 @@ def main():
     action.add_argument('--verify', type=Path)
     action.add_argument('--report', type=Path, help='Display a summary JSON without raw logs')
     parser.add_argument('--cpu', type=int)
+    parser.add_argument('--irq-only',action='store_true',
+                        help='Capture or verify both IRQ schedules without polling or load workers')
     args = parser.parse_args()
+    if args.irq_only and args.report:
+        parser.error('--irq-only requires --output or --verify')
     if args.report:
         report(json.loads(args.report.read_text()))
         return
     root = (args.output or args.verify).resolve()
+    if args.verify and (root/'irq-summary.json').is_file() != args.irq_only:
+        parser.error('Verification mode differs from the capture. Check --irq-only.')
+    cpu = args.cpu
+    if args.output and cpu is None:
+        cpu = min(os.sched_getaffinity(0))
+    if args.irq_only:
+        irq_check(root,bool(args.output),cpu)
+        return
     if args.output:
-        cpu = min(os.sched_getaffinity(0)) if args.cpu is None else args.cpu
         hashes = identities()
         references(root, cpu)
         (root/'inputs.json').write_text(json.dumps(hashes, indent=2)+'\n')

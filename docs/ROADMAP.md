@@ -1,6 +1,6 @@
 # ALBATROSS · Flight plan
 
-**Round 15 addresses a cold-start refusal. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
+**Round 16 isolates IRQ correctness checks. Level 1 awaits Abdullah’s controller.** See the [remaining work by owner](../TODO.md). Start with the [Tern A1 proposal](tern.md) and its open-loop flight study. Round 4 delivered the [first divergence inspector](clock.md#compare-saved-captures) and [polling study](polling.md). First prove the [portable checkout](CLOUD.md) on each new host. The lab is a separate build.
 
 ## What we are trying to build
 
@@ -91,6 +91,10 @@ The [restart study](restart.md) replays five loss and enable timings. Averaging 
 ## Round 15 · Before the first instruction
 
 The [startup check](clock.md#before-the-first-instruction) separates socket creation from listening. The private worker can wait for the initial listener and still rejects a lost session. Both IRQ studies retained all their observations.
+
+## Round 16 · Two schedules
+
+Use the [14-boot check](dispatch.md#check-just-the-two-irq-schedules) to compare both IRQ schedules after a host change. The full timing experiment keeps its original workload and verification requirements.
 
 ## Flight qualification
 
